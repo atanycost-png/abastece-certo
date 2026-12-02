@@ -1,139 +1,138 @@
 {
   "fonte": "ANP — Levantamento de Preços de Combustíveis",
-  "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/resumo_semanal_lpc_2026_11_15_2026-11-21.xlsx",
+  "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/arquivos-lpc/2026/resumo_semanal_lpc_2026_11_22-2026_11_28.xlsx",
   "semana": {
-    "inicio": "2026-11-15",
-    "fim": "2026-11-21"
+    "inicio": "2026-11-22",
+    "fim": "2026-11-28"
   },
-  "atualizadoEm": "2026-11-27T13:43:11.743Z",
+  "atualizadoEm": "2026-12-02T16:08:30.883Z",
   "brasil": {
     "gasolinaComum": {
       "media": 6.47,
-      "min": 5.29,
+      "min": 5.19,
       "max": 8.99,
-      "postos": 4584
+      "postos": 4293
     },
     "gasolinaAditivada": {
       "media": 6.64,
-      "min": 5.49,
-      "max": 8.99,
-      "postos": 3511
+      "min": 5.19,
+      "max": 9.99,
+      "postos": 3317
     },
     "etanol": {
-      "media": 4.29,
-      "min": 3.39,
+      "media": 4.32,
+      "min": 3.49,
       "max": 6.6,
-      "postos": 3915
+      "postos": 3633
     }
   },
   "estados": {
     "AC": {
-      "gasolinaComum": 7.4,
-      "etanol": 4.88
+      "gasolinaComum": 7.36,
+      "etanol": 4.89
     },
     "AL": {
-      "gasolinaComum": 6.57,
-      "etanol": 4.9
+      "gasolinaComum": 6.52,
+      "etanol": 4.89
     },
     "AM": {
-      "gasolinaComum": 6.58,
-      "etanol": 4.82
+      "gasolinaComum": 6.96,
+      "etanol": 4.96
     },
     "AP": {
-      "gasolinaComum": 6.4,
-      "etanol": 5.59
+      "gasolinaComum": 6.33
     },
     "BA": {
-      "gasolinaComum": 6.64,
-      "etanol": 4.59
+      "gasolinaComum": 6.56,
+      "etanol": 4.55
     },
     "CE": {
       "gasolinaComum": 6.88,
       "etanol": 4.94
     },
     "DF": {
-      "gasolinaComum": 6.54,
-      "etanol": 4.48
+      "gasolinaComum": 6.49,
+      "etanol": 4.44
     },
     "ES": {
-      "gasolinaComum": 6.43,
-      "etanol": 4.9
+      "gasolinaComum": 6.48,
+      "etanol": 4.92
     },
     "GO": {
-      "gasolinaComum": 6.58,
+      "gasolinaComum": 6.54,
       "etanol": 4.38
     },
     "MA": {
-      "gasolinaComum": 6.34,
-      "etanol": 4.85
+      "gasolinaComum": 6.35,
+      "etanol": 4.9
     },
     "MG": {
-      "gasolinaComum": 6.37,
-      "etanol": 4.44
-    },
-    "MS": {
-      "gasolinaComum": 6.4,
-      "etanol": 4.05
-    },
-    "MT": {
-      "gasolinaComum": 6.7,
-      "etanol": 4.15
-    },
-    "PA": {
-      "gasolinaComum": 6.49,
-      "etanol": 4.55
-    },
-    "PB": {
-      "gasolinaComum": 6.25,
+      "gasolinaComum": 6.38,
       "etanol": 4.43
     },
+    "MS": {
+      "gasolinaComum": 6.41,
+      "etanol": 4.11
+    },
+    "MT": {
+      "gasolinaComum": 6.74,
+      "etanol": 4.18
+    },
+    "PA": {
+      "gasolinaComum": 6.47,
+      "etanol": 4.66
+    },
+    "PB": {
+      "gasolinaComum": 6.24,
+      "etanol": 4.42
+    },
     "PE": {
-      "gasolinaComum": 6.7,
-      "etanol": 4.7
+      "gasolinaComum": 6.66,
+      "etanol": 4.65
     },
     "PI": {
-      "gasolinaComum": 6.56,
-      "etanol": 4.75
+      "gasolinaComum": 6.58,
+      "etanol": 4.81
     },
     "PR": {
-      "gasolinaComum": 6.55,
-      "etanol": 4.34
+      "gasolinaComum": 6.61,
+      "etanol": 4.41
     },
     "RJ": {
-      "gasolinaComum": 6.6,
-      "etanol": 4.86
+      "gasolinaComum": 6.61,
+      "etanol": 4.9
     },
     "RN": {
-      "gasolinaComum": 6.24,
-      "etanol": 4.72
+      "gasolinaComum": 6.26,
+      "etanol": 4.8
     },
     "RO": {
-      "gasolinaComum": 7.42,
-      "etanol": 5.11
+      "gasolinaComum": 7.43,
+      "etanol": 5.1
     },
     "RR": {
       "gasolinaComum": 7.57,
       "etanol": 5.37
     },
     "RS": {
-      "gasolinaComum": 6.09,
-      "etanol": 4.66
+      "gasolinaComum": 6.08,
+      "etanol": 4.7
     },
     "SC": {
-      "gasolinaComum": 6.28,
-      "etanol": 4.53
+      "gasolinaComum": 6.29,
+      "etanol": 4.63
     },
     "SE": {
-      "gasolinaComum": 6.91,
-      "etanol": 5.17
+      "gasolinaComum": 6.84,
+      "etanol": 5.12
     },
     "SP": {
       "gasolinaComum": 6.36,
-      "etanol": 4.11
+      "etanol": 4.16
     },
     "TO": {
-      "gasolinaComum": 6.87,
-      "etanol": 4.96
+      "gasolinaComum": 6.84,
+      "etanol": 4.94
     }
   },
   "municipios": {
@@ -143,40 +142,40 @@
         6.49
       ],
       "Rio Branco": [
-        7.23,
-        4.8
+        7.18,
+        4.81
       ]
     },
     "AL": {
       "Arapiraca": [
-        6.33,
-        4.84
-      ],
-      "Delmiro Gouveia": [
-        7.63,
-        5.36
-      ],
-      "Maceió": [
-        6.61,
-        4.9
-      ],
-      "Palmeira dos Índios": [
-        6.43,
+        6.31,
         4.76
       ],
+      "Delmiro Gouveia": [
+        7.6,
+        5.33
+      ],
+      "Maceió": [
+        6.54,
+        4.89
+      ],
+      "Palmeira dos Índios": [
+        6.4,
+        4.78
+      ],
       "Rio Largo": [
-        6.63,
-        4.94
+        6.56,
+        4.93
       ]
     },
     "AM": {
       "Manacapuru": [
-        6.37,
-        4.89
+        6.27,
+        4.86
       ],
       "Manaus": [
-        6.52,
-        4.82
+        6.94,
+        4.96
       ],
       "Parintins": [
         8.99,
@@ -185,73 +184,73 @@
     },
     "AP": {
       "Macapá": [
-        6.38,
-        5.59
+        6.3,
+        null
       ],
       "Santana": [
-        6.51,
+        6.5,
         null
       ]
     },
     "BA": {
       "Alagoinhas": [
-        6.23,
-        4.25
+        6.19,
+        4.24
       ],
       "Barreiras": [
-        6.81,
+        6.78,
         4.24
       ],
       "Brumado": [
-        6.79,
-        4.78
+        6.68,
+        4.7
       ],
       "Caetité": [
-        7.09,
+        7.01,
         4.68
       ],
       "Eunápolis": [
-        6.83,
-        4.92
+        6.77,
+        4.96
+      ],
+      "Feira de Santana": [
+        6.05,
+        4.23
       ],
       "Guanambi": [
-        6.72,
-        4.48
+        6.65,
+        4.51
       ],
       "Ilhéus": [
         6.78,
-        4.69
+        4.68
       ],
       "Ipirá": [
-        6.23,
-        4.37
+        6.2,
+        4.41
       ],
       "Irecê": [
-        6.62,
-        4.6
+        6.61,
+        4.58
       ],
       "Itabuna": [
         6.64,
-        4.69
+        4.71
       ],
       "Itamaraju": [
-        6.97,
-        4.86
-      ],
-      "Jacobina": [
-        6.73,
-        4.53
+        6.9,
+        4.99
       ],
       "Jaguaquara": [
-        6.58,
-        4.7
+        6.47,
+        4.67
       ],
       "Jequié": [
         6.57,
         4.43
       ],
       "Juazeiro": [
-        6.95,
+        6.97,
         5.05
       ],
       "Livramento de Nossa Senhora": [
@@ -260,91 +259,95 @@
       ],
       "Paulo Afonso": [
         6.45,
-        4.76
+        4.74
       ],
       "Poções": [
         6.3,
         4.42
       ],
       "Porto Seguro": [
-        6.82,
-        4.75
+        6.86,
+        4.76
       ],
       "Salvador": [
-        6.42,
-        4.58
+        6.4,
+        4.6
       ],
       "Santo Antônio de Jesus": [
         6.89,
-        4.89
+        4.9
       ],
       "Senhor do Bonfim": [
-        6.86,
-        4.78
+        6.87,
+        4.81
       ],
       "Serrinha": [
-        6.63,
-        4.28
+        6.62,
+        4.16
       ],
       "Teixeira de Freitas": [
-        6.91,
-        4.67
+        6.94,
+        4.7
       ],
       "Valença": [
         7.01,
-        4.99
+        4.98
       ],
       "Vitória da Conquista": [
-        6.97,
-        4.61
+        7.04,
+        4.52
       ]
     },
     "CE": {
       "Canindé": [
-        6.53,
-        5.31
+        6.49,
+        5.23
       ],
       "Caucaia": [
-        6.72,
-        4.84
+        6.67,
+        4.85
       ],
       "Crateús": [
-        6.34,
+        6.47,
         5.8
       ],
       "Fortaleza": [
-        6.96,
-        4.92
+        6.97,
+        4.91
       ],
       "Icó": [
-        7.11,
-        5.65
+        7.08,
+        5.66
       ],
       "Iguatu": [
         7.28,
-        5.11
+        5.07
       ],
       "Itapipoca": [
         7.18,
         5.58
       ],
       "Juazeiro do Norte": [
-        6.4,
-        5.1
+        6.35,
+        5.08
       ],
       "Limoeiro do Norte": [
-        6.71,
-        5.4
+        6.69,
+        5.45
       ],
       "Quixadá": [
         6.64,
         4.94
+      ],
+      "Sobral": [
+        7.08,
+        5.34
       ]
     },
     "DF": {
       "Brasília": [
-        6.54,
-        4.48
+        6.49,
+        4.44
       ]
     },
     "ES": {
@@ -353,54 +356,54 @@
         null
       ],
       "Cachoeiro de Itapemirim": [
-        7.13,
-        5.04
+        7.16,
+        5.14
       ],
       "Cariacica": [
-        6.24,
-        4.78
+        6.25,
+        4.77
       ],
       "Colatina": [
         6.67,
-        4.84
+        4.79
       ],
       "Guarapari": [
-        7.08,
-        5.56
+        7,
+        5.43
       ],
       "Linhares": [
-        6.67,
-        4.86
+        6.69,
+        4.85
       ],
       "São Mateus": [
-        6.64,
-        5.09
+        6.65,
+        5.1
       ],
       "Serra": [
-        6.23,
-        4.88
+        6.29,
+        4.95
       ],
       "Vila Velha": [
-        6.17,
-        4.81
+        6.34,
+        4.89
       ],
       "Vitória": [
-        6.22,
-        4.83
+        6.24,
+        4.78
       ]
     },
     "GO": {
       "Águas Lindas de Goiás": [
-        6.57,
-        4.56
+        6.4,
+        4.39
       ],
       "Anápolis": [
         6.68,
         4.48
       ],
       "Aparecida de Goiânia": [
-        6.76,
-        4.47
+        6.8,
+        4.5
       ],
       "Caldas Novas": [
         6.62,
@@ -408,68 +411,68 @@
       ],
       "Catalão": [
         6.36,
-        4.1
+        4.22
       ],
       "Formosa": [
-        6.48,
-        4.38
+        6.46,
+        4.35
       ],
       "Goiânia": [
-        6.74,
-        4.47
+        6.73,
+        4.46
       ],
       "Goiatuba": [
-        5.59,
-        3.64
+        5.49,
+        3.69
       ],
       "Itumbiara": [
-        6.32,
-        3.91
+        6.29,
+        3.94
       ],
       "Luziânia": [
-        6.09,
-        4.07
+        5.9,
+        3.97
       ],
       "Mineiros": [
-        6.46,
-        4.46
+        6.41,
+        4.37
       ],
       "Morrinhos": [
         6.74,
-        4.51
+        4.49
       ],
       "Porangatu": [
-        6.57,
+        6.33,
         3.98
       ],
       "Rio Verde": [
-        6.29,
-        3.96
+        6.25,
+        4.06
       ],
       "Trindade": [
         6.84,
         4.54
       ],
       "Valparaíso de Goiás": [
-        6.17,
-        4.08
+        5.88,
+        3.98
       ]
     },
     "MA": {
       "Açailândia": [
-        6.6,
-        5.03
+        6.55,
+        4.94
       ],
       "Bacabal": [
-        6.27,
-        null
+        6.18,
+        4.72
       ],
       "Balsas": [
-        6.99,
-        5.39
+        7.01,
+        5.32
       ],
       "Barra do Corda": [
-        6.4,
+        6.33,
         5.45
       ],
       "Codó": [
@@ -477,240 +480,224 @@
         5.39
       ],
       "Imperatriz": [
-        6.33,
-        5.24
+        6.32,
+        5.23
       ],
       "Pinheiro": [
         7.03,
         5.59
       ],
+      "Presidente Dutra": [
+        6.63,
+        5.43
+      ],
       "São José de Ribamar": [
-        6.15,
-        4.66
+        6.08,
+        4.65
       ],
       "São Luís": [
-        6.19,
-        4.72
+        6.22,
+        4.82
       ]
     },
     "MG": {
       "Alfenas": [
         6.45,
-        4.25
-      ],
-      "Araguari": [
-        6.11,
-        4.2
+        4.36
       ],
       "Araxá": [
-        6.21,
-        4.28
+        6.23,
+        4.4
       ],
       "Barbacena": [
         6.57,
-        4.18
+        4.19
       ],
       "Belo Horizonte": [
         6.49,
-        4.65
+        4.53
       ],
       "Betim": [
         6.33,
         4.42
       ],
       "Bom Despacho": [
-        6.02,
-        4.22
+        6.03,
+        4.23
       ],
       "Campo Belo": [
         6.37,
-        4.39
+        4.37
       ],
       "Caratinga": [
-        6.35,
-        4.38
+        6.37,
+        4.45
       ],
       "Congonhas": [
         6.35,
-        4.33
-      ],
-      "Conselheiro Lafaiete": [
-        6.54,
-        4.41
+        4.36
       ],
       "Contagem": [
-        6.44,
-        4.58
+        6.43,
+        4.46
       ],
       "Coronel Fabriciano": [
         6.3,
-        4.3
+        4.27
       ],
       "Curvelo": [
-        6.4,
-        4.34
-      ],
-      "Divinópolis": [
-        6.13,
-        4.31
-      ],
-      "Formiga": [
-        6.21,
-        4.23
-      ],
-      "Frutal": [
-        6.09,
-        4.04
-      ],
-      "Governador Valadares": [
-        6.17,
-        4.33
-      ],
-      "Guaxupé": [
-        6.12,
-        4.07
-      ],
-      "Ipatinga": [
-        6.41,
-        4.45
-      ],
-      "Itajubá": [
         6.45,
         4.41
       ],
+      "Divinópolis": [
+        6.1,
+        4.3
+      ],
+      "Formiga": [
+        6.25,
+        4.35
+      ],
+      "Frutal": [
+        6.1,
+        4.08
+      ],
+      "Guaxupé": [
+        6.12,
+        4.17
+      ],
+      "Ipatinga": [
+        6.39,
+        4.44
+      ],
+      "Itajubá": [
+        6.49,
+        4.39
+      ],
       "Itaúna": [
-        6.23,
-        4.34
+        6.24,
+        4.37
       ],
       "Ituiutaba": [
         6.09,
-        4.12
+        4.15
       ],
       "Janaúba": [
         6.24,
-        4.26
+        4.17
       ],
       "Januária": [
         6.48,
-        4.41
+        4.36
       ],
       "João Monlevade": [
         6.32,
-        4.49
+        4.53
       ],
       "João Pinheiro": [
-        6.24,
-        4.16
+        6.25,
+        4.2
       ],
       "Juiz de Fora": [
         6.6,
-        4.65
+        4.75
       ],
       "Lavras": [
-        6.2,
-        4.29
+        6.17,
+        4.35
       ],
       "Leopoldina": [
         6.82,
         4.83
       ],
       "Monte Carmelo": [
-        6.08,
-        4.13
+        6.07,
+        4.14
       ],
       "Montes Claros": [
-        6.01,
-        4.23
+        6.08,
+        4.31
       ],
       "Muriaé": [
-        6.64,
-        4.58
+        6.68,
+        4.64
       ],
       "Nova Lima": [
-        6.41,
-        4.51
-      ],
-      "Oliveira": [
-        6.29,
-        4.59
+        6.43,
+        4.5
       ],
       "Ouro Preto": [
         6.27,
-        4.37
+        4.47
       ],
       "Pará de Minas": [
         6.3,
-        4.26
+        4.4
       ],
       "Paracatu": [
-        6.25,
-        4.27
+        6.26,
+        4.31
       ],
       "Passos": [
-        6.1,
-        4.2
+        6.11,
+        4.28
       ],
       "Patrocínio": [
-        6.5,
-        4.5
+        6.61,
+        4.6
       ],
       "Poços de Caldas": [
-        6.52,
-        4.26
+        6.51,
+        4.28
       ],
       "Sabará": [
         6.41,
-        4.55
+        4.48
       ],
       "São João del Rei": [
         6.45,
-        4.33
+        4.32
       ],
       "São Sebastião do Paraíso": [
-        6.14,
-        4.19
+        6.19,
+        4.16
       ],
       "Sete Lagoas": [
-        6,
-        4.17
+        5.98,
+        4.12
       ],
       "Teófilo Otoni": [
-        5.96,
-        4.07
+        5.97,
+        4.16
       ],
       "Timóteo": [
-        6.35,
-        4.43
+        6.3,
+        4.39
       ],
       "Três Corações": [
-        6.71,
-        4.65
+        6.67,
+        4.64
       ],
       "Ubá": [
-        6.29,
-        4.37
+        6.33,
+        4.4
       ],
       "Uberaba": [
-        5.99,
-        4.09
+        6.19,
+        4.2
       ],
       "Uberlândia": [
         6.54,
         4.46
       ],
-      "Varginha": [
-        6.22,
-        4.2
-      ],
       "Viçosa": [
         6.56,
-        4.3
+        4.37
       ]
     },
     "MS": {
       "Campo Grande": [
-        6.25,
-        3.96
+        6.26,
+        4.04
       ],
       "Corumbá": [
         6.97,
@@ -718,7 +705,7 @@
       ],
       "Dourados": [
         6.67,
-        4.2
+        4.21
       ],
       "Ponta Porã": [
         6.67,
@@ -726,37 +713,37 @@
       ],
       "Três Lagoas": [
         6.49,
-        4.17
+        4.2
       ]
     },
     "MT": {
       "Alta Floresta": [
-        6.83,
-        4.11
+        6.86,
+        4.12
       ],
       "Cáceres": [
         6.68,
         4.25
       ],
       "Cuiabá": [
-        6.89,
-        4.23
+        6.92,
+        4.25
       ],
       "Rondonópolis": [
-        6.48,
-        3.93
+        6.54,
+        3.98
       ],
       "Sinop": [
-        6.39,
-        3.87
+        6.51,
+        3.98
       ],
       "Sorriso": [
         6.71,
-        4.13
+        4.11
       ],
       "Várzea Grande": [
-        6.86,
-        4.22
+        6.88,
+        4.25
       ]
     },
     "PA": {
@@ -765,20 +752,20 @@
         null
       ],
       "Alenquer": [
-        7.12,
-        4.99
+        7.4,
+        null
       ],
       "Altamira": [
-        7.34,
-        5.62
+        7.25,
+        5.63
       ],
       "Ananindeua": [
-        6.03,
-        4.4
+        5.9,
+        4.42
       ],
       "Belém": [
         6.37,
-        4.36
+        4.5
       ],
       "Bragança": [
         6.96,
@@ -786,203 +773,207 @@
       ],
       "Castanhal": [
         6.38,
-        4.77
+        4.76
       ],
       "Conceição do Araguaia": [
-        6.85,
-        5.45
+        6.82,
+        5.6
+      ],
+      "Marabá": [
+        6.53,
+        4.96
       ],
       "Paragominas": [
-        6.97,
+        6.96,
         5.05
       ],
       "Parauapebas": [
-        6.75,
-        4.9
+        6.74,
+        4.88
       ]
     },
     "PB": {
       "Bayeux": [
         6.19,
-        4.33
+        4.29
       ],
       "Cabedelo": [
         6.3,
         4.6
       ],
       "Campina Grande": [
-        6.32,
-        4.68
+        6.3,
+        4.63
       ],
       "João Pessoa": [
         6.2,
         4.31
       ],
       "Patos": [
-        6.39,
-        4.85
+        6.34,
+        4.75
       ],
       "Sousa": [
-        6.32,
-        5.39
+        6.36,
+        5.35
       ]
     },
     "PE": {
       "Araripina": [
-        7.05,
+        6.99,
         4.99
       ],
       "Arcoverde": [
         6.48,
         4.97
       ],
-      "Cabo de Santo Agostinho": [
-        6.83,
-        4.72
+      "Belo Jardim": [
+        6.28,
+        4.49
       ],
-      "Caruaru": [
-        6.6,
-        4.58
+      "Cabo de Santo Agostinho": [
+        6.8,
+        4.69
       ],
       "Garanhuns": [
-        5.98,
-        4.37
+        5.76,
+        4.22
       ],
       "Goiana": [
-        6.76,
-        4.65
+        6.69,
+        4.6
       ],
       "Igarassu": [
-        6.74,
-        4.67
+        6.7,
+        4.57
       ],
       "Jaboatão dos Guararapes": [
-        6.73,
-        4.66
+        6.66,
+        4.57
       ],
       "Lajedo": [
-        6.21,
-        4.83
+        6.29,
+        4.7
       ],
       "Olinda": [
-        6.74,
-        4.64
+        6.71,
+        4.57
       ],
       "Paulista": [
-        6.74,
-        4.64
+        6.7,
+        4.56
       ],
       "Petrolina": [
         6.98,
         5.1
       ],
       "Recife": [
-        6.77,
-        4.68
-      ],
-      "Salgueiro": [
-        6.98,
-        5.57
+        6.75,
+        4.64
       ],
       "Santa Cruz do Capibaribe": [
         6.71,
         5.02
       ],
       "Serra Talhada": [
-        6.43,
-        5.1
+        6.32,
+        5.03
       ],
       "Vitória de Santo Antão": [
-        6.51,
-        4.61
+        6.53,
+        4.6
       ]
     },
     "PI": {
       "Parnaíba": [
-        6.16,
+        6.17,
         4.54
       ],
       "Picos": [
-        6.44,
-        5.09
+        6.39,
+        5.05
       ],
       "Piripiri": [
         6.36,
         4.96
       ],
       "Teresina": [
-        6.65,
-        4.76
+        6.68,
+        4.83
       ]
     },
     "PR": {
       "Apucarana": [
-        6.64,
-        4.33
+        6.6,
+        4.32
       ],
       "Arapongas": [
-        6.34,
-        4.31
+        6.36,
+        4.33
       ],
       "Araucária": [
-        6.61,
-        4.5
+        6.62,
+        4.55
       ],
       "Cambé": [
-        6.52,
-        4.09
+        6.55,
+        4.2
       ],
       "Campo Largo": [
         6.54,
-        4.43
+        4.41
       ],
       "Campo Mourão": [
-        6.07,
-        4.05
+        6.05,
+        4.04
       ],
       "Cascavel": [
-        6.43,
-        4.2
+        6.45,
+        4.3
       ],
       "Castro": [
         6.94,
         4.82
       ],
       "Cianorte": [
-        5.92,
-        3.97
+        6.04,
+        4.11
       ],
       "Colombo": [
-        6.73,
-        4.64
+        6.72,
+        4.65
+      ],
+      "Cornélio Procópio": [
+        6.68,
+        4.45
       ],
       "Curitiba": [
-        6.74,
-        4.63
+        6.82,
+        4.76
       ],
       "Foz do Iguaçu": [
-        6.46,
-        4
+        6.5,
+        4.07
       ],
       "Francisco Beltrão": [
         6.38,
-        4.25
+        4.32
       ],
       "Guarapuava": [
-        5.81,
-        3.94
+        6.23,
+        4.29
       ],
       "Londrina": [
-        6.39,
-        4.06
+        6.37,
+        4.07
       ],
       "Maringá": [
         6.9,
-        4.46
+        4.49
       ],
       "Paranaguá": [
-        6.4,
-        4.32
+        6.45,
+        4.73
       ],
       "Paranavaí": [
         6.51,
@@ -990,168 +981,148 @@
       ],
       "Pato Branco": [
         6.42,
-        4.39
+        4.42
       ],
       "Ponta Grossa": [
-        6.11,
-        4.13
+        6.33,
+        4.39
       ],
       "Santo Antônio da Platina": [
-        6.76,
-        4.47
-      ],
-      "São José dos Pinhais": [
-        6.74,
-        4.72
+        6.73,
+        4.52
       ],
       "Toledo": [
-        6.44,
-        4.16
+        6.54,
+        4.24
       ],
       "Umuarama": [
         6.4,
-        4.11
+        4.28
       ],
       "União da Vitória": [
         6.68,
-        4.62
+        4.64
       ]
     },
     "RJ": {
       "Angra dos Reis": [
-        7.17,
-        5.61
+        7.19,
+        5.68
       ],
       "Araruama": [
-        6.91,
-        4.99
+        6.92,
+        5.02
       ],
       "Barra do Piraí": [
         6.91,
-        5.13
+        5.15
       ],
       "Barra Mansa": [
-        6.54,
-        4.83
+        6.55,
+        4.9
       ],
       "Belford Roxo": [
-        6.49,
-        4.8
+        6.48,
+        4.76
       ],
       "Cabo Frio": [
         6.87,
-        5.05
-      ],
-      "Campos dos Goytacazes": [
-        6.83,
         5.09
-      ],
-      "Duque de Caxias": [
-        6.42,
-        4.81
       ],
       "Itaboraí": [
         6.57,
-        4.95
+        4.97
       ],
       "Itaperuna": [
-        6.76,
-        4.88
+        6.8,
+        4.89
       ],
       "Macaé": [
         6.81,
-        5.31
-      ],
-      "Maricá": [
-        6.65,
-        4.97
-      ],
-      "Nilópolis": [
-        6.43,
-        4.79
+        5.33
       ],
       "Niterói": [
         6.5,
-        4.76
+        4.85
       ],
       "Nova Friburgo": [
         7.03,
-        5.01
-      ],
-      "Nova Iguaçu": [
-        6.46,
-        4.78
+        5.05
       ],
       "Petrópolis": [
         7.13,
-        5.39
+        5.37
       ],
       "Resende": [
-        6.4,
-        4.67
+        6.41,
+        4.84
       ],
       "Rio Bonito": [
-        6.7,
-        4.77
+        6.81,
+        4.97
       ],
       "Rio de Janeiro": [
         6.5,
-        4.82
+        4.85
       ],
       "Santo Antônio de Pádua": [
-        6.48,
-        4.74
+        6.49,
+        4.76
       ],
       "São Gonçalo": [
         6.54,
-        4.88
+        4.93
       ],
       "São João de Meriti": [
-        6.42,
-        4.74
+        6.43,
+        4.78
       ],
       "Saquarema": [
-        6.86,
-        4.92
+        6.98,
+        5.08
       ],
       "Três Rios": [
         6.86,
-        5.32
+        5.52
       ],
       "Valença": [
-        6.77,
+        6.73,
         4.98
       ],
       "Volta Redonda": [
         6.91,
-        5.06
+        5.14
       ]
     },
     "RN": {
       "Caicó": [
-        6.59,
-        6.03
+        6.54,
+        5.98
+      ],
+      "Mossoró": [
+        6.43,
+        4.71
       ],
       "Natal": [
-        6.23,
-        4.73
+        6.21,
+        4.71
       ],
       "Parnamirim": [
-        6.19,
-        4.58
+        6.08,
+        5.03
       ]
     },
     "RO": {
       "Ariquemes": [
         7.35,
-        5.27
+        5.25
       ],
       "Cacoal": [
         7.35,
-        5.14
+        5.08
       ],
       "Ji-Paraná": [
-        7.31,
+        7.21,
         5.07
       ],
       "Pimenta Bueno": [
@@ -1159,12 +1130,12 @@
         5.49
       ],
       "Porto Velho": [
-        7.47,
-        5.05
+        7.51,
+        5.06
       ],
       "Vilhena": [
         7.43,
-        5.2
+        5.18
       ]
     },
     "RR": {
@@ -1180,445 +1151,421 @@
       ],
       "Alvorada": [
         6.15,
-        4.64
+        4.69
       ],
       "Bagé": [
-        7.2,
-        5.38
+        7.17,
+        5.29
       ],
       "Bento Gonçalves": [
-        6.26,
-        4.75
+        6.27,
+        4.77
       ],
       "Cachoeira do Sul": [
-        5.95,
-        4.66
+        5.99,
+        null
       ],
       "Cachoeirinha": [
-        5.95,
+        6.03,
         4.59
       ],
       "Canoas": [
-        5.96,
-        4.39
+        5.88,
+        4.49
       ],
       "Caxias do Sul": [
-        6.05,
-        4.73
+        6.07,
+        4.9
       ],
       "Cruz Alta": [
-        6.28,
-        4.84
+        6.2,
+        5.09
       ],
       "Erechim": [
-        6.32,
-        5.07
+        6.28,
+        5.17
       ],
       "Esteio": [
-        5.72,
-        4.51
+        5.83,
+        4.56
       ],
       "Gramado": [
         6.61,
-        5.19
+        5.21
       ],
       "Gravataí": [
-        5.9,
-        4.39
+        6.16,
+        4.56
       ],
       "Guaíba": [
-        6.03,
-        4.86
+        6.04,
+        4.95
       ],
       "Ijuí": [
-        6.21,
+        6.22,
         5.33
       ],
       "Lajeado": [
         5.99,
-        4.99
+        4.86
       ],
       "Novo Hamburgo": [
-        5.7,
-        4.39
+        5.79,
+        4.54
       ],
       "Osório": [
-        5.97,
-        3.99
-      ],
-      "Passo Fundo": [
-        6.38,
-        5
+        5.94,
+        4.6
       ],
       "Pelotas": [
-        6.5,
-        4.97
+        6.47,
+        4.9
       ],
       "Porto Alegre": [
-        5.87,
-        4.62
+        5.84,
+        4.6
       ],
       "Santa Cruz do Sul": [
-        6.53,
-        5.17
+        6.52,
+        5.35
       ],
       "Santa Maria": [
-        6.22,
-        4.85
+        6.19,
+        4.88
       ],
       "Santa Rosa": [
-        6.59,
+        6.7,
         4.99
       ],
       "Santana do Livramento": [
-        6.9,
-        5.54
+        6.87,
+        5.69
       ],
       "Santo Ângelo": [
         6.57,
-        5.13
+        5.3
       ],
       "São Gabriel": [
-        6.38,
+        6.35,
         4.99
       ],
       "São Leopoldo": [
-        5.84,
-        4.58
+        5.83,
+        4.64
       ],
       "São Luiz Gonzaga": [
         6.53,
         4.96
       ],
       "Sapiranga": [
-        5.92,
-        4.55
+        5.87,
+        4.6
       ],
       "Sapucaia do Sul": [
-        5.7,
-        4.5
-      ],
-      "Torres": [
-        6.34,
-        4.77
+        5.8,
+        4.55
       ],
       "Uruguaiana": [
-        6.42,
+        6.45,
         5.39
       ],
       "Vacaria": [
-        6.26,
+        6.45,
         4.84
       ],
       "Viamão": [
-        5.89,
-        4.72
+        5.83,
+        4.74
       ]
     },
     "SC": {
       "Araranguá": [
-        6.22,
+        6.24,
         4.89
       ],
       "Blumenau": [
-        6.34,
-        4.37
+        6.35,
+        4.35
       ],
       "Brusque": [
-        6.36,
-        4.66
+        6.34,
+        4.76
       ],
       "Caçador": [
-        6.49,
-        4.84
+        6.54,
+        4.87
       ],
       "Chapecó": [
-        6.44,
-        5.05
+        6.42,
+        4.96
       ],
       "Concórdia": [
-        6.52,
+        6.57,
         5.06
       ],
       "Criciúma": [
-        6.3,
-        4.71
+        6.28,
+        4.68
       ],
       "Florianópolis": [
-        6.38,
-        4.64
+        6.33,
+        4.71
       ],
       "Itajaí": [
-        6.55,
-        4.47
+        6.56,
+        4.51
       ],
       "Joinville": [
-        5.91,
-        4.33
+        5.92,
+        4.42
       ],
       "Laguna": [
         6.38,
-        4.63
+        4.67
+      ],
+      "Mafra": [
+        6.37,
+        4.65
       ],
       "São José": [
-        6.3,
-        4.43
+        6.66,
+        4.86
       ],
       "Tubarão": [
         5.91,
-        4.78
+        4.86
       ],
       "Videira": [
-        6.55,
-        4.83
+        6.46,
+        4.88
       ],
       "Xanxerê": [
         6.21,
-        4.79
+        4.89
       ]
     },
     "SE": {
       "Aracaju": [
-        6.94,
-        5.17
+        6.85,
+        5.11
       ],
       "Itabaiana": [
-        6.8,
+        6.79,
         5.29
       ],
       "Lagarto": [
-        6.79,
-        4.98
+        6.82,
+        4.99
       ],
       "Nossa Senhora do Socorro": [
-        6.96,
-        5.17
+        6.87,
+        5.15
       ]
     },
     "SP": {
       "Adamantina": [
-        6.29,
-        3.74
+        6.33,
+        3.73
       ],
       "Americana": [
         6.43,
         4.17
       ],
       "Araçatuba": [
-        6.22,
-        3.86
+        6.23,
+        3.89
       ],
       "Araraquara": [
         6.26,
-        4.06
+        4.12
       ],
       "Araras": [
-        6.34,
-        3.91
+        6.32,
+        3.98
       ],
       "Assis": [
-        6.53,
-        4.35
+        6.51,
+        4.34
       ],
       "Atibaia": [
-        6.75,
-        4.58
+        6.84,
+        4.71
       ],
       "Avaré": [
-        6.14,
-        4.4
+        6.22,
+        4.1
       ],
       "Barretos": [
-        6.35,
-        4.03
+        6.49,
+        4.13
       ],
       "Barueri": [
-        6.43,
-        4.35
+        6.67,
+        4.54
       ],
       "Bauru": [
-        6.22,
-        3.91
+        6.25,
+        4.02
       ],
       "Bebedouro": [
         6.38,
-        4
+        4.02
       ],
       "Birigui": [
-        6.45,
-        3.89
+        6.47,
+        3.91
       ],
       "Botucatu": [
-        6.13,
-        4.13
+        6.25,
+        4.16
       ],
       "Bragança Paulista": [
-        6.26,
-        4.23
+        6.3,
+        4.24
       ],
       "Caçapava": [
         6.42,
-        4.36
+        4.42
       ],
       "Campinas": [
-        6.53,
-        4.23
+        6.39,
+        4.18
       ],
       "Caraguatatuba": [
-        6.91,
-        4.64
+        6.92,
+        4.65
       ],
       "Carapicuíba": [
-        6.28,
-        4.11
+        6.3,
+        4.2
       ],
       "Catanduva": [
-        6.42,
-        4.04
+        6.57,
+        4.07
       ],
       "Cosmópolis": [
         6.21,
-        4.05
+        4.07
       ],
       "Cotia": [
-        6.19,
-        4.14
+        6.17,
+        4.13
       ],
       "Cruzeiro": [
         6.25,
-        4.21
+        4.28
       ],
       "Cubatão": [
         6.88,
-        4.7
+        4.77
       ],
       "Diadema": [
-        6.49,
-        4.29
+        6.3,
+        4.2
       ],
       "Embu das Artes": [
-        6.48,
-        4.33
+        6.44,
+        4.37
       ],
       "Franca": [
-        6.55,
-        3.95
+        6.54,
+        3.93
       ],
       "Garça": [
-        6.21,
-        3.92
+        6.19,
+        3.96
       ],
       "Guaratinguetá": [
         6.62,
-        4.36
+        4.4
       ],
       "Guarujá": [
-        6.83,
-        4.49
+        6.86,
+        4.57
       ],
       "Guarulhos": [
-        6.36,
-        4.07
-      ],
-      "Hortolândia": [
-        6.3,
-        4.04
+        6.37,
+        4.11
       ],
       "Ibitinga": [
-        6.37,
-        4.19
-      ],
-      "Indaiatuba": [
-        6.24,
-        4.05
+        6.39,
+        4.26
       ],
       "Itanhaém": [
-        6.61,
-        4.51
+        6.75,
+        4.66
       ],
       "Itapecerica da Serra": [
-        6.3,
-        4.18
+        6.34,
+        4.23
       ],
       "Itapetininga": [
         6.24,
-        4.16
-      ],
-      "Itapeva": [
-        6.48,
-        4.19
-      ],
-      "Itapira": [
-        6.7,
-        4.38
-      ],
-      "Itápolis": [
-        6.09,
-        3.91
-      ],
-      "Itaquaquecetuba": [
-        6.46,
-        4.22
-      ],
-      "Itatiba": [
-        6.39,
         4.23
       ],
+      "Itapeva": [
+        6.44,
+        4.2
+      ],
+      "Itapira": [
+        6.72,
+        4.43
+      ],
+      "Itápolis": [
+        6.11,
+        4
+      ],
+      "Itaquaquecetuba": [
+        6.33,
+        4.17
+      ],
+      "Itatiba": [
+        6.19,
+        4.14
+      ],
       "Itu": [
-        6.27,
-        4.11
+        6.28,
+        4.15
       ],
       "Jaboticabal": [
-        6.65,
-        4.18
+        6.69,
+        4.2
       ],
       "Jacareí": [
         6.15,
-        4.11
+        4.15
       ],
       "Jales": [
         6.46,
-        4.03
-      ],
-      "Jaú": [
-        6.48,
-        4.03
-      ],
-      "José Bonifácio": [
-        6.27,
-        4.04
+        4.05
       ],
       "Jundiaí": [
-        6.39,
-        4.2
+        6.4,
+        4.27
       ],
       "Leme": [
-        6.41,
-        4.12
+        6.59,
+        4.39
       ],
       "Limeira": [
         6.22,
-        4.02
+        4.07
       ],
       "Lins": [
-        6.21,
-        3.83
-      ],
-      "Lorena": [
-        6.46,
-        4.36
+        6.12,
+        3.9
       ],
       "Marília": [
-        6.07,
-        3.91
+        5.83,
+        3.88
       ],
       "Matão": [
-        6.27,
-        3.98
+        6.4,
+        4.29
       ],
       "Mauá": [
-        6.29,
-        4.13
+        6.2,
+        4.07
       ],
       "Mococa": [
         6.66,
@@ -1626,192 +1573,176 @@
       ],
       "Mogi das Cruzes": [
         6.42,
-        4.13
+        4.23
       ],
       "Mogi Guaçu": [
-        6.35,
-        4.09
+        6.43,
+        4.25
       ],
       "Mogi Mirim": [
-        6.23,
-        4.08
-      ],
-      "Monte Alto": [
-        6.52,
+        6.27,
         4.14
       ],
-      "Olímpia": [
-        6.39,
-        4.06
+      "Monte Alto": [
+        6.55,
+        4.17
       ],
       "Osasco": [
-        6.31,
-        4.09
+        6.3,
+        4.1
+      ],
+      "Ourinhos": [
+        6.22,
+        4.1
       ],
       "Paraguaçu Paulista": [
-        6.06,
-        3.96
-      ],
-      "Paulínia": [
-        6.22,
-        4.05
+        6.07,
+        4.02
       ],
       "Piracicaba": [
         6.19,
-        4
+        4.07
       ],
       "Pirassununga": [
         6.35,
-        4.02
+        4.06
       ],
       "Poá": [
-        6.66,
-        4.27
+        6.69,
+        4.3
       ],
       "Porto Ferreira": [
         6.71,
-        4.28
+        4.31
       ],
       "Praia Grande": [
-        6.69,
-        4.56
+        6.61,
+        4.63
       ],
       "Presidente Prudente": [
-        6.43,
-        3.94
+        6.38,
+        3.96
       ],
       "Ribeirão Pires": [
-        6.43,
-        4.24
+        6.51,
+        4.39
       ],
       "Ribeirão Preto": [
         6.63,
         4.19
       ],
       "Rio Claro": [
-        6.12,
-        4.03
-      ],
-      "Salto": [
-        6.27,
-        4.14
+        6.15,
+        4.07
       ],
       "Santo André": [
-        6.34,
-        4.1
+        6.33,
+        4.15
       ],
       "Santos": [
         6.41,
-        4.34
+        4.39
       ],
       "São Bernardo do Campo": [
-        6.58,
-        4.28
+        6.61,
+        4.35
       ],
       "São Caetano do Sul": [
-        6.44,
-        4.28
+        6.25,
+        4.2
       ],
       "São Carlos": [
-        6.31,
-        4.01
-      ],
-      "São João da Boa Vista": [
-        6.29,
-        4.26
+        6.32,
+        4.09
       ],
       "São José do Rio Preto": [
-        6.3,
-        3.71
+        6.33,
+        3.78
       ],
       "São José dos Campos": [
-        6.09,
-        4.03
+        6.1,
+        4.1
       ],
       "São Paulo": [
-        6.35,
-        4.14
+        6.34,
+        4.19
       ],
       "São Vicente": [
         6.57,
-        4.37
+        4.48
       ],
       "Sertãozinho": [
         6.57,
         4.16
       ],
       "Sorocaba": [
-        6.24,
-        4.07
-      ],
-      "Sumaré": [
-        6.17,
-        3.99
+        6.22,
+        4.1
       ],
       "Suzano": [
-        6.15,
-        4.02
+        6.12,
+        4.01
       ],
       "Taboão da Serra": [
-        6.37,
-        4.22
+        6.36,
+        4.25
       ],
       "Tatuí": [
-        6.37,
-        4.29
+        6.38,
+        4.34
       ],
       "Taubaté": [
-        5.97,
-        3.94
+        5.96,
+        4.01
       ],
       "Tupã": [
         6.48,
-        3.94
+        3.99
       ],
       "Ubatuba": [
-        6.59,
-        4.5
+        6.65,
+        4.7
       ],
       "Valinhos": [
-        6.32,
-        4.11
+        6.47,
+        4.32
       ],
       "Várzea Paulista": [
-        6.25,
-        4.22
+        6.23,
+        4.23
       ],
       "Vinhedo": [
         6.39,
         4.23
       ],
       "Votorantim": [
-        6.23,
-        4.01
+        6.25,
+        4.07
       ],
       "Votuporanga": [
-        6.37,
-        3.73
+        6.46,
+        3.82
       ]
     },
     "TO": {
       "Araguaína": [
-        6.49,
-        4.83
+        6.4,
+        4.75
       ],
       "Gurupi": [
-        7.07,
-        4.92
+        6.88,
+        4.84
       ],
       "Palmas": [
-        7.02,
-        5.04
+        7.04,
+        5.05
       ],
       "Paraíso do Tocantins": [
-        6.94,
-        5.03
+        6.92,
+        5.05
       ],
       "Porto Nacional": [
-        6.74,
+        6.72,
         4.77
       ]
     }
@@ -2046,6 +1977,120 @@
         "TO": {
           "gasolina": 6.87,
           "etanol": 4.96
+        }
+      }
+    },
+    {
+      "semana": "2026-11-22_2026-11-28",
+      "brasil": {
+        "gasolina": 6.47,
+        "aditivada": 6.64,
+        "etanol": 4.32
+      },
+      "estados": {
+        "AC": {
+          "gasolina": 7.36,
+          "etanol": 4.89
+        },
+        "AL": {
+          "gasolina": 6.52,
+          "etanol": 4.89
+        },
+        "AM": {
+          "gasolina": 6.96,
+          "etanol": 4.96
+        },
+        "BA": {
+          "gasolina": 6.56,
+          "etanol": 4.55
+        },
+        "CE": {
+          "gasolina": 6.88,
+          "etanol": 4.94
+        },
+        "DF": {
+          "gasolina": 6.49,
+          "etanol": 4.44
+        },
+        "ES": {
+          "gasolina": 6.48,
+          "etanol": 4.92
+        },
+        "GO": {
+          "gasolina": 6.54,
+          "etanol": 4.38
+        },
+        "MA": {
+          "gasolina": 6.35,
+          "etanol": 4.9
+        },
+        "MG": {
+          "gasolina": 6.38,
+          "etanol": 4.43
+        },
+        "MS": {
+          "gasolina": 6.41,
+          "etanol": 4.11
+        },
+        "MT": {
+          "gasolina": 6.74,
+          "etanol": 4.18
+        },
+        "PA": {
+          "gasolina": 6.47,
+          "etanol": 4.66
+        },
+        "PB": {
+          "gasolina": 6.24,
+          "etanol": 4.42
+        },
+        "PE": {
+          "gasolina": 6.66,
+          "etanol": 4.65
+        },
+        "PI": {
+          "gasolina": 6.58,
+          "etanol": 4.81
+        },
+        "PR": {
+          "gasolina": 6.61,
+          "etanol": 4.41
+        },
+        "RJ": {
+          "gasolina": 6.61,
+          "etanol": 4.9
+        },
+        "RN": {
+          "gasolina": 6.26,
+          "etanol": 4.8
+        },
+        "RO": {
+          "gasolina": 7.43,
+          "etanol": 5.1
+        },
+        "RR": {
+          "gasolina": 7.57,
+          "etanol": 5.37
+        },
+        "RS": {
+          "gasolina": 6.08,
+          "etanol": 4.7
+        },
+        "SC": {
+          "gasolina": 6.29,
+          "etanol": 4.63
+        },
+        "SE": {
+          "gasolina": 6.84,
+          "etanol": 5.12
+        },
+        "SP": {
+          "gasolina": 6.36,
+          "etanol": 4.16
+        },
+        "TO": {
+          "gasolina": 6.84,
+          "etanol": 4.94
         }
       }
     }

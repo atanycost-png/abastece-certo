@@ -36,11 +36,11 @@ import { inflateRawSync } from 'node:zlib';
 
 /** Página oficial que lista as últimas semanas pesquisadas. */
 export const PAGINA_LPC =
-  'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas';
+  'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas';
 
 /** Diretório base dos arquivos semanais (o ano é o da semana). */
 export const BASE_ARQUIVOS_LPC =
-  'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc';
+  'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/arquivos-lpc';
 
 /** Texto de atribuição gravado em `fonte`. */
 export const FONTE = 'ANP — Levantamento de Preços de Combustíveis';
@@ -547,7 +547,8 @@ export function urlsCandidatasDaSemana(semana) {
   return [
     ...new Set([
       `${base}/resumo_semanal_lpc_${a}_${fim}.xlsx`, // 2026_11_15_2026-11-21 (misto, visto em nov/2026)
-      `${base}/resumo_semanal_lpc_${a}-${fim}.xlsx`, // 2026_11_08-2026_11_14
+      `${base}/resumo_semanal_lpc_${a}-${b}.xlsx`, // 2026_11_22-2026_11_28
+      `${base}/resumo_semanal_lpc_${a}-${fim}.xlsx`,
       `${base}/resumo_semanal_lpc_${a}_${b}.xlsx`, // 2026_11_15_2026_11_21
       `${base}/resumo_semanal_lpc_${inicio}_${fim}.xlsx`, // formato antigo: 2026-10-04_2026-10-10
     ]),
@@ -561,11 +562,13 @@ export function urlsCandidatasDaSemana(semana) {
 export async function baixarSemanaRecente({
   agora = new Date(),
   quantidade = 4,
+  semanaSolicitada,
   baixarFn = baixar,
   userAgent = AGENTE_NAVEGADOR,
 } = {}) {
   const erros = [];
-  for (const semana of semanasRecentes(agora, quantidade)) {
+  const semanas = semanaSolicitada ? [normalizarSemana(semanaSolicitada).chave] : semanasRecentes(agora, quantidade);
+  for (const semana of semanas) {
     for (const url of urlsCandidatasDaSemana(semana)) {
       try {
         const resposta = await baixarFn(url, { tentativas: 1, timeoutMs: 45_000, userAgent });
@@ -573,11 +576,12 @@ export async function baixarSemanaRecente({
         if (!extrairSemanaDoNome(arquivo)) continue;
         return { url: resposta.url || url, buffer: resposta.buffer, arquivo, semana };
       } catch (erro) {
-        erros.push(`${semana}: ${erro.message.split('\n')[0]}`);
+        erros.push(erro.message.split('\n').join(' '));
       }
     }
   }
-  throw new Error(`nenhuma semana recente pôde ser baixada (${erros.slice(-4).join(' | ')})`);
+  const periodo = semanaSolicitada || semanas[0];
+  throw new Error(`nenhuma planilha de resumo pôde ser baixada (a partir de ${periodo}; primeira tentativa: ${erros[0]})`);
 }
 
 // ---------------------------------------------------------------------------
@@ -1525,9 +1529,13 @@ export function escolherLinkRevendasDaSemana(html, semana, baseUrl = PAGINA_LPC)
 export function urlsRevendasDaSemana(semana) {
   const { inicio, fim } = normalizarSemana(typeof semana === 'string' ? semana : `${semana.inicio}_${semana.fim}`);
   const a = inicio.replaceAll('-', '_');
+  const b = fim.replaceAll('-', '_');
   const base = `${BASE_ARQUIVOS_LPC}/${inicio.slice(0, 4)}`;
   return [
     ...new Set([
+      `${base}/revendas_lpc_${a}-${b}.xlsx`,
+      `${base}/revendas_lpc_${a}_${fim}.xlsx`,
+      `${base}/revendas_lpc_${a}_${b}.xlsx`,
       `${base}/revendas_lpc_${a}-${fim}.xlsx`,
       `${base}/revendas_lpc_${inicio}_${fim}.xlsx`,
     ]),
@@ -1879,7 +1887,7 @@ async function executar() {
       log(`página baixada (${formatarTamanho(pagina.buffer.length)}); procurando o resumo semanal...`);
     } catch (erro) {
       aviso(
-        `página da ANP indisponível (${erro.message.split('\n')[0]}); tentando as URLs canônicas das últimas semanas`,
+        `página da ANP indisponível (${erro.message.split('\n').join(' ')}); tentando as URLs canônicas`,
       );
     }
 
@@ -1892,23 +1900,24 @@ async function executar() {
         const alvo = normalizarSemana(opcoes.semana);
         link = escolherLinkDaSemana(html, alvo);
         if (!link) {
-          const canonica = urlCanonicaDaSemana(alvo);
-          aviso(`a semana ${alvo.chave} não está listada na página; tentando a URL canônica ${canonica}`);
-          link = { url: canonica, semana: alvo, arquivo: basename(canonica) };
+          aviso(`a semana ${alvo.chave} não está listada na página; tentando as URLs canônicas`);
         }
       } else {
         link = escolherLinkMaisRecente(html);
         log(`semana mais recente listada: ${link.semana.inicio} a ${link.semana.fim}`);
       }
 
-      log(`baixando o XLSX: ${link.url}`);
-      const xlsx = await baixar(link.url, { userAgent: AGENTE_NAVEGADOR });
-      buffer = xlsx.buffer;
-      url = xlsx.url || link.url;
-      nomeArquivo = link.arquivo ?? basename(new URL(url).pathname);
-      log(`XLSX baixado (${formatarTamanho(buffer.length)})`);
-    } else {
-      const alternativa = await baixarSemanaRecente();
+      if (link) {
+        log(`baixando o XLSX: ${link.url}`);
+        const xlsx = await baixar(link.url, { userAgent: AGENTE_NAVEGADOR });
+        buffer = xlsx.buffer;
+        url = xlsx.url || link.url;
+        nomeArquivo = link.arquivo ?? basename(new URL(url).pathname);
+        log(`XLSX baixado (${formatarTamanho(buffer.length)})`);
+      }
+    }
+    if (!buffer) {
+      const alternativa = await baixarSemanaRecente({ semanaSolicitada: opcoes.semana });
       buffer = alternativa.buffer;
       url = alternativa.url;
       nomeArquivo = alternativa.arquivo;

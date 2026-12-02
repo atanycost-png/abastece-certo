@@ -460,7 +460,7 @@ igual('extrairSemanaDoNome: formato misto (publicado em nov/2026)', extrairSeman
   fim: '2026-11-21',
 });
 igual('normalizarSemana: 7 dias', normalizarSemana('2026-10-04_2026-10-10').chave, '2026-10-04_2026-10-10');
-igual('urlCanonicaDaSemana', urlCanonicaDaSemana('2026-10-04_2026-10-10'), 'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/resumo_semanal_lpc_2026-10-04_2026-10-10.xlsx');
+igual('urlCanonicaDaSemana', urlCanonicaDaSemana('2026-10-04_2026-10-10'), 'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/arquivos-lpc/2026/resumo_semanal_lpc_2026-10-04_2026-10-10.xlsx');
 igual('semanasRecentes: sexta 27/11/2026 usa 15–21/11', semanasRecentes(new Date('2026-11-27T12:00:00Z'), 2), [
   '2026-11-15_2026-11-21',
   '2026-11-08_2026-11-14',
@@ -488,6 +488,21 @@ igual('semanasRecentes: domingo usa a semana que acabou no sábado', semanasRece
   const achado = await baixarSemanaRecente({ agora: new Date('2026-11-27T12:00:00Z'), baixarFn: baixarFake });
   igual('baixarSemanaRecente: fallback sem a página da ANP', achado.semana, '2026-11-15_2026-11-21');
   ok('baixarSemanaRecente: tenta URLs antes de achar a certa', chamadas.length >= 2, `${chamadas.length} tentativas`);
+}
+{
+  const pasta = 'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/arquivos-lpc/2026/';
+  const resumo = pasta + 'resumo_semanal_lpc_2026_11_22-2026_11_28.xlsx';
+  const revendas = pasta + 'revendas_lpc_2026_11_22-2026_11_28.xlsx';
+  const achado = await baixarSemanaRecente({
+    agora: new Date('2026-12-20T12:00:00Z'),
+    semanaSolicitada: '2026-11-22_2026-11-28',
+    baixarFn: async (url) => {
+      if (url !== resumo) throw new Error('HTTP 404');
+      return { url, buffer: Buffer.from('xlsx') };
+    },
+  });
+  igual('fallback usa o caminho oficial atual e respeita a semana solicitada', achado.url, resumo);
+  ok('fallback de revendas cobre o formato oficial atual', urlsRevendasDaSemana(achado.semana).includes(revendas));
 }
 lanca('normalizarSemana: 6 dias é rejeitado', () => normalizarSemana('2026-10-04_2026-10-09'), '7 dias');
 lanca('normalizarSemana: data inexistente', () => normalizarSemana('2026-02-30_2026-03-07'), 'datas reais');

@@ -132,7 +132,7 @@ As mensagens de progresso vão para o **stderr**; no `--dry-run` o **stdout** é
 ## De onde vêm os números (passo a passo)
 
 1. O script baixa a página oficial
-   [LPC — últimas semanas pesquisadas](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas).
+   [LPC — últimas semanas pesquisadas](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas).
 2. Procura links que casem com `resumo_semanal_lpc_AAAA-MM-DD_AAAA-MM-DD.xlsx`
    (aceita variações reais como `resumo_semanal_lpc_2026-08-30-2026-09-5.xlsx`) e escolhe
    a **semana mais recente** (maior `fim`). Links de `revendas_lpc_*` são ignorados.

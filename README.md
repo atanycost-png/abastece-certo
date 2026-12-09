@@ -200,7 +200,7 @@ não compartilha dados.
 - [MME/CNPE — aprovação do teor de 32%](https://www.gov.br/mme/pt-br/assuntos/conselhos-e-comites/cnpe/comunicacoes/cnpe-aprova-elevacao-do-teor-de-etanol-anidro-na-gasolina-para-32).
 - [Estadão / Fecombustíveis — a regra dos 70% e por que ela pode fazer perder dinheiro](https://minaspetro.com.br/etanol-ou-gasolina-entenda-como-a-regra-dos-70-pode-fazer-voce-perder-dinheiro/).
 - [AUTOTEMPO / Minaspetro — como calcular com gasolina E32](https://minaspetro.com.br/gasolina-e32-aprenda-a-calcular-se-o-etanol-vale-mais-a-pena/).
-- [ANP — Levantamento de Preços de Combustíveis](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas) — médias semanais.
+- [ANP — Levantamento de Preços de Combustíveis](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas) — médias semanais.
 - [Engineering ToolBox — poder calorífico dos combustíveis](https://www.engineeringtoolbox.com/fuels-higher-calorific-values-d_169.html) — gasolina 32,0 MJ/L, etanol anidro 21,1 MJ/L.
 - Levantamento completo (fontes, APIs, bibliotecas avaliadas, riscos): [`research/FINDINGS.md`](research/FINDINGS.md).
 

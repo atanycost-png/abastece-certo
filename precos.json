@@ -1,11 +1,11 @@
 {
   "fonte": "ANP — Levantamento de Preços de Combustíveis",
-  "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/arquivos-lpc/2026/resumo_semanal_lpc_2026_11_29-2026_12_05.xlsx",
+  "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/resumo_semanal_lpc_2026_11_29-2026_12_05.xlsx",
   "semana": {
     "inicio": "2026-11-29",
     "fim": "2026-12-05"
   },
-  "atualizadoEm": "2026-12-07T17:54:33.529Z",
+  "atualizadoEm": "2026-12-09T17:04:13.005Z",
   "brasil": {
     "gasolinaComum": {
       "media": 6.47,

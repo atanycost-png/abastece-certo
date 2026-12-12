@@ -845,6 +845,52 @@ test("avisosAtivos cria aviso quando a mistura passa do prazo", () => {
   eq(AC.avisosAtivos(c, new Date("2027-02-01T12:00:00"), ["mistura-vencida-2027-01-27"]).length, 1, "só o a4 depois de dispensar");
 });
 
+// ------------------------------------------------------------------ v6.2 dicas e contas extras
+section("Zona do carro, vale ir ao posto, backup e safra");
+test("naZonaDoCarro: 69% a 75% inclusive", () => {
+  eq(AC.naZonaDoCarro(68.9), false);
+  eq(AC.naZonaDoCarro(69), true);
+  eq(AC.naZonaDoCarro(72.4), true);
+  eq(AC.naZonaDoCarro(75), true);
+  eq(AC.naZonaDoCarro(75.1), false);
+  eq(AC.naZonaDoCarro(NaN), false);
+});
+test("valeIrAoPosto: economia menos custo do desvio", () => {
+  const r = AC.valeIrAoPosto({ precoAqui: "6,49", precoLa: "6,29", distanciaKm: "3", litros: "40", kmL: "10" });
+  close(r.economiaTanque, 8, 1e-9, "40 L × R$ 0,20");
+  close(r.custoDesvio, 0.6 * 6.29, 1e-9, "6 km ÷ 10 km/L × R$ 6,29");
+  eq(r.veredito, "vale");
+  close(r.distMax, 8 * 10 / (2 * 6.29), 1e-9, "distância de empate");
+});
+test("valeIrAoPosto: longe demais não vale; quase igual é empate", () => {
+  eq(AC.valeIrAoPosto({ precoAqui: 6.49, precoLa: 6.39, distanciaKm: 15, litros: 30, kmL: 10 }).veredito, "nao");
+  eq(AC.valeIrAoPosto({ precoAqui: 6.49, precoLa: 6.48, distanciaKm: 0.5, litros: 40, kmL: 10 }).veredito, "empate");
+  eq(AC.valeIrAoPosto({ precoAqui: 6.29, precoLa: 6.49, distanciaKm: 1, litros: 40, kmL: 10 }).distMax, 0, "lá é mais caro");
+});
+test("valeIrAoPosto: entradas inválidas dão null", () => {
+  isNull(AC.valeIrAoPosto({ precoAqui: "abc", precoLa: 6, distanciaKm: 1, litros: 40, kmL: 10 }));
+  isNull(AC.valeIrAoPosto({ precoAqui: 6, precoLa: 6, distanciaKm: 500, litros: 40, kmL: 10 }));
+  isNull(AC.valeIrAoPosto({ precoAqui: 6, precoLa: 6, distanciaKm: 1, litros: 0, kmL: 10 }));
+  isNull(AC.valeIrAoPosto({ precoAqui: 6, precoLa: 6, distanciaKm: 1, litros: 40, kmL: 100 }));
+  isNull(AC.valeIrAoPosto(null));
+});
+test("lembrarBackup: só lembra com dado novo e 30 dias", () => {
+  const D = 86400000, agora = Date.UTC(2027, 0, 31);
+  isNull(AC.lembrarBackup({ itens: [], agora }), "sem dados");
+  isNull(AC.lembrarBackup({ itens: [agora - 10 * D], agora }), "dado de 10 dias");
+  const nunca = AC.lembrarBackup({ itens: [agora - 40 * D, agora - D], agora });
+  eq(nunca.nunca, true); eq(nunca.novos, 2); eq(nunca.dias, 40);
+  isNull(AC.lembrarBackup({ ultimoBackup: agora - 40 * D, itens: [agora - 50 * D], agora }), "tudo já salvo");
+  eq(AC.lembrarBackup({ ultimoBackup: agora - 35 * D, itens: [agora - D], agora }).dias, 35);
+  isNull(AC.lembrarBackup({ ultimoBackup: agora - 35 * D, itens: [agora - D], agora, adiadoAte: agora + D }), "adiado");
+});
+test("dicaSazonal: entressafra de dezembro a março, safra em abril", () => {
+  includes(AC.dicaSazonal(new Date(2026, 11, 12)), "Entressafra");
+  includes(AC.dicaSazonal(new Date(2027, 2, 31)), "Entressafra");
+  includes(AC.dicaSazonal(new Date(2027, 3, 10)), "abril");
+  eq(AC.dicaSazonal(new Date(2027, 6, 1)), "");
+});
+
 // ------------------------------------------------------------------ resumo
 process.stdout.write(`\n${"=".repeat(60)}\n`);
 if (failed === 0) {

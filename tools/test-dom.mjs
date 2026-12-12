@@ -2931,6 +2931,53 @@ test("v6.1 avisos: avisos.json inválido é ignorado sem erro", async () => {
 });
 
 // ==========================================================================
+// R. v6.2: zona do carro, vale ir ao posto, lembrete de backup
+// ==========================================================================
+test("v6.2 zona: índice entre 69% e 75% convida para o modo preciso", () => {
+  const env = boot();
+  env.input("gas", "6,00");
+  env.input("eta", "4,32");
+  includes(env.html("resultOut"), "depende do seu carro", "nota da zona");
+  env.clickDelegated("resultOut", '[data-action="preciso"]');
+  eq(env.$("panel-precise").hidden, false, "abriu o modo preciso");
+});
+
+test("v6.2 zona: fora da faixa não mostra a nota", () => {
+  const env = boot();
+  env.input("gas", "6,00");
+  env.input("eta", "3,60");
+  notIncludes(env.html("resultOut"), "depende do seu carro");
+});
+
+test("v6.2 desvio: calcula se vale ir até o posto", () => {
+  const env = boot();
+  includes(env.$("desvioOut").textContent, "Preencha");
+  env.input("desvioAqui", "6,49");
+  env.input("desvioLa", "6,29");
+  env.input("desvioKm", "3");
+  const txt = env.$("desvioOut").textContent;
+  includes(txt, "Vale ir", "usa 40 L e 10 km/L dos placeholders");
+  includes(txt, "R$ 8,00", "economia no abastecimento");
+  env.input("desvioKm", "30");
+  includes(env.$("desvioOut").textContent, "Não vale");
+});
+
+test("v6.2 backup: lembra quando o diário tem dados antigos sem backup", () => {
+  const velho = Date.now() - 40 * 86400000;
+  const env = boot({ storage: { "ac.v3.history": JSON.stringify([{ ts: velho, gas: 5.89, eta: 3.99, pct: 67.7, threshold: 72, verdict: "etanol", mode: "fast" }]) } });
+  eq(env.$("backupLembrete").hidden, false, "lembrete visível");
+  includes(env.$("backupLembreteTxt").textContent, "ainda não salvou");
+  env.fire(env.$("backupDepois"), "click");
+  eq(env.$("backupLembrete").hidden, true, "adiado some");
+  ok(Number(env.storage.get("ac.v1.backup-adiado")) > Date.now(), "adiamento salvo");
+});
+
+test("v6.2 backup: sem dados não lembra", () => {
+  const env = boot();
+  eq(env.$("backupLembrete").hidden, true);
+});
+
+// ==========================================================================
 // P. Robustez: nenhuma promessa rejeitada sem tratamento
 // ==========================================================================
 test("robustez: nenhuma rejeição de Promise sem tratamento durante a suíte", async () => {

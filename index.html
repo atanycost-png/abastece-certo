@@ -489,6 +489,7 @@
   }
   .aviso.mistura { background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .38); }
   .aviso a { color: inherit; }
+  .aviso-acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .aviso .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
   .data-banner .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 
@@ -825,9 +826,64 @@
       </div>
     </details>
   </section>
+  <section class="card">
+    <details class="stations" id="desvioDetails">
+      <summary>Vale ir até aquele posto?</summary>
+      <div class="body">
+        <p class="fineprint">Compara o que você economiza no abastecimento com o combustível gasto para ir até lá e voltar.</p>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="desvioAqui">Preço aqui</label>
+            <div class="box">
+              <input id="desvioAqui" class="has-unit" type="text" inputmode="decimal" placeholder="6,49" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$/L</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="desvioLa">Preço lá</label>
+            <div class="box">
+              <input id="desvioLa" class="has-unit" type="text" inputmode="decimal" placeholder="6,29" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$/L</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="desvioKm">Distância até lá (só ida)</label>
+            <div class="box">
+              <input id="desvioKm" class="has-unit" type="text" inputmode="decimal" placeholder="3" autocomplete="off">
+              <span class="unit" aria-hidden="true">km</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="desvioLitros">Litros que vai abastecer</label>
+            <div class="box">
+              <input id="desvioLitros" class="has-unit" type="text" inputmode="decimal" placeholder="40" autocomplete="off">
+              <span class="unit" aria-hidden="true">L</span>
+            </div>
+          </div>
+        </div>
+        <div class="field no-prefix">
+          <label for="desvioKmL">Consumo do carro</label>
+          <div class="box">
+            <input id="desvioKmL" class="has-unit" type="text" inputmode="decimal" placeholder="10" autocomplete="off">
+            <span class="unit" aria-hidden="true">km/L</span>
+          </div>
+        </div>
+        <p class="note" id="desvioOut" aria-live="polite">Preencha os campos para ver se compensa.</p>
+      </div>
+    </details>
+  </section>
   </div>
   <div class="view" id="view-diario" data-view="diario" hidden>
   <h2 class="view-title">Diário</h2>
+  <div class="aviso mistura" id="backupLembrete" role="status" hidden>
+    <span id="backupLembreteTxt">Faz tempo que você não salva um backup.</span>
+    <span class="aviso-acoes">
+      <button type="button" class="btn ghost" id="backupAgora">Salvar backup</button>
+      <button type="button" class="btn ghost" id="backupDepois">Depois</button>
+    </span>
+  </div>
   <section class="card">
     <details class="stations" id="fillDetails" open>
       <summary>Diário de abastecimentos <span class="pill" id="fillCount">0</span></summary>
@@ -1690,6 +1746,65 @@
       return out.filter(function (x) { return fora.indexOf(x.id) === -1; });
     }
 
+    // ---------------------------------------------------------- v6.2: dicas e contas extras
+
+    // Faixa em que o carro decide: a razão de consumo etanol/gasolina dos flex
+    // fica tipicamente entre ~69% e ~75%; com o índice aqui, a regra rápida erra fácil.
+    var ZONA_CARRO_MIN = 69;
+    var ZONA_CARRO_MAX = 75;
+    function naZonaDoCarro(pct) {
+      return typeof pct === "number" && isFinite(pct) && pct >= ZONA_CARRO_MIN && pct <= ZONA_CARRO_MAX;
+    }
+
+    /**
+     * Vale ir até um posto mais barato? Compara a economia no abastecimento com
+     * o combustível gasto no desvio (ida e volta), pago ao preço de lá.
+     */
+    function valeIrAoPosto(o) {
+      o = o || {};
+      var aqui = parsePrice(o.precoAqui), la = parsePrice(o.precoLa);
+      var dist = parseNumber(o.distanciaKm), litros = parseNumber(o.litros), kmL = parseKmL(o.kmL);
+      if (!isFinite(aqui) || !isFinite(la) || !isFinite(dist) || dist < 0 || dist > 200
+          || !isFinite(litros) || litros <= 0 || litros > 200 || !isFinite(kmL)) return null;
+      var economiaTanque = litros * (aqui - la);
+      var litrosDesvio = 2 * dist / kmL;
+      var custoDesvio = litrosDesvio * la;
+      var liquido = economiaTanque - custoDesvio;
+      // Distância (só ida) em que a economia empata com o desvio.
+      var distMax = economiaTanque > 0 ? economiaTanque * kmL / (2 * la) : 0;
+      var veredito = liquido > 0.5 ? "vale" : (liquido < -0.5 ? "nao" : "empate");
+      return { economiaTanque: economiaTanque, custoDesvio: custoDesvio, litrosDesvio: litrosDesvio,
+        liquido: liquido, distMax: distMax, veredito: veredito };
+    }
+
+    /**
+     * Lembrete de backup: há dados (com ts) que não estão em nenhum backup, e o
+     * mais antigo deles (ou o último backup) tem 30 dias ou mais. null = não lembrar.
+     */
+    function lembrarBackup(o) {
+      o = o || {};
+      var DIA = 86400000;
+      var ultimo = isFinite(o.ultimoBackup) ? Number(o.ultimoBackup) : 0;
+      var agora = isFinite(o.agora) ? Number(o.agora) : Date.now();
+      if (isFinite(o.adiadoAte) && agora < Number(o.adiadoAte)) return null;
+      var itens = Array.isArray(o.itens) ? o.itens : [];
+      var novos = itens.filter(function (ts) { return isFinite(ts) && Number(ts) > ultimo; });
+      if (!novos.length) return null;
+      var base = ultimo || Math.min.apply(null, novos);
+      var dias = Math.floor((agora - base) / DIA);
+      return dias >= 30 ? { novos: novos.length, dias: dias, nunca: !ultimo } : null;
+    }
+
+    /** Dica de safra/entressafra da cana pelo mês (Centro-Sul). */
+    function dicaSazonal(agora) {
+      var d = agora ? new Date(agora) : new Date();
+      if (isNaN(d.getTime())) return "";
+      var m = d.getMonth();
+      if (m === 11 || m <= 2) return "Entressafra da cana (dezembro a março): o etanol costuma ficar mais caro nesses meses.";
+      if (m === 3) return "A safra da cana começa em abril: o etanol costuma baratear nas semanas seguintes.";
+      return "";
+    }
+
     /** Variação de preço entre as duas últimas semanas do histórico (Brasil ou UF). */
     function tendenciaPrecos(prices, uf) {
       var h = prices && Array.isArray(prices.historico) ? prices.historico : null;
@@ -1872,6 +1987,12 @@
       monthlyReport: monthlyReport,
       diasDesdeSemana: diasDesdeSemana,
       dataBR: dataBR,
+      ZONA_CARRO_MIN: ZONA_CARRO_MIN,
+      ZONA_CARRO_MAX: ZONA_CARRO_MAX,
+      naZonaDoCarro: naZonaDoCarro,
+      valeIrAoPosto: valeIrAoPosto,
+      lembrarBackup: lembrarBackup,
+      dicaSazonal: dicaSazonal,
       normalizarCalendario: normalizarCalendario,
       statusMistura: statusMistura,
       avisosAtivos: avisosAtivos,
@@ -1922,6 +2043,10 @@
     helpMistura: $("helpMistura"), helpLimite: $("helpLimite"), helpFaixa: $("helpFaixa"),
     whyMistura: $("whyMistura"), whyNorma: $("whyNorma"), whyLimite: $("whyLimite"), whyFaixa: $("whyFaixa"),
     avisos: $("avisos"),
+    desvioAqui: $("desvioAqui"), desvioLa: $("desvioLa"), desvioKm: $("desvioKm"),
+    desvioLitros: $("desvioLitros"), desvioKmL: $("desvioKmL"), desvioOut: $("desvioOut"),
+    backupLembrete: $("backupLembrete"), backupLembreteTxt: $("backupLembreteTxt"),
+    backupAgora: $("backupAgora"), backupDepois: $("backupDepois"),
     vehicleSelect: $("vehicleSelect"), vehName: $("vehName"),
     gasKmL: $("gasKmL"), etaKmL: $("etaKmL"),
     gasRoadKmL: $("gasRoadKmL"), etaRoadKmL: $("etaRoadKmL"),
@@ -2319,8 +2444,19 @@
       +   statHtml("Etanol compensa até", AC.fmtBRL(r.gasPrice * t))
       +   statHtml("Gasolina compensa abaixo de", AC.fmtBRL(r.etaPrice / t))
       + '</div>'
+      + zonaHtml(r)
       + warningsHtml(r)
       + shareButtonHtml();
+  }
+
+  /** v6.2: índice na faixa em que o carro decide → convida para o modo preciso. */
+  function zonaHtml(r) {
+    if (!AC.naZonaDoCarro(r.pct)) return "";
+    var p = personalPct();
+    if (isFinite(p) && Math.abs(Math.round(p * 10) / 10 - r.threshold) < 0.001) return "";
+    return '<p class="note zona">Com o etanol a <strong>' + AC.fmtNum(r.pct, 1) + '%</strong> da gasolina, a resposta depende do seu carro: '
+      + 'a maioria dos flex fica entre ' + AC.ZONA_CARRO_MIN + '% e ' + AC.ZONA_CARRO_MAX + '%.</p>'
+      + '<div class="veh-actions"><button type="button" class="btn ghost" data-action="preciso">Calcular com o consumo do meu carro</button></div>';
   }
 
   function monthHtml(r) {
@@ -2807,6 +2943,7 @@
     if (action === "share") share();
     else if (action === "image") shareImage();
     else if (action === "save") addHistory();
+    else if (action === "preciso") setMode("precise", true);
   });
 
   // ---------------------------------------------------------------- instalar app (v4.1)
@@ -2928,6 +3065,8 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      safeSet(BACKUP_EM_KEY, String(Date.now()));
+      renderLembreteBackup();
       toast("Backup exportado");
     } catch (e) {
       toast("Não foi possível exportar o backup");
@@ -3099,7 +3238,8 @@
       '<button type="button" class="btn ghost" id="refUse">Preencher preços</button>' +
       "</div>" +
       '<p class="ref-values">' + onde + ": Gasolina <strong>" + AC.fmtBRL(values.gasolina) + "/L</strong>" + faixaGas
-        + " · Etanol <strong>" + AC.fmtBRL(values.etanol) + "/L</strong>" + faixaEta + "</p>" + trendHtml;
+        + " · Etanol <strong>" + AC.fmtBRL(values.etanol) + "/L</strong>" + faixaEta + "</p>" + trendHtml
+        + (AC.dicaSazonal(new Date()) ? '<p class="ref-note ref-safra">' + escapeHtml(AC.dicaSazonal(new Date())) + "</p>" : "");
     atualizarBannerDados();
   }
 
@@ -4197,6 +4337,84 @@
       .then(function () { if (timer) clearTimeout(timer); });
   }
 
+  // ---------------------------------------------------------------- v6.2: vale ir até o posto?
+  function campoOuPlaceholder(el) {
+    if (!el) return "";
+    return el.value && String(el.value).trim() ? el.value : el.getAttribute("placeholder");
+  }
+
+  function renderDesvio() {
+    if (!ui.desvioOut) return;
+    var preenchidos = [ui.desvioAqui, ui.desvioLa, ui.desvioKm].every(function (el) {
+      return el && el.value && String(el.value).trim();
+    });
+    if (!preenchidos) {
+      ui.desvioOut.textContent = "Preencha os preços e a distância para ver se compensa.";
+      return;
+    }
+    var r = AC.valeIrAoPosto({
+      precoAqui: ui.desvioAqui.value,
+      precoLa: ui.desvioLa.value,
+      distanciaKm: ui.desvioKm.value,
+      litros: campoOuPlaceholder(ui.desvioLitros),
+      kmL: campoOuPlaceholder(ui.desvioKmL)
+    });
+    if (!r) {
+      ui.desvioOut.textContent = "Confira os valores: preços em R$/L, distância até 200 km e consumo entre 3 e 40 km/L.";
+      return;
+    }
+    var txt;
+    if (r.veredito === "vale") {
+      txt = "Vale ir: você economiza " + AC.fmtBRL(r.economiaTanque) + " no abastecimento e gasta "
+        + AC.fmtBRL(r.custoDesvio) + " no caminho. Sobram " + AC.fmtBRL(r.liquido) + ".";
+    } else if (r.veredito === "nao") {
+      txt = "Não vale: o caminho custa " + AC.fmtBRL(r.custoDesvio) + " e a economia no abastecimento é "
+        + AC.fmtBRL(Math.max(0, r.economiaTanque)) + ". Você perde " + AC.fmtBRL(-r.liquido) + ".";
+    } else {
+      txt = "Dá quase no mesmo: a diferença fica abaixo de R$ 0,50.";
+    }
+    if (r.economiaTanque > 0) {
+      txt += " Compensa até " + AC.fmtNum(r.distMax, 1) + " km de distância (só ida).";
+    }
+    ui.desvioOut.textContent = txt;
+  }
+  [ui.desvioAqui, ui.desvioLa, ui.desvioKm, ui.desvioLitros, ui.desvioKmL].forEach(function (el) {
+    if (el) el.addEventListener("input", renderDesvio);
+  });
+
+  // ---------------------------------------------------------------- v6.2: lembrete de backup
+  var BACKUP_EM_KEY = "ac.v1.backup-em";
+  var BACKUP_ADIADO_KEY = "ac.v1.backup-adiado";
+
+  function renderLembreteBackup() {
+    if (!ui.backupLembrete) return;
+    var itens = [];
+    try {
+      (fills || []).forEach(function (f) { itens.push(f.ts); });
+      (histEntries || []).forEach(function (h) { itens.push(h.ts); });
+    } catch (e) { /* listas ainda não carregadas */ }
+    var lembrar = AC.lembrarBackup({
+      ultimoBackup: Number(safeGet(BACKUP_EM_KEY)) || 0,
+      adiadoAte: Number(safeGet(BACKUP_ADIADO_KEY)) || 0,
+      itens: itens,
+      agora: Date.now()
+    });
+    if (!lembrar) {
+      ui.backupLembrete.hidden = true;
+      return;
+    }
+    ui.backupLembreteTxt.textContent = (lembrar.nunca
+      ? "Você ainda não salvou um backup. "
+      : "Seu último backup tem " + lembrar.dias + " dias. ")
+      + "Sem conta, o backup é o único jeito de não perder o diário e o histórico se trocar de celular.";
+    ui.backupLembrete.hidden = false;
+  }
+  if (ui.backupAgora) ui.backupAgora.addEventListener("click", exportarBackup);
+  if (ui.backupDepois) ui.backupDepois.addEventListener("click", function () {
+    safeSet(BACKUP_ADIADO_KEY, String(Date.now() + 7 * 86400000));
+    renderLembreteBackup();
+  });
+
   // ---------------------------------------------------------------- init
   loadState();
   aplicarMistura();
@@ -4263,6 +4481,7 @@
   renderFills();
   loadPrices();
   loadCalendario();
+  renderLembreteBackup();
   var active = activeVehicle();
   if (active) {
     ui.gasKmL.value = AC.toInputValue(active.gasKmL);

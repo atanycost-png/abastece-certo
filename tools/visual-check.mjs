@@ -235,9 +235,41 @@ class Page {
     if (view) await this.eval(`document.querySelector('#tabbar a[data-view="${view}"]').click(); true`);
     try {
       await this.shotView(name);
+      await this.readmeShot(name);
     } finally {
       if (view) await this.eval(`document.querySelector('#tabbar a[data-view="calc"]').click(); true`);
     }
+  }
+
+  // Prints do README: todos com o tamanho de uma tela de celular (430x900 CSS),
+  // rolados até o ponto que interessa, para ficarem alinhados lado a lado.
+  async readmeShot(name) {
+    const ANCHOR = {
+      "02-rapido-resultado": "#resultOut",
+      "03-preciso-resultado": "#resultOut",
+      "09-tema-claro": "#resultOut",
+      "15-precos-por-posto": "#cityPricesList",
+      "14-consumo-real": "#fillSummary",
+      "08-historico": null
+    };
+    if (!(name in ANCHOR)) return;
+    const sel = ANCHOR[name];
+    const y = await this.eval(`(() => {
+      const el = ${sel ? `document.querySelector(${JSON.stringify(sel)})` : "null"};
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const y = el ? Math.min(max, Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - 140))) : 0;
+      scrollTo(0, y);
+      return scrollY;
+    })()`);
+    // Esconde avisos passageiros (toast) e captura só a janela visível, para
+    // que a navegação inferior fixa apareça igual em todos os prints do README.
+    await this.eval(`(() => { const t = document.getElementById("toast"); if (t) t.classList.remove("show"); return true; })()`);
+    await new Promise((r) => setTimeout(r, 400));
+    mkdirSync(join(SHOTS, "readme"), { recursive: true });
+    const result = await this.cdp.send("Page.captureScreenshot", { format: "png" }, this.sessionId);
+    writeFileSync(join(SHOTS, "readme", `${name}.png`), Buffer.from(result.data, "base64"));
+    console.log(`  screenshot readme/${name}.png (viewport @ y=${y})`);
+    await this.eval("scrollTo(0, 0); true");
   }
 
   async shotView(name) {

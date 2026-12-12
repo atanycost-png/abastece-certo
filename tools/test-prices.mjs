@@ -13,6 +13,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
+import { mesesRecentes, urlPmqc, normalizarCnpj, mesDaColeta, lerCsvPmqc, juntarReprovados, csvDoZip, baixarPmqc } from './pmqc.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -902,6 +903,64 @@ ok('importar o módulo não executa a CLI', executadoDiretamente() === false);
   ok('páginas: sitemap com o app e a pasta', mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/</loc>')
     && mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/etanol-ou-gasolina/</loc>'));
   igual('páginas: sitemap com todas as páginas', (mapa.match(/<url>/g) || []).length, 6);
+}
+
+// Ideia 7: selo de qualidade (PMQC)
+{
+  igual('pmqc: últimos meses fechados', mesesRecentes(new Date('2026-12-12T12:00:00Z'), 3), ['2026-11', '2026-10', '2026-09']);
+  igual('pmqc: virada de ano', mesesRecentes(new Date('2027-01-05T12:00:00Z'), 2), ['2026-12', '2026-11']);
+  igual('pmqc: URL mensal', urlPmqc('2026-09'), 'https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/pmqc/pmqc_2026_09.zip');
+  igual('pmqc: CNPJ formatado vira 14 dígitos', normalizarCnpj('01.234.567/0001-89'), '01234567000189');
+  igual('pmqc: CNPJ sem zero à esquerda', normalizarCnpj('1234567000189'), '01234567000189');
+  igual('pmqc: datas', [mesDaColeta('2026-09-03'), mesDaColeta('03/09/2026'), mesDaColeta('x')], ['2026-09', '2026-09', '']);
+
+  const csv = '\uFEFFDataColeta;IdNumeric;GrupoProduto;Produto;RazaoSocialPosto;CnpjPosto;Distribuidora;Endereço;Município;Uf;Ensaio;Resultado;UnidadeEnsaio;Conforme\r\n'
+    + '2026-09-03;1;Gasolina;GASOLINA C COMUM;POSTO A;11.111.111/0001-11;X;"Rua 1; centro";Campinas;SP;Teor de etanol;35;%;Não\r\n'
+    + '2026-09-03;1;Gasolina;GASOLINA C COMUM;POSTO A;11.111.111/0001-11;X;Rua 1;Campinas;SP;Massa específica;745;kg/m3;Sim\r\n'
+    + '2026-09-10;2;Etanol;ETANOL HIDRATADO;POSTO B;22222222000122;X;Rua 2;Campinas;SP;Teor alcoólico;94;%;Sim\r\n'
+    + '2026-08-28;3;Etanol;ETANOL HIDRATADO;POSTO A;11111111000111;X;Rua 1;Campinas;SP;pH;5;;NAO\r\n';
+  const lido = lerCsvPmqc(csv);
+  igual('pmqc: só postos com amostra não conforme', [...lido.reprovados.keys()], ['11111111000111']);
+  igual('pmqc: fica o mês mais recente', lido.reprovados.get('11111111000111').mes, '2026-09');
+  igual('pmqc: conta as linhas', lido.linhas, 4);
+  const comVirgula = lerCsvPmqc('DataColeta,CnpjPosto,Conforme\n2026-07-01,33333333000133,Não\n');
+  igual('pmqc: detecta vírgula como separador', [...comVirgula.reprovados.keys()], ['33333333000133']);
+  const semColunas = lerCsvPmqc('a;b;c\n1;2;3\n');
+  ok('pmqc: cabeçalho estranho vira aviso, não erro', semColunas.reprovados.size === 0 && semColunas.avisos.length === 1);
+  const junto = juntarReprovados([new Map([['1', { mes: '2026-05' }]]), new Map([['1', { mes: '2026-08' }], ['2', { mes: '2026-01' }]])]);
+  igual('pmqc: junta meses mantendo o mais recente', [junto.get('1').mes, junto.get('2').mes], ['2026-08', '2026-01']);
+  igual('pmqc: lê o CSV de dentro do zip', csvDoZip(montarZip([{ nome: 'pmqc.json', conteudo: '{}' }, { nome: 'pmqc_2026_09.csv', conteudo: csv, comprimir: true }])).length > 10, true);
+
+  const zipBom = montarZip([{ nome: 'pmqc_2026_11.csv', conteudo: csv, comprimir: true }]);
+  const baixado = await baixarPmqc({
+    agora: new Date('2026-12-12T12:00:00Z'),
+    meses: 3,
+    baixarFn: async (url) => {
+      if (url.endsWith('2026_11.zip')) return { buffer: zipBom };
+      if (url.endsWith('2026_10.zip')) return { buffer: Buffer.from('não é zip') };
+      throw new Error('HTTP 404');
+    },
+  });
+  igual('pmqc: meses que deram certo', baixado.meses, ['2026-11']);
+  igual('pmqc: falhas viram avisos', baixado.avisos.length, 2);
+  ok('pmqc: CNPJ reprovado encontrado', baixado.reprovados.has('11111111000111'));
+  let passos = 0;
+  const comPrazo = await baixarPmqc({ meses: 5, prazoMs: 10, relogio: () => (passos++) * 100, baixarFn: async () => { throw new Error('lento'); } });
+  ok('pmqc: respeita o prazo total', comPrazo.avisos.some((a) => a.includes('prazo')) && comPrazo.avisos.length < 5);
+
+  const postos = [
+    { cnpj: '11111111000111', name: 'POSTO A', brand: 'X', city: 'CAMPINAS', uf: 'SP', address: 'Rua 1', gas: 6.1, eta: 4.1 },
+    { cnpj: '22222222000122', name: 'POSTO B', brand: 'X', city: 'CAMPINAS', uf: 'SP', address: 'Rua 2', gas: 6.2, eta: 4.2 },
+  ];
+  const porUfSelo = gerarPostosPorUf(postos, { url: 'u', semana: '2026-10-04_2026-10-10', reprovados: baixado.reprovados, pmqcMeses: baixado.meses });
+  const linhaA = porUfSelo.SP.postos.find((l) => l[1] === 'Posto A');
+  const linhaB = porUfSelo.SP.postos.find((l) => l[1] === 'Posto B');
+  igual('pmqc: posto reprovado ganha o 7º item', [linhaA.length, linhaA[6]], [7, '2026-09']);
+  igual('pmqc: posto sem problema continua com 6 itens', linhaB.length, 6);
+  igual('pmqc: arquivo diz de onde veio o selo', porUfSelo.SP.qualidade, { fonte: 'ANP — PMQC', meses: ['2026-11'] });
+  ok('pmqc: validarPostos aceita o 7º item', validarPostos(porUfSelo).ok);
+  ok('pmqc: validarPostos rejeita 7º item inválido', !validarPostos({ SP: { postos: [['C', 'P', 'B', 'A', 6.1, 4.1, 'ontem']] } }).ok);
+  ok('pmqc: sem PMQC não grava "qualidade"', !('qualidade' in gerarPostosPorUf(postos, { url: 'u', semana: '2026-10-04_2026-10-10' }).SP));
 }
 
 // ---------------------------------------------------------------------------

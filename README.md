@@ -98,6 +98,7 @@ de publicar ou mudar o formato dos arquivos. Um segundo workflow,
 [`.github/workflows/vigiar-precos.yml`](.github/workflows/vigiar-precos.yml) (decisão em
 [`tools/vigiar-precos.mjs`](tools/vigiar-precos.mjs)), roda todo dia e **abre ou atualiza uma issue** quando a
 atualização falha ou os preços passam de 10 dias, e fecha o alerta quando tudo volta ao normal. O mesmo workflow abre um **lembrete** 7 dias antes do prazo da mistura no [`avisos.json`](docs/AVISOS.md).
+A mesma rodada lê o monitoramento de qualidade da ANP (PMQC, 12 meses) e marca os postos com amostra fora da especificação ([detalhes](docs/DADOS-ANP.md#selo-de-qualidade-pmqc-v62)).
 Se a planilha de revendas falhar, a automação publica as médias válidas e sinaliza quais UFs ficaram sem preços por posto da semana correspondente.
 
 ## Fórmulas

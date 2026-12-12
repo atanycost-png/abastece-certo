@@ -2836,6 +2836,36 @@ test("preços por posto: gasolina ausente fica no fim e só o par completo pode 
   eq(env.$("eta").value, "4,10");
 });
 
+test("preços por posto: selo do PMQC aparece só no posto reprovado", async () => {
+  const medias = JSON.parse(readFileSync(join(ROOT, "precos.json"), "utf8"));
+  const postos = {
+    semana: medias.semana,
+    qualidade: { fonte: "ANP — PMQC", meses: ["2026-11", "2026-10"] },
+    postos: [
+      ["São Paulo", "Posto limpo", "", "", 6.3, 4.1],
+      ["São Paulo", "Posto reprovado", "", "", 6.2, 4.0, "2026-09"],
+      ["São Paulo", "Posto lixo", "", "", 6.4, 4.2, "<b>x</b>"]
+    ]
+  };
+  const env = boot({ fetchImpl: (url) => jsonResponse(url.endsWith("/SP.json") ? postos : medias) });
+  await sleep(0);
+  const ref = env.$("priceRef");
+  const uf = ref.querySelector("#refUf");
+  uf.value = "SP";
+  env.fire(ref, "change", { target: uf });
+  const cidade = ref.querySelector("#refCity");
+  cidade.value = "São Paulo";
+  env.fire(ref, "change", { target: cidade });
+  env.fire(env.$("cityPricesBtn"), "click", {});
+  await sleep(0);
+  const html = env.html("cityPricesList");
+  eq((html.match(/selo-pmqc/g) || []).length, 1);
+  includes(html, "fora da especificação no teste de qualidade da ANP (09/2026)");
+  ok(html.indexOf("Posto reprovado") < html.indexOf("09/2026"));
+  ok(html.indexOf("<b>x</b>") < 0);
+  includes(env.text("cityPricesHint"), "PMQC, últimos 2 meses");
+});
+
 // ==========================================================================
 // Q. v6.1: mistura vigente e avisos vindos do avisos.json
 // ==========================================================================

@@ -508,6 +508,7 @@
   }
   .station-name { font-weight: 600; color: var(--ink); }
   .station-prices { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .selo-pmqc { flex-basis: 100%; font-size: 12px; color: var(--danger); }
   .station-idx { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .station-actions { display: flex; gap: 6px; }
   .station-actions .btn { min-height: 44px; padding: 8px 12px; font-size: 13px; }
@@ -3900,6 +3901,13 @@
     toast("Preços de " + p[1] + " aplicados");
   }
 
+  // Selo de qualidade (PMQC): 7º item da linha = mês "AAAA-MM" da última amostra reprovada.
+  function seloPmqcHtml(mes) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(mes || ""));
+    if (!m) return "";
+    return '<span class="selo-pmqc">⚠ Amostra fora da especificação no teste de qualidade da ANP (' + m[2] + "/" + m[1] + ")</span>";
+  }
+
   function mostrarPrecosCidade() {
     if (!ui.cityPricesList) return;
     var uf = selectedUf() || cidadeSalva().uf || safeGet(UF_KEY) || "";
@@ -3933,6 +3941,7 @@
           + '<span class="station-name">' + escapeHtml(p[1]) + "</span>"
           + '<span class="station-prices">G ' + g + " · E " + e + (p[2] ? " · " + escapeHtml(p[2]) : "") + "</span>"
           + (p[3] ? '<span class="hist-when">' + escapeHtml(p[3]) + "</span>" : "")
+          + seloPmqcHtml(p[6])
           + '<span class="station-actions">'
           + (Number.isFinite(p[4]) && Number.isFinite(p[5])
             ? '<button type="button" class="btn ghost" data-city-price="' + i + '">Usar preço</button>' : "")
@@ -3945,7 +3954,10 @@
       ui.cityPricesHint.textContent = "Preços oficiais da ANP em " + cidade + " (" + uf + ") · " + lista.length
         + " posto(s) · semana " + AC.formatWeek(dados.semana) + ". "
         + (lista.length > 20 ? "Mostrando até 20 postos, por preço da gasolina. " : "")
-        + (semanaDiferente ? "As médias exibidas são de outra semana. " : "") + "Fonte: ANP.";
+        + (semanaDiferente ? "As médias exibidas são de outra semana. " : "")
+        + (dados.qualidade && Array.isArray(dados.qualidade.meses) && dados.qualidade.meses.length
+          ? "O aviso ⚠ vem do monitoramento de qualidade da ANP (PMQC, últimos " + dados.qualidade.meses.length + " meses). " : "")
+        + "Fonte: ANP.";
     }).catch(function () {
       ui.cityPricesList.innerHTML = "";
       ui.cityPricesHint.textContent = "Ainda não há preços por posto para " + uf + " (o arquivo é gerado na atualização semanal).";

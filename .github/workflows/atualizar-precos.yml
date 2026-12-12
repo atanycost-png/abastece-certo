@@ -32,7 +32,7 @@ jobs:
     # O gov.br já falhou em runners Ubuntu/Windows. Usamos macOS Intel porque
     # a execução 48357091651 foi cancelada por falta de capacidade em ARM64.
     runs-on: macos-15-intel
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4

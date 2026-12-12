@@ -52,12 +52,28 @@ compacto por UF em `postos/` (27 arquivos, ~490 KB no total para ~4.600 postos n
 }
 ```
 
-- Campos do item: `[cidade, nome, bandeira, endereço, gasolina, etanol]` (preço `null` quando não pesquisado).
+- Campos do item: `[cidade, nome, bandeira, endereço, gasolina, etanol]` (preço `null` quando não pesquisado), mais um 7º opcional com o selo do PMQC (abaixo).
 - **Não há coordenadas** nessa planilha: é uma lista por cidade, complementar ao "Postos perto de mim".
 - É a **amostra semanal** da ANP (não são todos os postos do país) e os preços são os pesquisados na semana.
 - O app baixa sob demanda apenas o arquivo da UF selecionada (ex.: `postos/SP.json`), com cache do service
   worker. A lista mostra os 20 postos mais baratos da cidade escolhida na Referência ANP.
 - `--sem-postos` desliga essa geração; o workflow commita `precos.json` e `postos/` juntos.
+
+### Selo de qualidade (PMQC, v6.2)
+
+Na mesma rodada, [`tools/pmqc.mjs`](../tools/pmqc.mjs) baixa os últimos 12 meses do **Programa de
+Monitoramento da Qualidade dos Combustíveis** (`pmqc_AAAA_MM.zip`, CSV UTF-8 com `DataColeta`,
+`CnpjPosto`, `Produto` e `Conforme`) e cruza pelo CNPJ com a planilha de revendas.
+
+- Posto com alguma amostra `Conforme = Não` no período ganha um **7º item** na linha: o mês da amostra
+  mais recente fora da especificação (`"2026-09"`). Os outros continuam com 6 itens.
+- O arquivo da UF ganha `"qualidade": { "fonte": "ANP — PMQC", "meses": [...] }` com os meses que foram lidos.
+- O app mostra "⚠ Amostra fora da especificação no teste de qualidade da ANP (09/2026)" na lista de postos da cidade.
+- **Falha macia:** mês não publicado, zip estranho ou cabeçalho diferente viram aviso no log; os preços
+  saem normalmente, só sem o selo. Há prazo total de 4 min para o PMQC. `PMQC=0` desliga.
+- O separador do CSV é detectado (`;`, `,`, tab ou `|`) e as colunas são achadas pelo nome, sem acento e
+  sem caixa. **O formato real ainda não foi conferido** (o container de desenvolvimento não alcança o
+  gov.br): confira o log da primeira execução da Action ("PMQC: N mês(es) lido(s)").
 
 
 

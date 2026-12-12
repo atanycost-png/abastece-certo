@@ -1630,20 +1630,28 @@ export function extrairPostosDoArquivo(buffer) {
   return { postos: [], avisos: ['nenhuma aba de revendas reconhecida'], produtos: [] };
 }
 
-/** Agrupa os postos por UF com nomes em caixa normal (para exibição). */
-export function agruparPostosPorUf(postos) {
+/**
+ * Agrupa os postos por UF com nomes em caixa normal (para exibição).
+ * `reprovados` (opcional, do PMQC): Map CNPJ → { mes }. Quando o posto teve
+ * amostra fora da especificação, a linha ganha um 7º item "AAAA-MM".
+ */
+export function agruparPostosPorUf(postos, reprovados = null) {
   const porUf = {};
   for (const posto of postos ?? []) {
     if (!posto || !posto.uf) continue;
     if (!porUf[posto.uf]) porUf[posto.uf] = [];
-    porUf[posto.uf].push([
+    const linha = [
       tituloCidade(posto.city),
       tituloCidade(posto.name),
       tituloCidade(posto.brand),
       posto.address,
       posto.gas,
       posto.eta,
-    ]);
+    ];
+    const cnpj = posto.cnpj ? String(posto.cnpj).replace(/\D/g, '').padStart(14, '0') : '';
+    const selo = cnpj && reprovados && typeof reprovados.get === 'function' ? reprovados.get(cnpj) : null;
+    if (selo && /^\d{4}-\d{2}$/.test(selo.mes)) linha.push(selo.mes);
+    porUf[posto.uf].push(linha);
   }
   for (const uf of Object.keys(porUf)) {
     porUf[uf].sort((a, b) => (a[0] === b[0] ? a[1].localeCompare(b[1], 'pt-BR') : a[0].localeCompare(b[0], 'pt-BR')));
@@ -1652,8 +1660,8 @@ export function agruparPostosPorUf(postos) {
 }
 
 /** Monta o JSON compacto por UF (formato consumido pelo app). */
-export function gerarPostosPorUf(postos, { url, semana, atualizadoEm } = {}) {
-  const porUf = agruparPostosPorUf(postos);
+export function gerarPostosPorUf(postos, { url, semana, atualizadoEm, reprovados = null, pmqcMeses = null } = {}) {
+  const porUf = agruparPostosPorUf(postos, reprovados);
   const semanaNormalizada = typeof semana === 'string' ? normalizarSemana(semana) : semana;
   const saida = {};
   for (const uf of Object.keys(porUf).sort()) {
@@ -1662,6 +1670,7 @@ export function gerarPostosPorUf(postos, { url, semana, atualizadoEm } = {}) {
       url,
       semana: { inicio: semanaNormalizada.inicio, fim: semanaNormalizada.fim },
       uf,
+      ...(pmqcMeses && pmqcMeses.length ? { qualidade: { fonte: 'ANP — PMQC', meses: pmqcMeses } } : {}),
       postos: porUf[uf],
     };
   }
@@ -1686,8 +1695,12 @@ export function validarPostos(porUf) {
     }
     if (dados.postos.length > 30000) erros.push(`postos.${uf} com itens demais`);
     for (const item of dados.postos) {
-      if (!Array.isArray(item) || item.length !== 6) {
-        erros.push(`postos.${uf}: item deveria ter [cidade, nome, bandeira, endereco, gasolina, etanol]`);
+      if (!Array.isArray(item) || (item.length !== 6 && item.length !== 7)) {
+        erros.push(`postos.${uf}: item deveria ter [cidade, nome, bandeira, endereco, gasolina, etanol, (mês PMQC)]`);
+        break;
+      }
+      if (item.length === 7 && !/^\d{4}-\d{2}$/.test(item[6])) {
+        erros.push(`postos.${uf}: mês do PMQC inválido ${item[6]}`);
         break;
       }
       const gas = item[4];
@@ -2009,10 +2022,25 @@ async function executar() {
       log(`XLSX de postos baixado (${formatarTamanho(revendas.length)})`);
       const extraidoPostos = extrairPostosDoArquivo(revendas);
       for (const mensagem of extraidoPostos.avisos) aviso(mensagem);
+      // Selo de qualidade (PMQC): nunca derruba a atualização.
+      let pmqc = { reprovados: null, meses: [] };
+      if (process.env.PMQC !== '0') {
+        try {
+          const { baixarPmqc } = await import('./pmqc.mjs');
+          pmqc = await baixarPmqc({ log });
+          for (const mensagem of pmqc.avisos.slice(0, 5)) aviso(mensagem);
+          log(`PMQC: ${pmqc.meses.length} mês(es) lido(s), ${pmqc.reprovados.size} CNPJ(s) com amostra fora da especificação`);
+        } catch (erro) {
+          aviso(`selo de qualidade (PMQC) indisponível: ${erro.message}`);
+          pmqc = { reprovados: null, meses: [] };
+        }
+      }
       postosPorUf = gerarPostosPorUf(extraidoPostos.postos, {
         url: revendasUrl,
         semana,
         atualizadoEm: precos.atualizadoEm,
+        reprovados: pmqc.reprovados,
+        pmqcMeses: pmqc.meses,
       });
       const validacaoPostos = validarPostos(postosPorUf);
       if (!validacaoPostos.ok) {

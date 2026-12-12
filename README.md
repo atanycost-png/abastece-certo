@@ -8,29 +8,32 @@ Dois modos, do mais rápido ao mais preciso:
 
 | Modo | O que você informa | O que o app faz |
 |---|---|---|
-| **Rápido** | preço da gasolina e do etanol | regra dos 70/71/72% (presets E25 premium, E30 e E32 atual) e gauge visual |
-| **Preciso** | preços **+ consumo real** do seu carro (km/L com cada combustível) | custo por km, economia por 100 km, **seu limite pessoal** e o preço de equilíbrio de cada combustível |
+| **Rápido** | preço da gasolina e do etanol | regra dos 70/71/72% (presets E25 premium, E30 e E32 atual), **régua visual** com o limite e os preços práticos ("etanol compensa até R$ X") |
+| **Preciso** | preços **+ consumo real** do seu carro (km/L com cada combustível) | custo por 100 km com barras, economia por 100 km, **seu limite pessoal** na régua e o preço de equilíbrio de cada combustível |
 
 Nada de cadastro, servidor ou conta: tudo roda no aparelho e continua funcionando sem internet.
 O app traz **médias semanais oficiais da ANP** (Brasil, estado, cidade e **preço por posto**) para preencher os preços com um toque,
 e guarda um **histórico local** dos seus cálculos com gráfico e exportação em CSV.
+A navegação fica embaixo, em quatro seções: **Calcular · Postos · Diário · Histórico**.
 
 **Ao vivo:** <https://atanycost-png.github.io/abastece-certo/> · **Código:** <https://github.com/atanycost-png/abastece-certo>
 (A versão publicada atualiza os preços e os postos da ANP sozinha, toda semana, via GitHub Action.)
 
 <p>
-  <img src="screenshots/02-rapido-resultado.png" alt="Modo rápido no tema escuro: índice 67,7% e veredito de etanol" width="270">
-  <img src="screenshots/03-preciso-resultado.png" alt="Modo preciso no tema escuro: economia por 100 km" width="270">
-  <img src="screenshots/15-precos-por-posto.png" alt="Preços oficiais da ANP por posto na cidade, com botão de usar preço" width="270">
-  <img src="screenshots/14-consumo-real.png" alt="Consumo cidade/estrada, diário de abastecimentos e consumo real aplicado" width="270">
-  <img src="screenshots/13-postos-proximos.png" alt="Postos próximos via OpenStreetMap com distância e atalho para o mapa" width="270">
+  <img src="screenshots/02-rapido-resultado.png" alt="Modo rápido no tema escuro: veredito Abasteça com etanol e régua com o índice 67,7% abaixo do limite de 72%" width="270">
+  <img src="screenshots/03-preciso-resultado.png" alt="Modo preciso no tema escuro: régua com o limite do seu carro e barras de custo por 100 km" width="270">
+  <img src="screenshots/15-precos-por-posto.png" alt="Seção Postos: preços oficiais da ANP por posto na cidade, com botão de usar preço" width="270">
+  <img src="screenshots/14-consumo-real.png" alt="Seção Diário: registro de abastecimentos e consumo real medido" width="270">
+  <img src="screenshots/08-historico.png" alt="Seção Histórico: gráfico do índice com faixas de etanol e gasolina e lista dos cálculos salvos" width="270">
   <img src="screenshots/09-tema-claro.png" alt="Tema claro (opcional) do app" width="270">
 </p>
 
 ## Recursos
 
+- **Régua visual** — o resultado mostra uma régua de 55% a 85% dividida no limite (azul = etanol compensa, laranja = gasolina compensa), com o ponto do seu índice. Embaixo, os preços práticos: "Etanol compensa até R$ X" e "Gasolina compensa abaixo de R$ Y".
+- **Navegação inferior** — Calcular · Postos · Diário · Histórico; os endereços `#postos`, `#diario` e `#historico` abrem direto a seção.
 - **Campo de preço inteligente** — digite só números: `654` vira R$ 6,54, `456` vira R$ 4,56; ao sair do campo, `6` completa para R$ 6,00; teto de 4 dígitos (R$ 99,99). Digitação, cola e desfazer são normalizados sozinhos.
-- **Tema escuro como padrão** — botão no cabeçalho alterna escuro → automático (segue o sistema) → claro; cada tema tem cores próprias (não é “inversão”) e a escolha fica salva.
+- **Tema escuro como padrão** — em cinza azulado (não preto puro); o botão no cabeçalho alterna escuro → automático (segue o sistema) → claro; cada tema tem cores próprias (não é “inversão”) e a escolha fica salva.
 - **Preços de referência da ANP** — médias semanais oficiais por **Brasil, estado e cidade** (a amostra semanal traz ~406 municípios) em um `precos.json` gerado por script; a UF e a cidade escolhidas são lembradas. Quando há histórico, mostra a **tendência** (“gasolina ▼ −R$ 0,07 · etanol ▲ +R$ 0,15 vs semana de …”).
 - **Preços oficiais por posto** — o app lista até 20 postos da cidade, em ordem de preço da gasolina. **Usar preço** preenche gasolina, etanol e nome do posto quando a pesquisa traz os dois preços.
 - **Meus postos** — salve o preço que você viu no posto (nome + gasolina + etanol) e toque em “Usar” para preencher os dois campos com um toque; tudo fica no aparelho (até 15 postos).
@@ -41,17 +44,16 @@ e guarda um **histórico local** dos seus cálculos com gráfico e exportação 
 - **Relatório mensal** — custo por mês (litros × preço salvo no registro), km/L médio, economia acumulada comparando com o outro combustível e **economia por posto**; atualiza sozinho conforme o diário.
 - **Aviso de dados antigos** — se a semana da ANP tiver mais de 14 dias, um selo no topo mostra a data e abre o “Sobre” para atualizar.
 - **Backup e restauração** — exporta um JSON com histórico, veículos, diário, postos, tema e preços; importar restaura no aparelho novo (com confirmação e validação).
-- **Histórico local** — salve cálculos (com o veículo usado), veja a evolução do índice num gráfico próprio (SVG) e exporte em CSV compatível com Excel.
-- **Compartilhar resultado ou imagem** — texto pela folha de compartilhamento (ou cópia) e cartão PNG gerado no próprio aparelho para mandar no WhatsApp.
+- **Histórico local** — salve cálculos (com o veículo usado), veja a evolução do índice num gráfico próprio (SVG, com as faixas de etanol e gasolina) e exporte em CSV compatível com Excel.
+- **Compartilhar resultado ou imagem** — texto pela folha de compartilhamento (cai para cópia quando ela não existe ou falha) e cartão PNG gerado no próprio aparelho para mandar no WhatsApp. O link do app também tem preview próprio (Open Graph) ao ser colado em conversas.
 - **Instalação assistida** — quando o navegador permite, aparece o botão **Instalar app**; no iPhone ele ensina o caminho (*Compartilhar → Adicionar à Tela de Início*).
 - **Sobre e dados** — versão, semana da ANP, fonte dos preços, **status de instalação** (tela inicial ou navegador, service worker ativo), atualizar preços e apagar tudo o que está guardado no aparelho (com confirmação).
 - **Instalável (PWA)** — manifest com screenshots, ícones PNG 192/512 + maskable e service worker próprio; botão de instalação aparece quando o navegador permite.
 - **Offline de verdade** — o app abre sem rede depois da primeira visita; o `index.html` também funciona com duplo clique, sem servidor.
 - **Perfil de veículo** — salva nome e consumos no `localStorage`; com um toque o limite dos 70% vira o limite real do seu carro.
-- **Compartilhar resultado** — usa a folha de compartilhamento do celular e cai para cópia em um toque quando não existe.
-- **Acessível** — abas com padrão ARIA, `aria-live` anunciando o veredito e os erros de campo, labels em todos os campos, foco visível (inclusive no slider), alvos de toque confortáveis (44 px nos controles principais), `prefers-reduced-motion` e suporte a alto contraste do sistema.
+- **Acessível** — abas com padrão ARIA, `aria-live` anunciando o veredito e os erros de campo, labels em todos os campos, foco visível (inclusive no slider), alvos de toque de pelo menos 44 px, cores azul/laranja que daltônicos distinguem, régua com descrição para leitor de tela, `prefers-reduced-motion` e suporte a alto contraste do sistema.
 - **Atualização segura** — service worker com *network-first* na navegação: quem está online nunca fica preso numa versão velha em cache.
-- **Zero dependências, zero build** — um único `index.html` autocontido (HTML + CSS + JS) e nenhum arquivo gerado.
+- **Zero dependências, zero build** — um único `index.html` autocontido (HTML + CSS + JS); só os dados da ANP (`precos.json`, `postos/`) são gerados, por script.
 
 ## Como usar
 
@@ -88,10 +90,13 @@ node tools/update-prices.mjs --file x.xlsx   # usa um resumo já baixado
 
 O GitHub Action [`.github/workflows/atualizar-precos.yml`](.github/workflows/atualizar-precos.yml) roda
 toda semana, atualiza `precos.json`/`postos` e commita se houve mudança — assim um site publicado no GitHub Pages
-ganha preços novos sem backend e sem CORS. O job roda em `macos-latest` porque os runners ubuntu/windows do
+ganha preços novos sem backend e sem CORS. O job roda num runner macOS (`macos-15-intel`) porque os runners ubuntu/windows do
 GitHub são bloqueados pelo `gov.br` (detalhes em [`docs/DADOS-ANP.md`](docs/DADOS-ANP.md)). O workflow
 **falha de propósito** se a semana de referência ficar com mais de 21 dias, para avisar quando a ANP parar
-de publicar ou mudar o formato dos arquivos.
+de publicar ou mudar o formato dos arquivos. Um segundo workflow,
+[`.github/workflows/vigiar-precos.yml`](.github/workflows/vigiar-precos.yml) (decisão em
+[`tools/vigiar-precos.mjs`](tools/vigiar-precos.mjs)), roda todo dia e **abre ou atualiza uma issue** quando a
+atualização falha ou os preços passam de 10 dias, e fecha o alerta quando tudo volta ao normal.
 Se a planilha de revendas falhar, a automação publica as médias válidas e sinaliza quais UFs ficaram sem preços por posto da semana correspondente.
 
 ## Fórmulas
@@ -131,22 +136,25 @@ limite pessoal 71,7% · gasolina R$ 54,50/100 km · etanol R$ 48,14/100 km · **
 | `index.html` | **O app inteiro.** HTML + CSS + JS embutidos, sem dependências. Inclui o bloco `CORE-START/CORE-END` com a lógica pura. |
 | `sw.js` | Service worker (offline + atualização). |
 | `manifest.webmanifest` | Manifesto de instalação PWA (com ícones e screenshots). |
-| `DESIGN.md` | Contrato de design (cores, tipografia, anti-metas e contratos do DOM) — guia qualquer redesign. |
+| `DESIGN.md` | Contrato de design da v6 "Régua visual" (tokens claro/escuro, tipografia, componentes, anti-metas e contratos do DOM). |
 | `precos.json` | Médias semanais da ANP (Brasil + UF + cidade) e histórico de 8 semanas, gerados por script. |
 | `postos/` | Preço oficial por posto, um JSON compacto por UF (`postos/SP.json` etc.), baixado sob demanda. |
-| `icons/` | Ícones PNG 192, 512, maskable e apple-touch-icon + `favicon.svg`. |
+| `icons/` | Ícones PNG 192, 512, maskable e apple-touch-icon + `favicon.svg` + `og-1200x630.png` (preview de link). |
+| `robots.txt`, `sitemap.xml` | Indexação pelos buscadores. |
 | `screenshots/` | Capturas usadas no README e no manifest (`install-*` têm tamanho fixo). |
-| `mockups/` | Três direções visuais para a v4 (HTML autocontido, abertos no navegador). |
+| `mockups/` | Direções visuais antigas (rodadas da v4), mantidas como histórico; a direção atual está no `DESIGN.md`. |
 | `tools/test.mjs` | Testes da lógica pura (extrai o bloco CORE do HTML e roda no `node:vm`). |
 | `tools/test-dom.mjs` | Testes de integração do app com DOM simulado (migração, storage, XSS, ARIA, histórico, preços). |
 | `tools/test-sw.mjs` | Testes de runtime do service worker (install, activate, network-first, offline, update). |
 | `tools/test-prices.mjs` | Testes do pipeline de preços (ZIP/XLSX, parse, schema). |
 | `tools/check.mjs` | Checagem estrutural: manifesto, ícones/screenshots reais, service worker, ARIA, ids, orçamento de tamanho. |
 | `tools/serve.mjs` | Servidor estático local sem dependências (para testar SW/PWA). |
-| `tools/visual-check.mjs` | Abre o app no Edge headless via DevTools Protocol, preenche campos, testa modos/histórico/preços e tira screenshots. |
-| `tools/update-prices.mjs` | Baixa e converte o XLSX semanal da ANP em `precos.json` (zero dependências). |
+| `tools/visual-check.mjs` | Abre o app no Edge (ou Chrome, via `EDGE_PATH`) headless pelo DevTools Protocol, preenche campos, testa modos, seções, histórico e preços e tira screenshots. |
+| `tools/live-check.mjs` | Confere o app publicado (MIME do manifest, service worker, cache offline, preços). |
+| `tools/update-prices.mjs` | Baixa e converte o XLSX semanal da ANP em `precos.json` e `postos/` (zero dependências). |
+| `tools/vigiar-precos.mjs` | Decide se a rotina da ANP precisa de alerta (usado pelo workflow que abre a issue). |
 | `tools/make-icons.py` | Gera os PNGs dos ícones (Pillow/numpy) — só quando a arte mudar. |
-| `.github/workflows/` | Automação semanal dos preços da ANP. |
+| `.github/workflows/` | Qualidade (testes + Lighthouse), atualização semanal dos preços da ANP e alerta diário por issue. |
 | `docs/` | Documentação do pipeline de dados. |
 | `research/` | Pesquisa e auditorias que embasaram as versões (fontes, APIs, decisões). |
 | `REFERENCIA.md` | Referência técnica com histórico datado, decisões e armadilhas. |
@@ -156,34 +164,40 @@ limite pessoal 71,7% · gasolina R$ 54,50/100 km · etanol R$ 48,14/100 km · **
 Não há build. Os comandos abaixo são apenas conveniências de desenvolvimento (Node 20+):
 
 ```sh
-node tools/test.mjs          # testes da lógica pura (parse, cálculo, formatação, gauge)
+node tools/test.mjs          # testes da lógica pura (parse, cálculo, formatação, régua)
 node tools/test-dom.mjs      # testes de integração do app (DOM simulado)
 node tools/test-sw.mjs       # testes de runtime do service worker
 node tools/test-prices.mjs   # testes do pipeline de preços da ANP
 node tools/check.mjs         # checagens do pacote (manifesto, SW, ARIA, tamanho)
 node tools/serve.mjs         # servidor local em http://localhost:5173
-node tools/visual-check.mjs  # screenshots + erros de console no Edge headless
+node tools/visual-check.mjs  # screenshots + erros de console no Edge headless (EDGE_PATH=... para usar o Chrome)
 node tools/live-check.mjs    # confere o app PUBLICADO (manifest, SW, offline)
 node tools/update-prices.mjs # atualiza precos.json a partir da ANP
 ```
 
 Ou `npm test` para rodar as quatro suítes de teste em sequência.
 
-`tools/visual-check.mjs` e `tools/make-icons.py` exigem, respectivamente, o Microsoft Edge instalado e
-Python com Pillow — mas **nenhum dos dois é necessário para usar ou publicar o app**.
+`tools/visual-check.mjs` e `tools/make-icons.py` exigem, respectivamente, o Microsoft Edge (ou o Chrome,
+apontado por `EDGE_PATH`) e Python com Pillow — mas **nenhum dos dois é necessário para usar ou publicar o app**.
 
 ## Privacidade
 
-Preços, consumos e histórico ficam só no `localStorage` do seu navegador. A única requisição de rede é o
-`precos.json` **do próprio site** (mesma origem, sem terceiros, sem cookies): o app não coleta, não envia e
-não compartilha dados.
+Preços, consumos, diário e histórico ficam só no `localStorage` do seu navegador. Sem cadastro, sem conta,
+sem cookies e sem analytics: o app não coleta, não envia e não compartilha dados.
+
+As requisições de rede são poucas e previsíveis:
+
+- `precos.json` e `postos/<UF>.json`, **do próprio site** (mesma origem);
+- **só quando você toca em "Postos perto de mim"**: a sua posição vai, naquele momento, para o Photon
+  (Komoot) e, como reserva, para instâncias públicas do Overpass (OpenStreetMap); a localização não é guardada.
 
 ## Precisão e limitações
 
 - O app **não consulta preços em tempo real**. As médias semanais da ANP chegam por `precos.json`, gerado
   por script/Action (§Preços semanais) — é o máximo possível em um site estático, porque a ANP não libera
   CORS e os arquivos são XLSX/CSV pesados ([`research/FINDINGS.md`](research/FINDINGS.md)). O preço que vale
-  é o do posto onde você abastece.- A regra dos 70/71/72% é uma **heurística de consumo** (nasceu com o flex, em 2003), não igualdade de energia:
+  é o do posto onde você abastece.
+- A regra dos 70/71/72% é uma **heurística de consumo** (nasceu com o flex, em 2003), não igualdade de energia:
   o etanol hidratado tem ~66% da energia por litro da gasolina pura e ~73% da gasolina C, mas motores flex
   ganham eficiência com etanol. A relação real varia por motor (tipicamente 0,65–0,78).
 - A mistura **E32 é temporária** (180 dias, prorrogável). Se o CNPE mudar o teor, ajuste o limite no controle.

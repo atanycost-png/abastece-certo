@@ -1,7 +1,7 @@
 {
   "name": "Abastece Certo — Etanol ou Gasolina",
   "short_name": "Abastece",
-  "description": "Descubra na hora se compensa abastecer com etanol ou gasolina: regra dos 70/71% no modo rápido e custo por quilômetro real no modo preciso. Funciona offline.",
+  "description": "Descubra na hora se compensa abastecer com etanol ou gasolina: régua com a regra dos 70/71/72% no modo rápido e custo por quilômetro real no modo preciso. Funciona offline, sem cadastro.",
   "lang": "pt-BR",
   "dir": "ltr",
   "id": "./",

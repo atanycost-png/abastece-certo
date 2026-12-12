@@ -60,6 +60,7 @@ import {
   baixarSemanaRecente,
   validarPrecos,
 } from './update-prices.mjs';
+import { avaliarSaude, diasDesde } from './vigiar-precos.mjs';
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const CAMINHO_PRECOS = join(RAIZ, 'precos.json');
@@ -813,6 +814,41 @@ ok('importar o módulo não executa a CLI', executadoDiretamente() === false);
       }
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Vigia da rotina (tools/vigiar-precos.mjs)
+// ---------------------------------------------------------------------------
+
+{
+  const agora = new Date('2026-12-12T14:00:00Z');
+  const semana = { inicio: '2026-11-29', fim: '2026-12-05' };
+  const velha = { inicio: '2026-11-15', fim: '2026-11-21' };
+  const base = { semana, limiteDias: 10, agora };
+
+  igual('vigia: dias desde o fim da semana', diasDesde('2026-12-05', agora), 6);
+  igual('vigia: data inválida vira null', diasDesde('xx', agora), null);
+  igual('vigia: falha da rotina abre alerta',
+    avaliarSaude({ ...base, evento: 'workflow_run', conclusao: 'failure' }).problema, 'sim');
+  igual('vigia: timeout da rotina abre alerta',
+    avaliarSaude({ ...base, evento: 'workflow_run', conclusao: 'timed_out' }).problema, 'sim');
+  igual('vigia: rotina cancelada não mexe em nada',
+    avaliarSaude({ ...base, evento: 'workflow_run', conclusao: 'cancelled' }).problema, '');
+  igual('vigia: sucesso com dados em dia fecha alerta',
+    avaliarSaude({ ...base, evento: 'workflow_run', conclusao: 'success' }).problema, 'nao');
+  igual('vigia: sucesso com dados velhos ainda alerta',
+    avaliarSaude({ ...base, semana: velha, evento: 'workflow_run', conclusao: 'success' }).problema, 'sim');
+  igual('vigia: checagem diária com dados em dia não fecha alerta de falha',
+    avaliarSaude({ ...base, evento: 'schedule' }).problema, '');
+  igual('vigia: checagem diária com dados velhos alerta',
+    avaliarSaude({ ...base, semana: velha, evento: 'schedule' }).problema, 'sim');
+  igual('vigia: exatamente no limite ainda está em dia',
+    avaliarSaude({ ...base, semana: { inicio: '2026-11-25', fim: '2026-12-01' }, evento: 'schedule' }).problema, '');
+  igual('vigia: precos.json ilegível alerta',
+    avaliarSaude({ ...base, semana: null, evento: 'schedule' }).problema, 'sim');
+  ok('vigia: motivo da falha traz o link do log',
+    avaliarSaude({ ...base, evento: 'workflow_run', conclusao: 'failure', execucaoUrl: 'https://x/run/1' })
+      .motivo.includes('https://x/run/1'));
 }
 
 // ---------------------------------------------------------------------------

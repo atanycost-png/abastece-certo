@@ -193,6 +193,19 @@ O `precos.json` é servido **pela mesma origem** do app (ex.: GitHub Pages), ent
 `fetch('precos.json')` não esbarra em CORS. Se o app for aberto direto do disco
 (`file://`), o `fetch` falha — o app deve cair para as médias embutidas / preços do usuário.
 
+## Alerta automático quando os dados param
+
+O workflow `Vigiar dados da ANP` (`.github/workflows/vigiar-precos.yml`, decisão em
+`tools/vigiar-precos.mjs`) abre uma issue com o rótulo `alerta-anp` quando:
+
+- a rotina `Atualizar preços da ANP` falha (ou estoura o tempo); ou
+- o `precos.json` da `main` passa de **10 dias** desde o fim da semana de referência
+  (checado também todo dia às 11:00 de Brasília, para o caso de a rotina nem rodar).
+
+Se já houver alerta aberto, só comenta quando o motivo muda. A issue fecha sozinha quando a
+rotina volta a rodar com sucesso e os dados estão em dia. O aviso chega pela notificação
+normal do GitHub (e-mail ou app) de quem acompanha o repositório.
+
 ## Limitações e decisões
 
 - **CORS:** a ANP **não** envia `Access-Control-Allow-Origin` nos arquivos do LPC

@@ -1,0 +1,90 @@
+name: Vigiar dados da ANP
+
+# Abre (ou atualiza) uma issue quando os preços da ANP param de chegar, para
+# não depender de alguém olhar a aba Actions. Notificação = a do próprio GitHub
+# (e-mail/app de quem acompanha o repositório). Sem servidor e sem dependências.
+#
+# Dispara em dois casos:
+# - logo após cada execução de "Atualizar preços da ANP" (falhou → alerta;
+#   deu certo e os dados estão em dia → fecha o alerta aberto);
+# - todo dia às 14:00 UTC (11:00 em Brasília), para pegar o caso em que a
+#   rotina nem rodou e o precos.json ficou velho.
+
+on:
+  workflow_run:
+    workflows: ['Atualizar preços da ANP']
+    types: [completed]
+  schedule:
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vigiar-precos
+  cancel-in-progress: false
+
+env:
+  # Dias desde o fim da semana de referência do precos.json. Normalmente fica
+  # entre 2 e 9 (a ANP publica a semana e a rotina pega na segunda/terça).
+  LIMITE_DIAS: '10'
+  ROTULO: 'alerta-anp'
+  TITULO: 'Alerta: preços da ANP não estão sendo atualizados'
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout da main (precos.json mais recente)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verificar execução e idade dos dados
+        id: estado
+        env:
+          EVENTO: ${{ github.event_name }}
+          CONCLUSAO: ${{ github.event.workflow_run.conclusion || '' }}
+          EXECUCAO_URL: ${{ github.event.workflow_run.html_url || '' }}
+        run: node tools/vigiar-precos.mjs
+
+      - name: Abrir ou atualizar o alerta
+        if: steps.estado.outputs.problema == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOTIVO: ${{ steps.estado.outputs.motivo }}
+        run: |
+          gh label create "$ROTULO" --color D93F0B \
+            --description 'Rotina semanal da ANP com problema' 2>/dev/null || true
+          numero=$(gh issue list --state open --label "$ROTULO" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            # Evita repetir o mesmo aviso todo dia: só comenta se o motivo mudou.
+            ultimo=$(gh issue view "$numero" --json comments,body \
+              --jq '(.comments | last | .body) // .body')
+            if printf '%s' "$ultimo" | grep -qF -- "$(printf '%s' "$MOTIVO" | head -n 1)"; then
+              echo "Alerta #$numero já descreve este problema; nada a fazer."
+            else
+              gh issue comment "$numero" --body "$MOTIVO"
+            fi
+          else
+            gh issue create --title "$TITULO" --label "$ROTULO" --body "$MOTIVO
+
+          **O que fazer:** abrir Actions → \"Atualizar preços da ANP\" e ver o log. As causas já vistas
+          estão em \`docs/DADOS-ANP.md\` (gov.br bloqueando o runner, nome de arquivo novo na ANP).
+          Para tentar de novo: Actions → \"Atualizar preços da ANP\" → Run workflow.
+
+          Esta issue fecha sozinha quando a rotina voltar a rodar e os dados estiverem em dia."
+          fi
+
+      - name: Fechar o alerta quando tudo voltar ao normal
+        if: steps.estado.outputs.problema == 'nao'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUMO: ${{ steps.estado.outputs.resumo }}
+        run: |
+          for numero in $(gh issue list --state open --label "$ROTULO" --json number --jq '.[].number'); do
+            gh issue close "$numero" --comment "Resolvido: $RESUMO"
+          done

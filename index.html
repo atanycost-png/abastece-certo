@@ -1632,7 +1632,7 @@
         var cr = r.etaKmL / r.gasKmL;
         if (cr < 0.55 || cr > 0.85) {
           out.push("Consumos inconsistentes: a razão etanol/gasolina ficou em " + fmtNum(cr * 100, 0)
-            + "% (o normal é 65–80%).");
+            + "% (o esperado fica entre 55% e 85%; o mais comum é 65–80%).");
         }
       }
       return out;

@@ -61,6 +61,7 @@ import {
   validarPrecos,
 } from './update-prices.mjs';
 import { avaliarMistura, avaliarSaude, diasDesde } from './vigiar-precos.mjs';
+import { montarPaginas, montarSitemap, slug, veredito, PASTA } from './gerar-paginas.mjs';
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const CAMINHO_PRECOS = join(RAIZ, 'precos.json');
@@ -866,6 +867,41 @@ ok('importar o módulo não executa a CLI', executadoDiretamente() === false);
   igual('mistura: avisos.json ilegível não lembra', avaliarMistura({ mistura: null }).problema, 'nao');
   igual('mistura: avisos.json do repositório tem prazo legível',
     avaliarMistura({ mistura: JSON.parse(readFileSync(join(RAIZ, 'avisos.json'), 'utf8')).mistura }).restantes === null, false);
+}
+
+// ---------------------------------------------------------------------------
+// Páginas estáticas por estado e cidade (tools/gerar-paginas.mjs)
+// ---------------------------------------------------------------------------
+
+{
+  igual('páginas: slug sem acento', slug('São José dos Campos'), 'sao-jose-dos-campos');
+  igual('páginas: slug com apóstrofo', slug("Santa Bárbara d'Oeste"), 'santa-barbara-d-oeste');
+  igual('páginas: abaixo de 69% etanol', veredito(6, 4).zona, 'etanol');
+  igual('páginas: acima de 75% gasolina', veredito(6, 4.6).zona, 'gasolina');
+  const meio = veredito(6, 4.3, 72, 'E32');
+  igual('páginas: entre 69% e 75% depende do carro', meio.zona, 'carro');
+  ok('páginas: zona explica a regra da mistura', meio.texto.includes('regra de 72% (gasolina E32), o etanol compensa'));
+  igual('páginas: preço inválido', veredito(0, 4), null);
+
+  const precosTeste = {
+    semana: { inicio: '2026-11-29', fim: '2026-12-05' },
+    brasil: { gasolinaComum: { media: 6.47 }, etanol: { media: 4.35 } },
+    estados: { SP: { gasolinaComum: 6.29, etanol: 4.15 }, AP: { gasolinaComum: 6.4, etanol: 5.74 } },
+    municipios: { SP: { 'São Paulo': [6.12, 4.35], '<script>': [6, 4], Sem: [6, null] } },
+  };
+  const paginas = montarPaginas(precosTeste, { nome: 'E30', limite: 71 });
+  igual('páginas: Brasil + 2 estados + 2 cidades válidas', paginas.size, 5);
+  const sp = paginas.get(`${PASTA}/sp/sao-paulo.html`);
+  ok('páginas: cidade tem título com a semana', sp.includes('<title>Etanol ou gasolina em São Paulo (SP): semana de 29/11/2026 a 05/12/2026</title>'));
+  ok('páginas: cidade linka o app com UF e cidade', sp.includes('href="../../?uf=SP&amp;cidade=S%C3%A3o%20Paulo#calcular"'));
+  ok('páginas: canonical absoluto', sp.includes('rel="canonical" href="https://atanycost-png.github.io/abastece-certo/etanol-ou-gasolina/sp/sao-paulo.html"'));
+  ok('páginas: sem JavaScript', ![...paginas.values()].some((h) => /<script/i.test(h)));
+  ok('páginas: nome escapado', paginas.get(`${PASTA}/sp.html`).includes('&lt;script&gt;'));
+  ok('páginas: usa a mistura do avisos.json', paginas.get(`${PASTA}/sp.html`).includes('71'));
+  const mapa = montarSitemap([...paginas.keys()]);
+  ok('páginas: sitemap com o app e a pasta', mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/</loc>')
+    && mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/etanol-ou-gasolina/</loc>'));
+  igual('páginas: sitemap com todas as páginas', (mapa.match(/<url>/g) || []).length, 6);
 }
 
 // ---------------------------------------------------------------------------

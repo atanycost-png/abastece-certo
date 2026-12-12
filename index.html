@@ -976,6 +976,7 @@
 
   <footer>
     <div class="foot-line">Funciona offline · sem cadastro · cálculo local no seu aparelho · v6 · preços de referência ANP</div>
+    <div class="foot-line"><a href="./etanol-ou-gasolina/">Etanol ou gasolina no seu estado e cidade</a></div>
     <div class="foot-actions">
       <button type="button" class="link" id="installBtn" hidden>Instalar app</button>
       <button type="button" class="link" id="aboutBtn">Sobre e dados</button>
@@ -4462,6 +4463,15 @@
   // Atalhos do manifest: ./?modo=preciso ou ./?modo=rapido
   try {
     var params = new URLSearchParams(location.search);
+    // v6.2: páginas estáticas por cidade abrem o app com ?uf=SP&cidade=Campinas.
+    var qsUf = String(params.get("uf") || "").toUpperCase();
+    if (/^[A-Z]{2}$/.test(qsUf)) {
+      safeSet(UF_KEY, qsUf);
+      safeSet(CITY_KEY, JSON.stringify({ uf: qsUf, nome: String(params.get("cidade") || "").slice(0, 60) }));
+      params.delete("uf");
+      params.delete("cidade");
+      history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash);
+    }
     var qsMode = params.get("modo");
     if (qsMode === "preciso" || qsMode === "rapido") {
       state.mode = qsMode === "preciso" ? "precise" : "fast";

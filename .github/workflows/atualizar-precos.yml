@@ -70,6 +70,9 @@ jobs:
             }
           "
 
+      - name: Gerar páginas por estado e cidade (etanol-ou-gasolina/ e sitemap.xml)
+        run: node tools/gerar-paginas.mjs
+
       - name: Commitar somente se precos.json ou postos mudaram
         run: |
           if [ -z "$(git status --porcelain -- precos.json postos)" ]; then
@@ -78,8 +81,8 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add precos.json postos
-          git commit -m "chore(dados): atualiza precos.json e postos com a semana mais recente da ANP"
+          git add precos.json postos etanol-ou-gasolina sitemap.xml
+          git commit -m "chore(dados): atualiza precos.json, postos e páginas com a semana mais recente da ANP"
           if ! git push; then
             git pull --rebase --autostash
             git push

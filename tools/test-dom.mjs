@@ -2977,6 +2977,18 @@ test("v6.2 backup: sem dados não lembra", () => {
   eq(env.$("backupLembrete").hidden, true);
 });
 
+test("v6.2 páginas: ?uf=SP&cidade=Campinas abre o app com a cidade escolhida", async () => {
+  const data = JSON.parse(JSON.stringify(PRICES_FIXTURE));
+  data.municipios = { SP: { "São Paulo": [6.12, 4.35], Campinas: [5.98, 4.1] } };
+  const env = boot({ search: "?uf=sp&cidade=Campinas", fetchImpl: (url) => jsonResponse(url === "./precos.json" ? data : {}) });
+  await env.flush();
+  await env.flush();
+  eq(env.storage.get("ac.uf"), "SP", "UF lembrada");
+  eq(JSON.parse(env.storage.get("ac.cidade")).nome, "Campinas", "cidade lembrada");
+  includes(env.html("priceRef"), "Campinas", "referência mostra a cidade");
+  ok(env.location.search.indexOf("uf=") === -1, "parâmetros saem da URL");
+});
+
 // ==========================================================================
 // P. Robustez: nenhuma promessa rejeitada sem tratamento
 // ==========================================================================

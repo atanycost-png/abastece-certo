@@ -140,6 +140,7 @@ limite pessoal 71,7% · gasolina R$ 54,50/100 km · etanol R$ 48,14/100 km · **
 | `DESIGN.md` | Contrato de design da v6 "Régua visual" (tokens claro/escuro, tipografia, componentes, anti-metas e contratos do DOM). |
 | `precos.json` | Médias semanais da ANP (Brasil + UF + cidade) e histórico de 8 semanas, gerados por script. |
 | `avisos.json` | **Editado à mão:** mistura vigente da gasolina (E32…) com prazo, e avisos com data que aparecem no topo do app. Ver [`docs/AVISOS.md`](docs/AVISOS.md). |
+| `etanol-ou-gasolina/` | **Gerado** por `tools/gerar-paginas.mjs` toda semana: uma página estática (sem JavaScript) por estado e por cidade da amostra da ANP, para quem busca "etanol ou gasolina em <cidade>". O `sitemap.xml` também é gerado. |
 | `postos/` | Preço oficial por posto, um JSON compacto por UF (`postos/SP.json` etc.), baixado sob demanda. |
 | `icons/` | Ícones PNG 192, 512, maskable e apple-touch-icon + `favicon.svg` + `og-1200x630.png` (preview de link). |
 | `robots.txt`, `sitemap.xml` | Indexação pelos buscadores. |
@@ -154,6 +155,7 @@ limite pessoal 71,7% · gasolina R$ 54,50/100 km · etanol R$ 48,14/100 km · **
 | `tools/visual-check.mjs` | Abre o app no Edge (ou Chrome, via `EDGE_PATH`) headless pelo DevTools Protocol, preenche campos, testa modos, seções, histórico e preços e tira screenshots. |
 | `tools/live-check.mjs` | Confere o app publicado (MIME do manifest, service worker, cache offline, preços). |
 | `tools/update-prices.mjs` | Baixa e converte o XLSX semanal da ANP em `precos.json` e `postos/` (zero dependências). |
+| `tools/gerar-paginas.mjs` | Gera `etanol-ou-gasolina/` e `sitemap.xml` a partir do `precos.json` (zero dependências). |
 | `tools/vigiar-precos.mjs` | Decide se a rotina da ANP precisa de alerta (usado pelo workflow que abre a issue). |
 | `tools/make-icons.py` | Gera os PNGs dos ícones (Pillow/numpy) — só quando a arte mudar. |
 | `.github/workflows/` | Qualidade (testes + Lighthouse), atualização semanal dos preços da ANP e alerta diário por issue. |

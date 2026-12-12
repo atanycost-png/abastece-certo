@@ -717,3 +717,17 @@ salvos e preços oficiais por posto. Teste novo: `v5 preço com uma casa decimal
 - `test.mjs` 170 · `test-dom.mjs` 131 · `test-sw.mjs` 33 · `test-prices.mjs` 138 · `check.mjs` 55 ·
   `visual-check.mjs` OK (Chrome headless).
 - Versão **6.0.0** (app/SW/pacote).
+
+---
+
+## 12/12/2026 — documentação revisada depois da v6
+
+- **Alerta por issue (#2):** `.github/workflows/vigiar-precos.yml` roda todo dia; `tools/vigiar-precos.mjs`
+  decide (`avaliarSaude`, testado em `test-prices.mjs`) se abre/atualiza uma issue (falha da atualização ou
+  semana da ANP com mais de 10 dias) ou fecha o alerta quando os dados voltam.
+- **README** reescrito para a v6: régua, navegação inferior, preview de link, histórico com faixas,
+  privacidade com todas as requisições de rede (mesma origem + OpenStreetMap só no toque), tabela de
+  estrutura com `vigiar-precos`, `live-check`, `robots.txt`/`sitemap.xml` e `og-1200x630.png`.
+- `DESIGN.md` §11 ganhou os contratos da navegação (`#tabbar`, `.view[data-view]`) e da régua;
+  `docs/DADOS-ANP.md` cita o runner `macos-15-intel` e o alerta diário; `mockups/README.md` marcado como
+  histórico; descrição do manifest com a regra 70/71/72%.

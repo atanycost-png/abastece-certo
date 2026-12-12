@@ -179,6 +179,11 @@ eta/card 7,8:1, gas/card 7,2:1, btn-ink/btn-bg 6,9:1, line-ctrl/card 3,2:1.
 
 - Ids e ganchos de teste: `#gas`, `#eta`, `#threshold`, `#resultOut`, `#priceRef`, `#histList`, `#live`,
   `#toast`, `#updateBar`, `#themeBtn`, abas `#tab-fast`/`#tab-precise` e painéis `#panel-fast`/`#panel-precise`.
+- Navegação: `#tabbar` com links `a[data-view]` (`calc`, `postos`, `diario`, `hist`) e seções
+  `.view[data-view]` (`#view-calc`, `#view-postos`, `#view-diario`, `#view-hist`); hashes `#calcular`,
+  `#postos`, `#diario`, `#historico`.
+- Régua: `.gauge` com `.zone.eta`/`.zone.gas`, `.marker`, `.marker-label`, `.dot-val` e o ponto
+  `.dot-ratio.eta|gas|tie` (cor segue o veredito; usado por `test-dom.mjs` e `visual-check.mjs`).
 - Classes de veredito: `etanol`, `gasolina`, `empate` (usadas por testes e pelo CSV/histórico).
 - Contratos de tema: `data-theme` (`light`/`dark`) e `data-theme-mode` (`auto`/`light`/`dark`) no `<html>`.
 - O portão de qualidade é `tools/test.mjs`, `tools/test-dom.mjs`, `tools/test-sw.mjs`,

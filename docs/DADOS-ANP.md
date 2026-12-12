@@ -65,10 +65,13 @@ Em **27/11/2026** o `www.gov.br` passou a bloquear a saída de rede dos runners 
 **windows-latest** do GitHub: `curl` retornava `000`/timeout e o Node `ECONNRESET`/`UND_ERR_CONNECT_TIMEOUT`,
 enquanto Google, GitHub e `dados.gov.br` respondiam normalmente. O diagnóstico no **macos-latest** baixou a
 página da ANP (HTTP 200, ~476 KB) e o XLSX da semana (HTTP 200, ~299 KB) em poucos segundos. Por isso o
-workflow usa `runs-on: macos-latest` — em repositório público os minutos de runner são gratuitos.
+workflow roda em macOS — hoje com `runs-on: macos-15-intel` (runner Intel); em repositório público os
+minutos de runner são gratuitos.
 
 Se um dia o macOS também for bloqueado, o plano B é rodar `node tools/update-prices.mjs` localmente
-(máquina/VPS) e commitar, ou usar um runner self-hosted. O gate de 21 dias avisa quando os dados pararem.
+(máquina/VPS) e commitar, ou usar um runner self-hosted. O gate de 21 dias avisa quando os dados pararem,
+e o workflow diário `vigiar-precos.yml` abre uma issue quando a atualização falha ou a semana passa de
+10 dias (e fecha a issue quando os dados voltam).
 
 \* mín/máx das **médias municipais**, não dos preços praticados em cada posto (explicado abaixo).
 

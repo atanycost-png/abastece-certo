@@ -1,4 +1,8 @@
-# Mockups — direções visuais para a v4
+# Mockups — direções visuais para a v4 (histórico)
+
+> **Desatualizado como direção:** a v6 (dez/2026) adotou a direção **"Régua visual"**, escolhida entre 4 novas
+> propostas num canvas de design. O contrato vigente está em [`../DESIGN.md`](../DESIGN.md); estes arquivos
+> ficam só como registro das rodadas da v4.
 
 ## Rodada 2 — baseada em referências reais (atual)
 
@@ -13,7 +17,7 @@
 `mockup-1-balcao.html` (papel/recibo), `mockup-2-editorial.html` (revista) e
 `mockup-3-sinalizacao.html` (placa). Ficaram como histórico; o feedback foi que não agradaram.
 
-O contrato de design que qualquer direção deve respeitar está em [`../DESIGN.md`](../DESIGN.md).
+O contrato de design vigente (v6) está em [`../DESIGN.md`](../DESIGN.md).
 
 ## Campo de preço (igual em todos)
 

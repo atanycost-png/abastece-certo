@@ -891,6 +891,89 @@ test("dicaSazonal: entressafra de dezembro a março, safra em abril", () => {
   eq(AC.dicaSazonal(new Date(2027, 6, 1)), "");
 });
 
+// ------------------------------------------------------------------ v6.2 importar CSV
+section("Importar CSV do Drivvo e do Fuelio");
+const DRIVVO_CSV = [
+  '\uFEFF"##Refuelling"' + ',""'.repeat(29),
+  '"Odômetro (km)","Data","Combustível","Preço / L","Valor total","Volume","Completou o tanque","Segundo combustível","Preço / L","Valor total","Volume","Completou o tanque 2","Terceiro combustível","Preço / L","Valor total","Volume","Completou o tanque 3","Média","Distância","Tipo de recarga","Bateria inicial (%)","Bateria final (%)","Duração (min)","Posto de combustível","Motorista","Motivo","Forma de pagamento","Observação","Desconto","Veiculo"',
+  '"45320","2026-10-01 08:30","Gasolina comum","6.49","259.6","40","Sim","","","","","","","","","","","","","","","","","Posto A","","","","linha 1\nlinha 2","","Onix"',
+  '"45800","2026-10-15 18:00","Etanol","4.19","167.6","40","Sim","","","","","","","","","","","","","","","","","Posto ""B""","","","","","","Onix"',
+  '"46200","2026-10-29 07:10","Diesel S10","6.10","100","16","Não","","","","","","","","","","","","","","","","","","","","","","","Onix"',
+  '"9000","2026-10-02","Gasolina","6.00","60","10","Sim","","","","","","","","","","","","","","","","","","","","","","","Moto"',
+  '"##Service","","",""'
+].join("\r\n");
+const FUELIO_CSV = [
+  '"## Vehicle"',
+  '"Name","Description","DistUnit","FuelUnit"',
+  '"Carro","","0","0"',
+  '"## Log"',
+  '"Data","Odo (km)","Fuel (litres)","Full","Price (optional)","km/l (optional)","latitude (optional)","longitude (optional)","City (optional)","Notes (optional)","Missed","TankNumber","FuelType","VolumePrice","StationID (optional)"',
+  '"2026-11-01 10:00","12000","35,5","1","230,75","0","","","Posto Centro","","0","1","100","6,50","0"',
+  '"2026-11-12 10:00","12420","30","2","0","0","","","","","0","1","100","0","0"',
+  '"2026-11-20 10:00","12700","20","0","0","0","","","","","0","1","100","0","0"',
+  '"## CostCategories"',
+  '"CostTypeID","Name"'
+].join("\n");
+test("lerCsv: aspas, aspas dobradas, quebra de linha e ponto e vírgula", () => {
+  const l = AC.lerCsv('a;"b;c";"d ""e"""\n"f\ng";h');
+  eq(l.length, 2);
+  eq(l[0][1], "b;c");
+  eq(l[0][2], 'd "e"');
+  eq(l[1][0], "f\ng");
+});
+test("numeroCsv e dataCsv", () => {
+  eq(AC.numeroCsv("6.49"), 6.49);
+  eq(AC.numeroCsv("6,49"), 6.49);
+  eq(AC.numeroCsv("1.234,5"), 1234.5);
+  eq(AC.numeroCsv("45.320", true), 45320);
+  eq(AC.numeroCsv("45.320"), 45.32);
+  ok(Number.isNaN(AC.numeroCsv("abc")));
+  eq(new Date(AC.dataCsv("2026-10-01 08:30")).getHours(), 8);
+  eq(new Date(AC.dataCsv("26/05/2026")).getDate(), 26);
+  ok(Number.isNaN(AC.dataCsv("2026-02-30")));
+});
+test("lerCsvAbastecimentos: Drivvo", () => {
+  const r = AC.lerCsvAbastecimentos(DRIVVO_CSV);
+  eq(r.origem, "drivvo");
+  eq(r.veiculo, "Onix", "veículo com mais registros");
+  eq(r.veiculos, 2);
+  eq(r.registros.length, 2, "diesel fica de fora");
+  eq(r.ignorados, 2, "diesel + moto");
+  eq(r.registros[0].fuel, "gasolina");
+  eq(r.registros[0].price, 6.49);
+  eq(r.registros[0].fullTank, true);
+  eq(r.registros[1].fuel, "etanol");
+  eq(r.registros[1].station, 'Posto "B"');
+});
+test("lerCsvAbastecimentos: Fuelio usa o combustível escolhido", () => {
+  const r = AC.lerCsvAbastecimentos(FUELIO_CSV, "etanol");
+  eq(r.origem, "fuelio");
+  eq(r.registros.length, 3);
+  eq(r.registros[0].fuel, "etanol");
+  eq(r.registros[0].liters, 35.5);
+  eq(r.registros[0].price, 6.5, "VolumePrice é o preço por litro");
+  eq(r.registros[0].station, "Posto Centro");
+  eq(r.registros[1].fullTank, true, "Full=2 conta como cheio");
+  eq(r.registros[2].fullTank, false);
+  isNull(r.registros[1].price, "preço 0 = sem preço");
+});
+test("lerCsvAbastecimentos: recusa arquivo desconhecido e Fuelio em milhas", () => {
+  ok(AC.lerCsvAbastecimentos("a,b,c\n1,2,3").erro);
+  ok(AC.lerCsvAbastecimentos('"## Log"\n"Data","Odo (mi)","Fuel (gal)"\n"2026-01-01","1","1"').erro.includes("milhas"));
+});
+test("juntarAbastecimentos: ordena, tira repetidos e encadeia", () => {
+  let n = 0;
+  const id = () => "i" + (++n);
+  const atuais = [{ id: "a1", fuel: "gasolina", liters: 40, odometer: 45320, km: 0, fullTank: true, previousId: null, endsSegment: false, ts: 1 }];
+  const r = AC.juntarAbastecimentos(atuais, AC.lerCsvAbastecimentos(DRIVVO_CSV).registros, id);
+  eq(r.repetidos, 1, "45320 / 40 L já existia");
+  eq(r.lista.length, 2);
+  eq(r.lista[1].km, 480);
+  eq(r.lista[1].previousId, "a1");
+  const fu = AC.juntarAbastecimentos([], AC.lerCsvAbastecimentos(FUELIO_CSV, "gasolina").registros, id);
+  eq(AC.measuredFillKm(fu.lista, 1), 420, "dois tanques cheios seguidos medem consumo");
+});
+
 // ------------------------------------------------------------------ resumo
 process.stdout.write(`\n${"=".repeat(60)}\n`);
 if (failed === 0) {

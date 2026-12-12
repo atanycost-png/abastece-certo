@@ -939,6 +939,11 @@
           <button type="button" class="btn ghost" id="fillUse" disabled>Usar consumo real no modo preciso</button>
           <button type="button" class="btn danger" id="fillClear" disabled>Limpar diário</button>
         </div>
+        <div class="veh-actions">
+          <label class="btn ghost" for="fillCsv" tabindex="0">Importar CSV do Drivvo ou Fuelio</label>
+          <input type="file" id="fillCsv" accept=".csv,text/csv,text/plain" hidden>
+        </div>
+        <p class="fineprint">Drivvo: Histórico → exportar CSV. Fuelio: exporte o CSV (ou abra o .zip do backup e escolha o .csv do carro); como o Fuelio não diz o combustível, vale o que estiver selecionado acima. Fica só neste aparelho.</p>
         <p class="hint" id="fillHint"></p>
       </div>
     </details>
@@ -1806,6 +1811,186 @@
       return "";
     }
 
+    // ---------------------------------------------------------- v6.2: importar CSV (Drivvo / Fuelio)
+
+    /** CSV com aspas, aspas dobradas, quebra de linha dentro de aspas e separador , ou ;. */
+    function lerCsv(texto) {
+      var t = String(texto || "").replace(/^\uFEFF/, "");
+      var linhas = [], linha = [], campo = "", aspas = false, sep = null;
+      // Separador: o que mais aparece fora de aspas nas primeiras linhas.
+      var amostra = t.slice(0, 4000).replace(/"[^"]*"/g, "");
+      sep = (amostra.split(";").length > amostra.split(",").length) ? ";" : ",";
+      for (var i = 0; i < t.length; i++) {
+        var c = t.charAt(i);
+        if (aspas) {
+          if (c === '"') {
+            if (t.charAt(i + 1) === '"') { campo += '"'; i++; } else { aspas = false; }
+          } else { campo += c; }
+        } else if (c === '"') { aspas = true; }
+        else if (c === sep) { linha.push(campo); campo = ""; }
+        else if (c === "\n" || c === "\r") {
+          if (c === "\r" && t.charAt(i + 1) === "\n") i++;
+          linha.push(campo); linhas.push(linha); linha = []; campo = "";
+        } else { campo += c; }
+      }
+      if (campo !== "" || linha.length) { linha.push(campo); linhas.push(linha); }
+      return linhas.map(function (l) { return l.map(function (x) { return x.trim(); }); });
+    }
+
+    /** Número com ponto ou vírgula decimal; milhar só quando inequívoco (1.234,5 ou 45.320 inteiro). */
+    function numeroCsv(v, inteiro) {
+      var s = String(v == null ? "" : v).replace(/\s|R\$/g, "");
+      if (!s) return NaN;
+      if (s.indexOf(",") > -1 && s.indexOf(".") > -1) {
+        s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+      } else if (s.indexOf(",") > -1) {
+        s = s.replace(",", ".");
+      } else if (inteiro && /^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, "");
+      }
+      return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+    }
+
+    /** "2026-05-26 11:20", "2026-05-26" ou "26/05/2026 11:20" → ms (hora local). */
+    function dataCsv(v) {
+      var s = String(v || "");
+      var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s);
+      var a, mes, d, h = 12, min = 0;
+      if (m) { a = +m[1]; mes = +m[2]; d = +m[3]; if (m[4]) { h = +m[4]; min = +m[5]; } }
+      else {
+        m = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/.exec(s);
+        if (!m) return NaN;
+        d = +m[1]; mes = +m[2]; a = +m[3]; if (m[4]) { h = +m[4]; min = +m[5]; }
+      }
+      var dt = new Date(a, mes - 1, d, h, min);
+      return dt.getFullYear() === a && dt.getMonth() === mes - 1 && dt.getDate() === d ? dt.getTime() : NaN;
+    }
+
+    function semAcento(s) {
+      return String(s || "").toLowerCase().replace(/[áàâã]/g, "a").replace(/[éê]/g, "e").replace(/[í]/g, "i")
+        .replace(/[óôõ]/g, "o").replace(/[ú]/g, "u").replace(/[ç]/g, "c");
+    }
+
+    function combustivelCsv(v) {
+      var s = semAcento(v);
+      if (/etanol|alcool/.test(s)) return "etanol";
+      if (/gasolina/.test(s)) return "gasolina";
+      return "";
+    }
+
+    /**
+     * Lê o CSV exportado pelo Drivvo (seção ##Refuelling) ou pelo Fuelio (seção ## Log).
+     * Fuelio não diz o combustível por nome: usa `combustivelPadrao`.
+     * Devolve { origem, veiculo, veiculos, registros: [{fuel, liters, odometer, ts, fullTank, station, price}], ignorados }
+     * ou { erro }.
+     */
+    function lerCsvAbastecimentos(texto, combustivelPadrao) {
+      var linhas = lerCsv(texto);
+      var padrao = combustivelPadrao === "etanol" ? "etanol" : "gasolina";
+      var origem = "", inicio = -1;
+      for (var i = 0; i < linhas.length; i++) {
+        var c0 = semAcento(linhas[i][0]).replace(/\s+/g, "");
+        if (c0 === "##refuelling") { origem = "drivvo"; inicio = i + 1; break; }
+        if (c0 === "##log") { origem = "fuelio"; inicio = i + 1; break; }
+        if (c0 === "odometro(km)" && semAcento(linhas[i][2]) === "combustivel") { origem = "drivvo"; inicio = i; break; }
+      }
+      if (!origem || !linhas[inicio]) return { erro: "Não reconheci o arquivo. Use o CSV exportado pelo Drivvo ou pelo Fuelio." };
+      var cab = linhas[inicio].map(function (h) { return semAcento(h); });
+      function col(teste) {
+        for (var k = 0; k < cab.length; k++) if (teste(cab[k])) return k;
+        return -1;
+      }
+      var iOdo, iData, iLitros, iCheio, iPreco, iPosto, iComb = -1, iVeic = -1;
+      if (origem === "drivvo") {
+        iOdo = col(function (h) { return h.indexOf("odometro") === 0; });
+        iData = col(function (h) { return h === "data"; });
+        iComb = col(function (h) { return h === "combustivel"; });
+        iPreco = col(function (h) { return h.indexOf("preco") === 0; });
+        iLitros = col(function (h) { return h === "volume"; });
+        iCheio = col(function (h) { return h.indexOf("completou o tanque") === 0; });
+        iPosto = col(function (h) { return h.indexOf("posto") === 0; });
+        iVeic = col(function (h) { return h === "veiculo"; });
+      } else {
+        if (col(function (h) { return /^odo \(mi/.test(h) || /^fuel \((gal|us)/.test(h); }) > -1) {
+          return { erro: "O arquivo do Fuelio está em milhas ou galões. Mude as unidades para km e litros no Fuelio e exporte de novo." };
+        }
+        iOdo = col(function (h) { return h.indexOf("odo") === 0; });
+        iData = col(function (h) { return h === "data" || h === "date"; });
+        iLitros = col(function (h) { return h.indexOf("fuel (") === 0; });
+        iCheio = col(function (h) { return h === "full"; });
+        iPreco = col(function (h) { return h === "volumeprice"; });
+        iPosto = col(function (h) { return h.indexOf("city") === 0; });
+      }
+      if (iOdo < 0 || iData < 0 || iLitros < 0) return { erro: "Faltam colunas de data, hodômetro ou litros no arquivo." };
+
+      var porVeiculo = {}, ignorados = 0;
+      for (var j = inicio + 1; j < linhas.length; j++) {
+        var l = linhas[j];
+        if (!l.length || (l.length === 1 && !l[0])) continue;
+        if (String(l[0]).indexOf("##") === 0) break;
+        var fuel = origem === "drivvo" ? combustivelCsv(l[iComb]) : padrao;
+        var litros = numeroCsv(l[iLitros]);
+        var odo = numeroCsv(l[iOdo], true);
+        var ts = dataCsv(l[iData]);
+        if (!fuel || !(litros > 0 && litros <= 200) || !(odo >= 0 && odo <= 2000000) || !isFinite(ts)) { ignorados++; continue; }
+        var cheioTxt = semAcento(iCheio > -1 ? l[iCheio] : "");
+        var preco = iPreco > -1 ? numeroCsv(l[iPreco]) : NaN;
+        var veic = iVeic > -1 ? String(l[iVeic] || "").slice(0, 40) : "";
+        (porVeiculo[veic] = porVeiculo[veic] || []).push({
+          fuel: fuel,
+          liters: litros,
+          odometer: odo,
+          ts: ts,
+          fullTank: origem === "drivvo" ? (cheioTxt === "sim" || cheioTxt === "yes" || cheioTxt === "true" || cheioTxt === "1") : (cheioTxt !== "0" && cheioTxt !== ""),
+          station: iPosto > -1 ? String(l[iPosto] || "").replace(/\s+/g, " ").trim().slice(0, 40) : "",
+          price: preco >= 0.5 && preco <= 30 ? preco : null
+        });
+      }
+      var nomes = Object.keys(porVeiculo);
+      if (!nomes.length) return { erro: "Nenhum abastecimento de gasolina ou etanol válido no arquivo." };
+      nomes.sort(function (a, b) { return porVeiculo[b].length - porVeiculo[a].length; });
+      var registros = porVeiculo[nomes[0]].sort(function (a, b) { return a.odometer - b.odometer || a.ts - b.ts; });
+      for (var n = 1; n < nomes.length; n++) ignorados += porVeiculo[nomes[n]].length;
+      return { origem: origem, veiculo: nomes[0], veiculos: nomes.length, registros: registros, ignorados: ignorados };
+    }
+
+    /**
+     * Junta registros importados ao diário: ordena por hodômetro, tira repetidos
+     * (mesmo hodômetro e litros), recalcula km e o encadeamento entre registros.
+     */
+    function juntarAbastecimentos(atuais, novos, gerarId) {
+      var chave = function (f) { return Math.round(f.odometer) + "|" + Math.round(f.liters * 100); };
+      var vistos = {};
+      var lista = [];
+      (atuais || []).forEach(function (f) {
+        if (isFinite(f.odometer)) vistos[chave(f)] = true;
+        lista.push(f);
+      });
+      var repetidos = 0;
+      (novos || []).forEach(function (f) {
+        if (vistos[chave(f)]) { repetidos++; return; }
+        vistos[chave(f)] = true;
+        lista.push({
+          id: gerarId(), fuel: f.fuel, liters: f.liters, odometer: f.odometer, km: 0,
+          fullTank: f.fullTank, previousId: null, endsSegment: false, station: f.station || "",
+          ts: f.ts, price: f.price, otherPrice: null, kmL: null, otherKmL: null
+        });
+      });
+      lista.sort(function (a, b) {
+        var oa = isFinite(a.odometer) ? a.odometer : -1, ob = isFinite(b.odometer) ? b.odometer : -1;
+        return oa - ob || a.ts - b.ts;
+      });
+      for (var i = 0; i < lista.length; i++) {
+        var f = lista[i], ant = lista[i - 1];
+        if (!ant || !isFinite(f.odometer) || !isFinite(ant.odometer)) continue;
+        var km = Math.round((f.odometer - ant.odometer) * 10) / 10;
+        var ok = km > 0 && km <= 3000;
+        f.km = ok ? km : 0;
+        f.previousId = ok && !ant.endsSegment ? ant.id : null;
+      }
+      return { lista: lista, repetidos: repetidos };
+    }
+
     /** Variação de preço entre as duas últimas semanas do histórico (Brasil ou UF). */
     function tendenciaPrecos(prices, uf) {
       var h = prices && Array.isArray(prices.historico) ? prices.historico : null;
@@ -1994,6 +2179,11 @@
       valeIrAoPosto: valeIrAoPosto,
       lembrarBackup: lembrarBackup,
       dicaSazonal: dicaSazonal,
+      lerCsv: lerCsv,
+      numeroCsv: numeroCsv,
+      dataCsv: dataCsv,
+      lerCsvAbastecimentos: lerCsvAbastecimentos,
+      juntarAbastecimentos: juntarAbastecimentos,
       normalizarCalendario: normalizarCalendario,
       statusMistura: statusMistura,
       avisosAtivos: avisosAtivos,
@@ -2047,7 +2237,7 @@
     desvioAqui: $("desvioAqui"), desvioLa: $("desvioLa"), desvioKm: $("desvioKm"),
     desvioLitros: $("desvioLitros"), desvioKmL: $("desvioKmL"), desvioOut: $("desvioOut"),
     backupLembrete: $("backupLembrete"), backupLembreteTxt: $("backupLembreteTxt"),
-    backupAgora: $("backupAgora"), backupDepois: $("backupDepois"),
+    backupAgora: $("backupAgora"), backupDepois: $("backupDepois"), fillCsv: $("fillCsv"),
     vehicleSelect: $("vehicleSelect"), vehName: $("vehName"),
     gasKmL: $("gasKmL"), etaKmL: $("etaKmL"),
     gasRoadKmL: $("gasRoadKmL"), etaRoadKmL: $("etaRoadKmL"),
@@ -4382,6 +4572,50 @@
   [ui.desvioAqui, ui.desvioLa, ui.desvioKm, ui.desvioLitros, ui.desvioKmL].forEach(function (el) {
     if (el) el.addEventListener("input", renderDesvio);
   });
+
+  // ---------------------------------------------------------------- v6.2: importar CSV do Drivvo/Fuelio
+  function importarCsvDiario(texto) {
+    var lido = AC.lerCsvAbastecimentos(texto, ui.fillFuel ? ui.fillFuel.value : "gasolina");
+    if (lido.erro) {
+      toast(lido.erro, 5000);
+      return;
+    }
+    var nomeApp = lido.origem === "drivvo" ? "Drivvo" : "Fuelio";
+    if (fills.length && typeof window.confirm === "function"
+        && !window.confirm("O diário já tem " + fills.length + " registros. Juntar com os "
+          + lido.registros.length + " do " + nomeApp + "? Repetidos (mesmo hodômetro e litros) ficam de fora.")) {
+      return;
+    }
+    var junto = AC.juntarAbastecimentos(fills, lido.registros, function () {
+      return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    });
+    var cortados = Math.max(0, junto.lista.length - FILLS_MAX);
+    fills = junto.lista.slice(-FILLS_MAX);
+    persistFills();
+    renderFills();
+    renderLembreteBackup();
+    var msg = (lido.registros.length - junto.repetidos) + " abastecimentos importados do " + nomeApp;
+    if (lido.veiculos > 1 && lido.veiculo) msg += " (veículo " + lido.veiculo + ")";
+    if (junto.repetidos) msg += ", " + junto.repetidos + " repetidos";
+    if (lido.ignorados) msg += ", " + lido.ignorados + " ignorados";
+    if (cortados) msg += "; o diário guarda os " + FILLS_MAX + " mais recentes";
+    toast(msg + ".", 6500);
+  }
+  if (ui.fillCsv) {
+    ui.fillCsv.addEventListener("change", function () {
+      var arquivo = ui.fillCsv.files && ui.fillCsv.files[0];
+      ui.fillCsv.value = "";
+      if (!arquivo || typeof FileReader !== "function") return;
+      if (arquivo.size > 5 * 1024 * 1024) {
+        toast("Arquivo grande demais (máximo 5 MB)");
+        return;
+      }
+      var leitor = new FileReader();
+      leitor.onload = function () { importarCsvDiario(String(leitor.result || "")); };
+      leitor.onerror = function () { toast("Não foi possível ler o arquivo"); };
+      leitor.readAsText(arquivo, "utf-8");
+    });
+  }
 
   // ---------------------------------------------------------------- v6.2: lembrete de backup
   var BACKUP_EM_KEY = "ac.v1.backup-em";

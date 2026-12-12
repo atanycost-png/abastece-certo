@@ -357,10 +357,11 @@ check("diferença do empate é arredondada (sem ruído de float)", () => {
 
 // ------------------------------------------------------- orçamento de tamanho
 section("Orçamento de tamanho");
-// v6.1 (mistura e avisos vindos do avisos.json) passou de 180 KB; o teto subiu
-// para 200 KB. Continua um arquivo único, ~50 KB com gzip.
-check("index.html permanece autocontido (< 200 KB, ~50 KB gzip)", () => {
-  assert(sizeOf("index.html") < 200 * 1024, `index.html tem ${kb("index.html")}`);
+// v6.1 (avisos.json) passou de 180 KB e a v6.2 (zona do carro, desvio, backup,
+// importação de CSV) passou de 200 KB; o teto subiu para 240 KB. Continua um
+// arquivo único, ~55 KB com gzip.
+check("index.html permanece autocontido (< 240 KB, ~55 KB gzip)", () => {
+  assert(sizeOf("index.html") < 240 * 1024, `index.html tem ${kb("index.html")}`);
 });
 check("sw.js pequeno (< 20 KB)", () => {
   assert(sizeOf("sw.js") < 20 * 1024, `sw.js tem ${kb("sw.js")}`);

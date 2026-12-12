@@ -391,7 +391,15 @@
     vertical-align: middle;
   }
   .hist-chart { margin: 6px 0 4px; }
-  .hist-chart svg { width: 100%; height: auto; display: block; }
+  .hist-chart svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .spark .band.eta { fill: var(--eta-soft); }
+  .spark .band.gas { fill: var(--gas-soft); }
+  .spark .lim { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .spark .line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .spark .pt { stroke: var(--card); stroke-width: 1.5; }
+  .spark .pt.eta { fill: var(--eta-solid); }
+  .spark .pt.gas { fill: var(--gas-solid); }
+  .spark .pt.tie { fill: var(--amber-soft); }
   .hist-list { list-style: none; margin: 4px 0 0; }
   .hist-item {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
@@ -3782,20 +3790,28 @@
       var last = histEntries[histEntries.length - 1];
       var y = (last && isFinite(last.threshold) && last.threshold >= points.min && last.threshold <= points.max)
         ? points.yFor(last.threshold) : null;
+      // v6: faixas azul (etanol compensa, abaixo do limite) e laranja (gasolina, acima).
+      var bands = "";
+      if (last && isFinite(last.threshold)) {
+        var by = y !== null ? y : (last.threshold > points.max ? 0 : 90);
+        bands = '<rect class="band gas" x="0" y="0" width="320" height="' + by + '"/>'
+          + '<rect class="band eta" x="0" y="' + by + '" width="320" height="' + (90 - by) + '"/>';
+      }
       var circles = "";
       for (var i = 0; i < points.points.length; i++) {
         var pt = points.points[i];
         var v = safeVerdict(histEntries[i].verdict);
-        var fill = v === "etanol" ? "#4ade80" : (v === "gasolina" ? "#60a5fa" : "#fbbf24");
-        circles += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="2.6" fill="' + fill + '"/>';
+        var cc = v === "etanol" ? "eta" : (v === "gasolina" ? "gas" : "tie");
+        circles += '<circle class="pt ' + cc + '" cx="' + pt.x + '" cy="' + pt.y + '" r="3.5"/>';
       }
       ui.histChart.innerHTML =
         '<svg class="spark" viewBox="0 0 320 90" role="img" aria-label="Evolução do índice etanol/gasolina nos cálculos salvos">'
-        + (y !== null ? '<line x1="4" y1="' + y + '" x2="316" y2="' + y + '" stroke="#8a97b0" stroke-width="1" stroke-dasharray="4 4"/>' : "")
-        + '<path d="' + points.path + '" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+        + bands
+        + (y !== null ? '<line class="lim" x1="0" y1="' + y + '" x2="320" y2="' + y + '"/>' : "")
+        + '<path class="line" d="' + points.path + '"/>'
         + circles
         + "</svg>";
-      ui.histHint.textContent = "Linha tracejada = limite do último cálculo salvo. Guardado só neste aparelho (até " + HIST_MAX + ").";
+      ui.histHint.textContent = "Faixa azul: etanol compensa · faixa laranja: gasolina compensa · tracejado = limite do último cálculo. Guardado só neste aparelho (até " + HIST_MAX + ").";
     } else {
       ui.histChart.innerHTML = "";
       ui.histHint.textContent = "Use “Salvar no histórico” no resultado. Os últimos " + HIST_MAX + " cálculos ficam guardados só neste aparelho.";

@@ -1953,7 +1953,7 @@ test("v3 histórico: sparkline a partir de 2 entradas e lista da mais nova", () 
   includes(env.html("histList"), "63,1%", "índice do 2º cálculo (4,10/6,50)");
   const firstPct = (env.html("histList").match(/class="hist-pct">([^<]*)</) || [])[1];
   eq(firstPct, "63,1%", "lista em ordem reversa (mais recente primeiro)");
-  includes(env.text("histHint"), "Linha tracejada", "legenda do gráfico");
+  includes(env.text("histHint"), "tracejado = limite", "legenda do gráfico");
 });
 
 test("v3 histórico: guarda no máximo 50 entradas", () => {

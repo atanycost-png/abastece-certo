@@ -42,6 +42,7 @@ A navegação fica embaixo, em quatro seções: **Calcular · Postos · Diário 
 - **Consumo cidade/estrada** — informe o km/L na cidade e na estrada para cada combustível e ajuste quanto você roda na cidade (padrão 70%); a média é harmônica e o limite pessoal sai do consumo ponderado.
 - **Diário de abastecimentos** — para um veículo, registre litros, hodômetro, nível do tanque após abastecer e, se quiser, o nome do posto. O consumo usa pares consecutivos de tanque cheio com o mesmo combustível. Excluir um registro invalida a medição que começava nele. Registros antigos continuam no diário e contribuem para o custo quando têm preço salvo.
 - **Relatório mensal** — custo por mês (litros × preço salvo no registro), km/L médio, economia acumulada comparando com o outro combustível e **economia por posto**; atualiza sozinho conforme o diário.
+- **Mistura vigente e avisos** — o limite "atual" (hoje E32 · 72%) e avisos com data (impostos, mudança de mistura) vêm do `avisos.json`, editável no GitHub sem versão nova; quando o prazo da mistura passa, o app avisa. Ver [`docs/AVISOS.md`](docs/AVISOS.md).
 - **Aviso de dados antigos** — se a semana da ANP tiver mais de 14 dias, um selo no topo mostra a data e abre o “Sobre” para atualizar.
 - **Backup e restauração** — exporta um JSON com histórico, veículos, diário, postos, tema e preços; importar restaura no aparelho novo (com confirmação e validação).
 - **Histórico local** — salve cálculos (com o veículo usado), veja a evolução do índice num gráfico próprio (SVG, com as faixas de etanol e gasolina) e exporte em CSV compatível com Excel.
@@ -96,7 +97,7 @@ GitHub são bloqueados pelo `gov.br` (detalhes em [`docs/DADOS-ANP.md`](docs/DAD
 de publicar ou mudar o formato dos arquivos. Um segundo workflow,
 [`.github/workflows/vigiar-precos.yml`](.github/workflows/vigiar-precos.yml) (decisão em
 [`tools/vigiar-precos.mjs`](tools/vigiar-precos.mjs)), roda todo dia e **abre ou atualiza uma issue** quando a
-atualização falha ou os preços passam de 10 dias, e fecha o alerta quando tudo volta ao normal.
+atualização falha ou os preços passam de 10 dias, e fecha o alerta quando tudo volta ao normal. O mesmo workflow abre um **lembrete** 7 dias antes do prazo da mistura no [`avisos.json`](docs/AVISOS.md).
 Se a planilha de revendas falhar, a automação publica as médias válidas e sinaliza quais UFs ficaram sem preços por posto da semana correspondente.
 
 ## Fórmulas
@@ -138,6 +139,7 @@ limite pessoal 71,7% · gasolina R$ 54,50/100 km · etanol R$ 48,14/100 km · **
 | `manifest.webmanifest` | Manifesto de instalação PWA (com ícones e screenshots). |
 | `DESIGN.md` | Contrato de design da v6 "Régua visual" (tokens claro/escuro, tipografia, componentes, anti-metas e contratos do DOM). |
 | `precos.json` | Médias semanais da ANP (Brasil + UF + cidade) e histórico de 8 semanas, gerados por script. |
+| `avisos.json` | **Editado à mão:** mistura vigente da gasolina (E32…) com prazo, e avisos com data que aparecem no topo do app. Ver [`docs/AVISOS.md`](docs/AVISOS.md). |
 | `postos/` | Preço oficial por posto, um JSON compacto por UF (`postos/SP.json` etc.), baixado sob demanda. |
 | `icons/` | Ícones PNG 192, 512, maskable e apple-touch-icon + `favicon.svg` + `og-1200x630.png` (preview de link). |
 | `robots.txt`, `sitemap.xml` | Indexação pelos buscadores. |
@@ -155,7 +157,7 @@ limite pessoal 71,7% · gasolina R$ 54,50/100 km · etanol R$ 48,14/100 km · **
 | `tools/vigiar-precos.mjs` | Decide se a rotina da ANP precisa de alerta (usado pelo workflow que abre a issue). |
 | `tools/make-icons.py` | Gera os PNGs dos ícones (Pillow/numpy) — só quando a arte mudar. |
 | `.github/workflows/` | Qualidade (testes + Lighthouse), atualização semanal dos preços da ANP e alerta diário por issue. |
-| `docs/` | Documentação do pipeline de dados. |
+| `docs/` | Documentação do pipeline de dados e do `avisos.json`. |
 | `research/` | Pesquisa e auditorias que embasaram as versões (fontes, APIs, decisões). |
 | `REFERENCIA.md` | Referência técnica com histórico datado, decisões e armadilhas. |
 

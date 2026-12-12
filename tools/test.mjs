@@ -781,6 +781,70 @@ test("manifest e ícones são referenciados com caminho relativo", () => {
   includes(html, 'href="./icons/apple-touch-icon.png"');
 });
 
+// ------------------------------------------------------------------ v6.1 mistura e avisos
+section("Mistura vigente e avisos (avisos.json)");
+const CAL_OK = {
+  mistura: { nome: "E32", limite: 72, faixa: "71–73%", desde: "2026-08-01", ate: "2027-01-27", fonte: "https://gov.br/x" },
+  avisos: [
+    { id: "a1", texto: "  Texto   com espaços ", desde: "2026-12-28", ate: "2027-01-20" },
+    { id: "Inválido!", texto: "id ruim" },
+    { id: "a2", texto: "" },
+    { id: "a3", texto: "data ruim", desde: "28/12/2026" },
+    { id: "a4", texto: "sem datas", link: "javascript:alert(1)" }
+  ]
+};
+test("dataBR formata e rejeita datas impossíveis", () => {
+  eq(AC.dataBR("2027-01-27"), "27/01/2027");
+  eq(AC.dataBR("2027-02-30"), "");
+  eq(AC.dataBR(null), "");
+});
+test("normalizarCalendario valida mistura e avisos", () => {
+  const c = AC.normalizarCalendario(CAL_OK);
+  eq(c.mistura.nome, "E32");
+  eq(c.mistura.limite, 72);
+  eq(c.mistura.ate, "2027-01-27");
+  eq(c.avisos.length, 2, "só a1 e a4 passam");
+  eq(c.avisos[0].texto, "Texto com espaços");
+  eq(c.avisos[1].link, "", "link não-https é descartado");
+});
+test("normalizarCalendario descarta mistura inválida e lixo", () => {
+  isNull(AC.normalizarCalendario(null));
+  isNull(AC.normalizarCalendario([]));
+  isNull(AC.normalizarCalendario({ mistura: { nome: "E32", limite: 120 } }));
+  isNull(AC.normalizarCalendario({ mistura: { nome: "gasolina", limite: 72 } }));
+  isNull(AC.normalizarCalendario({ mistura: { nome: "E32", limite: 72, ate: "logo" } }));
+  eq(AC.normalizarCalendario({ mistura: { nome: "E30", limite: 71, ate: "" } }).mistura.ate, "", "ate vazio = sem prazo");
+  const so = AC.normalizarCalendario({ avisos: [{ id: "x", texto: "y" }] });
+  isNull(so.mistura);
+  eq(so.avisos.length, 1);
+});
+test("statusMistura: vigente até o último dia, vencida no dia seguinte", () => {
+  const m = AC.normalizarCalendario(CAL_OK).mistura;
+  eq(AC.statusMistura(m, new Date("2027-01-20T12:00:00")).estado, "vigente");
+  eq(AC.statusMistura(m, new Date("2027-01-20T12:00:00")).diasRestantes, 7);
+  eq(AC.statusMistura(m, new Date("2027-01-27T23:00:00")).estado, "vigente");
+  eq(AC.statusMistura(m, new Date("2027-01-28T08:00:00")).estado, "vencida");
+  eq(AC.statusMistura({ nome: "E30", limite: 71, ate: "" }, new Date()).estado, "vigente");
+  eq(AC.statusMistura(null).estado, "desconhecida");
+});
+test("avisosAtivos respeita a janela de datas e as dispensas", () => {
+  const c = AC.normalizarCalendario(CAL_OK);
+  const ids = (d, vistos) => AC.avisosAtivos(c, new Date(d), vistos).map((a) => a.id).join(",");
+  eq(ids("2026-12-20T12:00:00"), "a4", "antes da janela só o aviso sem datas");
+  eq(ids("2026-12-28T12:00:00"), "a1,a4", "no primeiro dia");
+  eq(ids("2027-01-20T12:00:00"), "a1,a4", "no último dia");
+  eq(ids("2027-01-21T12:00:00"), "a4", "depois da janela");
+  eq(ids("2027-01-10T12:00:00", ["a1"]), "a4", "aviso dispensado some");
+});
+test("avisosAtivos cria aviso quando a mistura passa do prazo", () => {
+  const c = AC.normalizarCalendario(CAL_OK);
+  const lista = AC.avisosAtivos(c, new Date("2027-02-01T12:00:00"), []);
+  eq(lista[0].id, "mistura-vencida-2027-01-27");
+  eq(lista[0].tipo, "mistura");
+  includes(lista[0].texto, "E32 tinha prazo até 27/01/2027");
+  eq(AC.avisosAtivos(c, new Date("2027-02-01T12:00:00"), ["mistura-vencida-2027-01-27"]).length, 1, "só o a4 depois de dispensar");
+});
+
 // ------------------------------------------------------------------ resumo
 process.stdout.write(`\n${"=".repeat(60)}\n`);
 if (failed === 0) {

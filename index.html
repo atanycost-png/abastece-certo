@@ -480,6 +480,16 @@
     font-size: 12px; font-weight: 600; line-height: 1.35;
   }
   .data-banner[hidden] { display: none; }
+  .avisos[hidden] { display: none; }
+  .aviso {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--eta-soft); border: 1px solid var(--eta-solid);
+    font-size: 12px; font-weight: 600; line-height: 1.35;
+  }
+  .aviso.mistura { background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .38); }
+  .aviso a { color: inherit; }
+  .aviso .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
   .data-banner .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 
   .sr-only {
@@ -595,6 +605,7 @@
     <span id="dataBannerText">Preços da ANP podem estar desatualizados.</span>
     <button type="button" class="btn ghost" id="dataBannerBtn">Ver dados</button>
   </div>
+  <div class="avisos" id="avisos" role="status" hidden></div>
 
   <main id="appMain">
   <div class="view" id="view-calc" data-view="calc">
@@ -646,15 +657,15 @@
       <span class="val" id="thresholdVal">72%</span>
     </div>
     <div class="presets" id="presets">
-      <button type="button" data-t="72" class="active">72%<small>E32 · atual</small></button>
-      <button type="button" data-t="71">71%<small>E30</small></button>
+      <button type="button" data-t="72" class="active" id="presetAtual" data-atual="1">72%<small>E32 · atual</small></button>
+      <button type="button" data-t="71" id="presetE30">71%<small>E30</small></button>
       <button type="button" data-t="70">70%<small>E25 premium</small></button>
       <button type="button" id="presetCar" hidden></button>
     </div>
     <label for="threshold" class="sr-only">Limite de decisão (porcentagem)</label>
     <input id="threshold" type="range" min="55" max="85" step="0.1" value="72" aria-describedby="thresholdHelp">
     <div class="scale" aria-hidden="true"><span>55%</span><span>70%</span><span>85%</span></div>
-    <p class="fineprint" id="thresholdHelp">Se o etanol custar até esse percentual do preço da gasolina, ele compensa. A gasolina comum/aditivada é <strong>E32</strong> desde ago/2026 → use <strong>72%</strong> (faixa 71–73%); a <strong>premium</strong> segue <strong>E25</strong> → use <strong>70%</strong>. Com o carro salvo no modo preciso, vale o limite pessoal.</p>
+    <p class="fineprint" id="thresholdHelp">Se o etanol custar até esse percentual do preço da gasolina, ele compensa. A gasolina comum/aditivada é <strong id="helpMistura">E32 desde 01/08/2026, com prazo até 27/01/2027</strong> → use <strong id="helpLimite">72%</strong> (faixa <span id="helpFaixa">71–73%</span>); a <strong>premium</strong> segue <strong>E25</strong> → use <strong>70%</strong>. Com o carro salvo no modo preciso, vale o limite pessoal.</p>
   </section>
 
   <section class="card" id="panel-precise" role="tabpanel" aria-labelledby="tab-precise" tabindex="0" hidden>
@@ -739,7 +750,7 @@
       <div class="body">
         <p>O etanol hidratado entrega <strong>cerca de 66% da energia por litro</strong> da gasolina pura. Na gasolina C brasileira — que já leva etanol anidro — a razão sobe para <strong>~73%</strong>. Se a conta fosse só de energia, o etanol compensaria até ~73% do preço da gasolina.</p>
         <p>Só que energia por litro não é consumo por litro: motor flex aproveita melhor a octanagem do etanol e ganha eficiência. Por isso, desde o lançamento do flex em 2003, o mercado usa um número <em>empírico de consumo</em>: <strong>~70% do preço</strong>. Não é lei da física — é calibração.</p>
-        <p>E o número sobe quando a mistura aumenta. A gasolina comum e a aditivada são <strong>E32 desde 01/08/2026</strong> (Resolução CNPE nº 9/2026, temporária), enquanto a <strong>premium segue E25</strong>. Com isso, a referência atual é <strong>~72% para a comum (faixa 71–73%)</strong> e <strong>~70% para a premium</strong>.</p>
+        <p>E o número sobe quando a mistura aumenta. A gasolina comum e a aditivada são <strong id="whyMistura">E32 desde 01/08/2026</strong> (<span id="whyNorma">Resolução CNPE nº 9/2026, temporária</span>), enquanto a <strong>premium segue E25</strong>. Com isso, a referência atual é <strong>~<span id="whyLimite">72%</span> para a comum (faixa <span id="whyFaixa">71–73%</span>)</strong> e <strong>~70% para a premium</strong>.</p>
         <p><strong>É aproximação, não garantia:</strong> a relação real varia de carro para carro (tipicamente 0,65 a 0,78). O modo preciso existe para usar o seu número, não o da média.</p>
       </div>
     </details>
@@ -776,7 +787,7 @@
         </ul>
         <p><strong>Preços de referência:</strong> <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" target="_blank" rel="noopener noreferrer">Levantamento de Preços da ANP</a>. A pesquisa é semanal. Confira a data na Referência ANP e use o preço praticado no seu posto para calcular.</p>
         <p><strong>Postos próximos:</strong> dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL), obtidos pelo <a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a> (Komoot) e, como reserva, pelo <a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">Overpass API</a>; se nenhum responder, o app abre o Google Maps. O mapa não traz preços.</p>
-        <p><strong>Limitações:</strong> a mistura E32 é temporária (180 dias, prorrogável uma vez) e pode mudar — se mudar, ajuste o limite no controle acima. A regra rápida é heurística de mercado; não existe limiar oficial. O modo preciso depende da qualidade dos consumos informados.</p>
+        <p><strong>Limitações:</strong> a mistura da gasolina muda por decisão do governo (o E32 é temporário: 180 dias, prorrogável uma vez). O app busca a mistura vigente no arquivo de avisos e avisa quando o prazo passa; se ainda assim estiver diferente, ajuste o limite no controle acima. A regra rápida é heurística de mercado; não existe limiar oficial. O modo preciso depende da qualidade dos consumos informados.</p>
       </div>
     </details>
   </section>
@@ -1563,6 +1574,122 @@
       return Math.floor((base - fim) / 86400000);
     }
 
+    // ---------------------------------------------------------- mistura e avisos (avisos.json)
+    // O avisos.json é editado à mão: diz qual mistura vale agora (E32, E30…),
+    // até quando, e traz avisos curtos com data. Tudo é validado aqui: um
+    // arquivo errado nunca quebra o app, só é ignorado.
+
+    function isoValido(s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+      if (!m) return false;
+      var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+    }
+
+    /** "2027-01-27" → "27/01/2027". */
+    function dataBR(iso) {
+      if (!isoValido(iso)) return "";
+      var p = String(iso).split("-");
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+
+    function textoCurto(v, max) {
+      if (typeof v !== "string") return "";
+      var t = v.replace(/\s+/g, " ").trim();
+      return t.length > max ? t.slice(0, max) : t;
+    }
+
+    function linkSeguro(v) {
+      return (typeof v === "string" && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 400) ? v : "";
+    }
+
+    /**
+     * Valida o avisos.json. Devolve { mistura, avisos } (mistura pode ser null)
+     * ou null quando o arquivo não tem nada aproveitável.
+     */
+    function normalizarCalendario(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      var mistura = null;
+      var m = raw.mistura;
+      if (m && typeof m === "object") {
+        var nome = textoCurto(m.nome, 12);
+        var limite = typeof m.limite === "number" ? m.limite : NaN;
+        if (/^E\d{2}$/.test(nome) && isFinite(limite) && limite >= 55 && limite <= 85
+            && (m.desde === undefined || isoValido(m.desde))
+            && (m.ate === undefined || m.ate === null || m.ate === "" || isoValido(m.ate))) {
+          mistura = {
+            nome: nome,
+            limite: Math.round(limite * 10) / 10,
+            faixa: textoCurto(m.faixa, 20),
+            desde: isoValido(m.desde) ? m.desde : "",
+            ate: isoValido(m.ate) ? m.ate : "",
+            norma: textoCurto(m.norma, 120),
+            fonte: linkSeguro(m.fonte)
+          };
+        }
+      }
+      var avisos = [];
+      var lista = Array.isArray(raw.avisos) ? raw.avisos : [];
+      for (var i = 0; i < lista.length && avisos.length < 5; i++) {
+        var a = lista[i];
+        if (!a || typeof a !== "object") continue;
+        var id = textoCurto(a.id, 40);
+        var texto = textoCurto(a.texto, 280);
+        if (!/^[a-z0-9-]+$/.test(id) || !texto) continue;
+        if (a.desde !== undefined && !isoValido(a.desde)) continue;
+        if (a.ate !== undefined && !isoValido(a.ate)) continue;
+        avisos.push({
+          id: id,
+          texto: texto,
+          desde: isoValido(a.desde) ? a.desde : "",
+          ate: isoValido(a.ate) ? a.ate : "",
+          link: linkSeguro(a.link)
+        });
+      }
+      if (!mistura && !avisos.length) return null;
+      return { mistura: mistura, avisos: avisos };
+    }
+
+    /**
+     * Situação da mistura hoje: "vigente" (dentro do prazo ou sem prazo) ou
+     * "vencida" (passou da data "ate" e o arquivo não foi atualizado).
+     * diasRestantes: dias até o último dia do prazo (0 = vence hoje).
+     */
+    function statusMistura(mistura, agora) {
+      if (!mistura) return { estado: "desconhecida", diasRestantes: NaN };
+      if (!mistura.ate) return { estado: "vigente", diasRestantes: NaN };
+      var passados = diasDesdeSemana(mistura.ate, agora);
+      if (!isFinite(passados)) return { estado: "vigente", diasRestantes: NaN };
+      return { estado: passados > 0 ? "vencida" : "vigente", diasRestantes: -passados };
+    }
+
+    /**
+     * Avisos que devem aparecer hoje: os do arquivo dentro de desde..ate e, se a
+     * mistura passou do prazo, um aviso gerado aqui. Ignora os já dispensados.
+     */
+    function avisosAtivos(cal, agora, dispensados) {
+      var fora = Array.isArray(dispensados) ? dispensados : [];
+      var out = [];
+      if (!cal) return out;
+      var st = statusMistura(cal.mistura, agora);
+      if (st.estado === "vencida") {
+        out.push({
+          id: "mistura-vencida-" + cal.mistura.ate,
+          texto: "A gasolina " + cal.mistura.nome + " tinha prazo até " + dataBR(cal.mistura.ate)
+            + " e a mistura pode ter mudado. Confira o limite antes de decidir.",
+          link: cal.mistura.fonte,
+          tipo: "mistura"
+        });
+      }
+      for (var i = 0; i < cal.avisos.length; i++) {
+        var a = cal.avisos[i];
+        if (a.desde && diasDesdeSemana(a.desde, agora) < 0) continue;
+        if (a.ate && diasDesdeSemana(a.ate, agora) > 0) continue;
+        out.push({ id: a.id, texto: a.texto, link: a.link, tipo: "aviso" });
+      }
+      return out.filter(function (x) { return fora.indexOf(x.id) === -1; });
+    }
+
     /** Variação de preço entre as duas últimas semanas do histórico (Brasil ou UF). */
     function tendenciaPrecos(prices, uf) {
       var h = prices && Array.isArray(prices.historico) ? prices.historico : null;
@@ -1744,6 +1871,10 @@
       measuredFillKm: measuredFillKm,
       monthlyReport: monthlyReport,
       diasDesdeSemana: diasDesdeSemana,
+      dataBR: dataBR,
+      normalizarCalendario: normalizarCalendario,
+      statusMistura: statusMistura,
+      avisosAtivos: avisosAtivos,
       tendenciaPrecos: tendenciaPrecos,
       validarBackup: validarBackup,
       MAX_PRICE: MAX_PRICE,
@@ -1787,7 +1918,10 @@
     tabs: [$("tab-fast"), $("tab-precise")],
     panels: { fast: $("panel-fast"), precise: $("panel-precise") },
     threshold: $("threshold"), thresholdVal: $("thresholdVal"),
-    presets: $("presets"), presetCar: $("presetCar"),
+    presets: $("presets"), presetCar: $("presetCar"), presetAtual: $("presetAtual"), presetE30: $("presetE30"),
+    helpMistura: $("helpMistura"), helpLimite: $("helpLimite"), helpFaixa: $("helpFaixa"),
+    whyMistura: $("whyMistura"), whyNorma: $("whyNorma"), whyLimite: $("whyLimite"), whyFaixa: $("whyFaixa"),
+    avisos: $("avisos"),
     vehicleSelect: $("vehicleSelect"), vehName: $("vehName"),
     gasKmL: $("gasKmL"), etaKmL: $("etaKmL"),
     gasRoadKmL: $("gasRoadKmL"), etaRoadKmL: $("etaRoadKmL"),
@@ -1914,7 +2048,9 @@
     lastResult: null,
     prices: null,
     migrationNote: "",
-    theme: "dark"
+    theme: "dark",
+    calendario: null,
+    segueMistura: true
   };
 
   function safeGet(k) {
@@ -1957,6 +2093,11 @@
     }
     state.mode = data.mode === "precise" ? "precise" : "fast";
     state.threshold = thresholdFrom(data.threshold);
+    // Quem usa o preset "atual" acompanha a mistura vigente (E32 → E30, etc.).
+    // Estados salvos antes disso: segue a mistura quem estava no 72% padrão.
+    state.segueMistura = typeof data.segueMistura === "boolean"
+      ? data.segueMistura
+      : Math.abs(state.threshold - 72) < 0.001;
     var temaSalvo = safeGet(THEME_KEY);
     state.theme = THEME_MODES.indexOf(temaSalvo) >= 0 ? temaSalvo : "dark";
     state.vehicles = Array.isArray(data.vehicles) ? data.vehicles.filter(function (v) {
@@ -2005,7 +2146,8 @@
       kmMonth: ui.kmMonth ? ui.kmMonth.value : "",
       vehName: ui.vehName.value,
       vehicles: state.vehicles,
-      activeId: state.activeId
+      activeId: state.activeId,
+      segueMistura: state.segueMistura
     };
     safeSet(KEY, JSON.stringify(data));
   }
@@ -2368,6 +2510,7 @@
   ui.eta.addEventListener("input", function () { render(); saveState(); });
   ui.threshold.addEventListener("input", function () {
     state.threshold = Number(ui.threshold.value);
+    state.segueMistura = false;
     updatePresets();
     render();
     saveState();
@@ -2376,6 +2519,7 @@
   ui.presets.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("button[data-t]") : null;
     if (!btn) return;
+    state.segueMistura = btn.getAttribute("data-atual") === "1";
     setThreshold(btn.getAttribute("data-t"));
   });
 
@@ -3931,8 +4075,132 @@
     });
   }
 
+  // ---------------------------------------------------------------- mistura e avisos
+  // A mistura vigente e os avisos vêm do avisos.json (editado à mão no GitHub).
+  // Esta cópia embutida só vale no primeiro uso offline e em file://.
+  var CALENDARIO_KEY = "ac.v1.calendario";
+  var AVISOS_VISTOS_KEY = "ac.v1.avisos-vistos";
+  var CALENDARIO_PADRAO = {
+    mistura: {
+      nome: "E32", limite: 72, faixa: "71–73%", desde: "2026-08-01", ate: "2027-01-27",
+      norma: "Resolução CNPE nº 9/2026 (temporária, prorrogável uma vez)",
+      fonte: "https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8"
+    },
+    avisos: []
+  };
+  state.calendario = AC.normalizarCalendario(CALENDARIO_PADRAO);
+
+  function setText(node, txt) { if (node) node.textContent = txt; }
+
+  /** Aplica a mistura vigente: preset "atual", textos de ajuda e, se for o caso, o limite. */
+  function aplicarMistura() {
+    var m = state.calendario && state.calendario.mistura;
+    if (!m) return false;
+    var lbl = AC.pctLabel(m.limite);
+    var st = AC.statusMistura(m, new Date());
+    if (ui.presetAtual) {
+      ui.presetAtual.setAttribute("data-t", String(m.limite));
+      ui.presetAtual.innerHTML = lbl + "<small>" + escapeHtml(m.nome) + " · atual</small>";
+    }
+    if (ui.presetE30) {
+      ui.presetE30.hidden = m.nome === "E30" || Math.abs(Number(ui.presetE30.getAttribute("data-t")) - m.limite) < 0.001;
+    }
+    var desde = m.desde ? " desde " + AC.dataBR(m.desde) : "";
+    var prazo = !m.ate ? "" : (st.estado === "vencida"
+      ? ", com prazo até " + AC.dataBR(m.ate) + " (já passou; pode ter mudado)"
+      : ", com prazo até " + AC.dataBR(m.ate));
+    setText(ui.helpMistura, m.nome + desde + prazo);
+    setText(ui.helpLimite, lbl);
+    setText(ui.helpFaixa, m.faixa || lbl);
+    setText(ui.whyMistura, m.nome + desde);
+    setText(ui.whyNorma, m.norma || "decisão do governo");
+    setText(ui.whyLimite, lbl);
+    setText(ui.whyFaixa, m.faixa || lbl);
+    var mudou = false;
+    if (state.segueMistura && Math.abs(state.threshold - m.limite) > 0.001) {
+      state.threshold = m.limite;
+      ui.threshold.value = String(m.limite);
+      mudou = true;
+    }
+    updatePresets();
+    return mudou;
+  }
+
+  function lerAvisosVistos() {
+    try {
+      var a = JSON.parse(safeGet(AVISOS_VISTOS_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(-30) : [];
+    } catch (e) { return []; }
+  }
+
+  function renderAvisos() {
+    if (!ui.avisos) return;
+    var lista = AC.avisosAtivos(state.calendario, new Date(), lerAvisosVistos());
+    if (!lista.length) {
+      ui.avisos.innerHTML = "";
+      ui.avisos.hidden = true;
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < lista.length; i++) {
+      var a = lista[i];
+      html += '<div class="aviso' + (a.tipo === "mistura" ? " mistura" : "") + '"><span>' + escapeHtml(a.texto)
+        + (a.link ? ' <a href="' + escapeHtml(a.link) + '" target="_blank" rel="noopener noreferrer">Fonte</a>' : "")
+        + '</span><button type="button" class="btn ghost" data-aviso="' + escapeHtml(a.id) + '">Entendi</button></div>';
+    }
+    ui.avisos.innerHTML = html;
+    ui.avisos.hidden = false;
+  }
+
+  if (ui.avisos) {
+    ui.avisos.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-aviso]") : null;
+      if (!b) return;
+      var vistos = lerAvisosVistos();
+      vistos.push(b.getAttribute("data-aviso"));
+      safeSet(AVISOS_VISTOS_KEY, JSON.stringify(vistos.slice(-30)));
+      renderAvisos();
+    });
+  }
+
+  function aplicarCalendario(cal) {
+    if (!cal) return;
+    state.calendario = cal;
+    var mudou = aplicarMistura();
+    renderAvisos();
+    if (mudou) {
+      render();
+      saveState();
+    }
+  }
+
+  function loadCalendario() {
+    var cached = null;
+    try { cached = JSON.parse(safeGet(CALENDARIO_KEY) || "null"); } catch (e) { cached = null; }
+    aplicarCalendario(AC.normalizarCalendario(cached));
+
+    if (location.protocol === "file:" || typeof fetch !== "function") return;
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+    fetch("./avisos.json", ctrl ? { signal: ctrl.signal, cache: "no-cache" } : { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var cal = AC.normalizarCalendario(data);
+        if (!cal) return;
+        safeSet(CALENDARIO_KEY, JSON.stringify(data));
+        aplicarCalendario(cal);
+      })
+      .catch(function () { /* offline ou avisos.json ausente: mantém o que já tinha */ })
+      .then(function () { if (timer) clearTimeout(timer); });
+  }
+
   // ---------------------------------------------------------------- init
   loadState();
+  aplicarMistura();
+  renderAvisos();
   applyTheme();
   // Sincroniza o estado da máscara com o que veio do localStorage.
   setPriceDigits(ui.gas, ui.gas.value);
@@ -3994,6 +4262,7 @@
   loadFills();
   renderFills();
   loadPrices();
+  loadCalendario();
   var active = activeVehicle();
   if (active) {
     ui.gasKmL.value = AC.toInputValue(active.gasKmL);

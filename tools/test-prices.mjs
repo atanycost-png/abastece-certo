@@ -60,7 +60,7 @@ import {
   baixarSemanaRecente,
   validarPrecos,
 } from './update-prices.mjs';
-import { avaliarSaude, diasDesde } from './vigiar-precos.mjs';
+import { avaliarMistura, avaliarSaude, diasDesde } from './vigiar-precos.mjs';
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const CAMINHO_PRECOS = join(RAIZ, 'precos.json');
@@ -849,6 +849,23 @@ ok('importar o módulo não executa a CLI', executadoDiretamente() === false);
   ok('vigia: motivo da falha traz o link do log',
     avaliarSaude({ ...base, evento: 'workflow_run', conclusao: 'failure', execucaoUrl: 'https://x/run/1' })
       .motivo.includes('https://x/run/1'));
+}
+
+{
+  const mistura = { nome: 'E32', ate: '2027-01-27' };
+  const em = (iso) => avaliarMistura({ mistura, agora: new Date(iso) });
+  igual('mistura: longe do prazo não lembra (fecha lembrete)', em('2027-01-19T14:00:00Z').problema, 'nao');
+  igual('mistura: 8 dias antes ainda não lembra', em('2027-01-19T14:00:00Z').restantes, 8);
+  igual('mistura: 7 dias antes lembra', em('2027-01-20T14:00:00Z').problema, 'sim');
+  ok('mistura: texto diz quantos dias faltam', em('2027-01-20T14:00:00Z').motivo.includes('vence em 7 dias (27/01/2027)'));
+  ok('mistura: no dia do prazo', em('2027-01-27T14:00:00Z').motivo.includes('vence hoje'));
+  ok('mistura: depois do prazo continua lembrando', em('2027-01-29T14:00:00Z').motivo.includes('venceu há 2 dias'));
+  igual('mistura: conta no fuso de Brasília (01h UTC ainda é o dia anterior)',
+    em('2027-01-21T01:00:00Z').restantes, 7);
+  igual('mistura: sem prazo não lembra', avaliarMistura({ mistura: { nome: 'E30' } }).problema, 'nao');
+  igual('mistura: avisos.json ilegível não lembra', avaliarMistura({ mistura: null }).problema, 'nao');
+  igual('mistura: avisos.json do repositório tem prazo legível',
+    avaliarMistura({ mistura: JSON.parse(readFileSync(join(RAIZ, 'avisos.json'), 'utf8')).mistura }).restantes === null, false);
 }
 
 // ---------------------------------------------------------------------------

@@ -9,6 +9,10 @@ name: Vigiar dados da ANP
 #   deu certo e os dados estão em dia → fecha o alerta aberto);
 # - todo dia às 14:00 UTC (11:00 em Brasília), para pegar o caso em que a
 #   rotina nem rodou e o precos.json ficou velho.
+#
+# Também lembra do prazo da mistura da gasolina (avisos.json → mistura.ate):
+# a partir de 7 dias antes, abre a issue "Lembrete: prazo da mistura" com o
+# que conferir e o que editar. Fecha sozinha quando o prazo for atualizado.
 
 on:
   workflow_run:
@@ -32,6 +36,8 @@ env:
   LIMITE_DIAS: '10'
   ROTULO: 'alerta-anp'
   TITULO: 'Alerta: preços da ANP não estão sendo atualizados'
+  ANTECEDENCIA_MISTURA: '7'
+  ROTULO_MISTURA: 'alerta-mistura'
 
 jobs:
   vigiar:
@@ -87,4 +93,38 @@ jobs:
         run: |
           for numero in $(gh issue list --state open --label "$ROTULO" --json number --jq '.[].number'); do
             gh issue close "$numero" --comment "Resolvido: $RESUMO"
+          done
+
+      - name: Lembrar do prazo da mistura
+        if: steps.estado.outputs.mistura_problema == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOTIVO: ${{ steps.estado.outputs.mistura_motivo }}
+          RESUMO: ${{ steps.estado.outputs.mistura_resumo }}
+        run: |
+          gh label create "$ROTULO_MISTURA" --color FBCA04 \
+            --description 'Prazo da mistura da gasolina no avisos.json' 2>/dev/null || true
+          numero=$(gh issue list --state open --label "$ROTULO_MISTURA" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            # Um comentário por dia no máximo, só quando a contagem muda.
+            ultimo=$(gh issue view "$numero" --json comments,body \
+              --jq '(.comments | last | .body) // .body')
+            if printf '%s' "$ultimo" | grep -qF -- "$(printf '%s' "$MOTIVO" | head -n 1)"; then
+              echo "Lembrete #$numero já está em dia."
+            else
+              gh issue comment "$numero" --body "$MOTIVO"
+            fi
+          else
+            gh issue create --title "Lembrete: prazo da mistura da gasolina ($RESUMO)" \
+              --label "$ROTULO_MISTURA" --body "$MOTIVO"
+          fi
+
+      - name: Fechar o lembrete quando o prazo for atualizado
+        if: steps.estado.outputs.mistura_problema == 'nao'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUMO: ${{ steps.estado.outputs.mistura_resumo }}
+        run: |
+          for numero in $(gh issue list --state open --label "$ROTULO_MISTURA" --json number --jq '.[].number'); do
+            gh issue close "$numero" --comment "Prazo atualizado: $RESUMO"
           done

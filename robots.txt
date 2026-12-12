@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://atanycost-png.github.io/abastece-certo/sitemap.xml

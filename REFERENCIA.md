@@ -693,3 +693,27 @@ salvos e preços oficiais por posto. Teste novo: `v5 preço com uma casa decimal
 - `test.mjs` **170** · `test-dom.mjs` **131** · `test-sw.mjs` **33** · `test-prices.mjs` **136** ·
   `check.mjs` **55** · `visual-check.mjs` **19 etapas** (diário com tanque cheio + postos por cidade).
 - Versão **5.0.2** (app/SW/pacote). `index.html` ~173 KB (limite 180 KB).
+
+---
+
+## 12/12/2026 — v6.0.0 (redesenho "Régua visual")
+
+- **Nova direção visual** escolhida entre 4 propostas (canvas: <https://claude.ai/artifact/PYRTAerYFWnNqfcktoGHk9>);
+  contrato completo no `DESIGN.md` (seções 2–7).
+- **Cores:** azul = etanol, laranja = gasolina (par distinguível por daltônicos); escuro em cinza azulado
+  `#0f131a`/`#1a202b`, nunca preto puro. `theme-color` e manifest atualizados.
+- **Resultado:** veredito em destaque, **régua bicolor** dividida no limite com o ponto do índice
+  (`.gauge` com `.zone`, `.marker-label`, `.dot-val`; classes do ponto agora `eta`/`gas`/`tie`) e, no modo
+  rápido, os **limites práticos** "Etanol compensa até R$ X" / "Gasolina compensa abaixo de R$ Y". O modo
+  preciso ganhou barras de custo por 100 km. O resultado fica logo abaixo dos preços e das abas de modo.
+- **Navegação inferior** (Calcular · Postos · Diário · Histórico): cada seção é um `.view[data-view]`;
+  `#postos`, `#diario`, `#historico` na URL abrem direto a seção. Ids e ganchos de teste mantidos.
+- **Acessibilidade:** botões secundários (banner, ações de posto, barra de atualização, links) com ≥ 44 px;
+  títulos sem caixa alta; régua com `role="img"` e `aria-label` completo.
+- Testes ajustados às novas classes do ponto; `visual-check.mjs` troca de aba antes dos prints de postos,
+  diário e histórico, e aceita `EDGE_PATH` com Chrome.
+
+### Verificação
+- `test.mjs` 170 · `test-dom.mjs` 131 · `test-sw.mjs` 33 · `test-prices.mjs` 138 · `check.mjs` 55 ·
+  `visual-check.mjs` OK (Chrome headless).
+- Versão **6.0.0** (app/SW/pacote).

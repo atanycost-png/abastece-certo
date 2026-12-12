@@ -223,6 +223,24 @@ class Page {
   }
 
   async shot(name) {
+    // v6: telas de postos, diário e histórico ficam em abas da navegação inferior.
+    const VIEW_OF_SHOT = {
+      "08-historico": "hist",
+      "12-cidade-posto": "postos",
+      "13-postos-proximos": "postos",
+      "15-precos-por-posto": "postos",
+      "14-consumo-real": "diario"
+    };
+    const view = VIEW_OF_SHOT[name];
+    if (view) await this.eval(`document.querySelector('#tabbar a[data-view="${view}"]').click(); true`);
+    try {
+      await this.shotView(name);
+    } finally {
+      if (view) await this.eval(`document.querySelector('#tabbar a[data-view="calc"]').click(); true`);
+    }
+  }
+
+  async shotView(name) {
     const metrics = await this.cdp.send("Page.getLayoutMetrics", {}, this.sessionId);
     const size = metrics.cssContentSize || metrics.contentSize;
     const result = await this.cdp.send(
@@ -394,7 +412,7 @@ async function main() {
     })()`);
     console.log(`   ${JSON.stringify(tie)}`);
     if (!/Empate/.test(tie.veredito || "")) errors.push(`esperava empate técnico, obtive ${tie.veredito}`);
-    if (!/amber/.test(tie.cor || "")) errors.push(`marcador do empate deveria ser âmbar, obtive ${tie.cor}`);
+    if (!/\btie\b/.test(tie.cor || "")) errors.push(`marcador do empate deveria ser "tie" (âmbar), obtive ${tie.cor}`);
     if (/acima|abaixo/.test(tie.label || "")) errors.push(`texto contraditório no empate: ${tie.label}`);
     await page.shot("06-empate-tecnico");
 
@@ -696,10 +714,10 @@ async function main() {
     if (tema.claroTema !== "light" || tema.persistido !== "light") {
       errors.push(`tema claro não aplicado/persistido: ${JSON.stringify(tema)}`);
     }
-    if (!/rgb\(241, 244, 249\)/.test(temaClaroVisual.fundo)) {
+    if (!/rgb\(238, 241, 246\)/.test(temaClaroVisual.fundo)) {
       errors.push(`fundo claro inesperado: ${temaClaroVisual.fundo}`);
     }
-    if (temaClaroVisual.meta !== "#f1f4f9") errors.push(`theme-color claro inesperado: ${temaClaroVisual.meta}`);
+    if (temaClaroVisual.meta !== "#eef1f6") errors.push(`theme-color claro inesperado: ${temaClaroVisual.meta}`);
     if (temaClaroVisual.tabBg !== temaClaroVisual.cardBg) {
       errors.push(`aba ativa deveria usar a cor do cartão (${temaClaroVisual.cardBg}), obteve ${temaClaroVisual.tabBg}`);
     }

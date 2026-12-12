@@ -21,14 +21,14 @@ A navegação fica embaixo, em quatro seções: **Calcular · Postos · Diário 
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="screenshots/readme/02-rapido-resultado.png" alt="Modo rápido no tema escuro: veredito Abasteça com etanol e régua com o índice 67,7% abaixo do limite de 72%" width="260"><br><sub>Modo rápido</sub></td>
-    <td align="center" width="33%"><img src="screenshots/readme/03-preciso-resultado.png" alt="Modo preciso no tema escuro: régua com o limite do seu carro e barras de custo por 100 km" width="260"><br><sub>Modo preciso</sub></td>
-    <td align="center" width="33%"><img src="screenshots/readme/15-precos-por-posto.png" alt="Seção Postos: preços oficiais da ANP por posto na cidade, com botão de usar preço" width="260"><br><sub>Postos</sub></td>
+    <td align="center" width="33%"><img src="screenshots/readme/02-rapido-resultado.png" alt="Modo rápido no tema escuro: veredito Abasteça com etanol e régua com o índice 67,7% abaixo do limite de 72%" width="260"><br><sub>Modo rápido · escuro</sub></td>
+    <td align="center" width="33%"><img src="screenshots/readme/03-preciso-resultado.png" alt="Modo preciso no tema escuro: régua com o limite do seu carro e barras de custo por 100 km" width="260"><br><sub>Modo preciso · escuro</sub></td>
+    <td align="center" width="33%"><img src="screenshots/readme/08-historico.png" alt="Seção Histórico no tema escuro: gráfico do índice com faixas de etanol e gasolina e lista dos cálculos salvos" width="260"><br><sub>Histórico · escuro</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="screenshots/readme/14-consumo-real.png" alt="Seção Diário: registro de abastecimentos e consumo real medido" width="260"><br><sub>Diário</sub></td>
-    <td align="center" width="33%"><img src="screenshots/readme/08-historico.png" alt="Seção Histórico: gráfico do índice com faixas de etanol e gasolina e lista dos cálculos salvos" width="260"><br><sub>Histórico</sub></td>
-    <td align="center" width="33%"><img src="screenshots/readme/09-tema-claro.png" alt="Tema claro (opcional) do app" width="260"><br><sub>Tema claro</sub></td>
+    <td align="center" width="33%"><img src="screenshots/readme/15-precos-por-posto.png" alt="Seção Postos no tema claro: preços oficiais da ANP por posto na cidade, com botão de usar preço" width="260"><br><sub>Postos · claro</sub></td>
+    <td align="center" width="33%"><img src="screenshots/readme/14-consumo-real.png" alt="Seção Diário no tema claro: registro de abastecimentos e consumo real medido" width="260"><br><sub>Diário · claro</sub></td>
+    <td align="center" width="33%"><img src="screenshots/readme/09-tema-claro.png" alt="Modo rápido no tema claro: veredito Abasteça com etanol e régua com o limite de 70%" width="260"><br><sub>Modo rápido · claro</sub></td>
   </tr>
 </table>
 

@@ -152,6 +152,11 @@ check("sw.js versiona o cache", () => {
   assert(/const VERSION = "v[\d.]+"/.test(src), "sem constante VERSION");
   assert(/abastece-certo-/.test(src), "nome de cache inesperado");
 });
+check("VERSION do sw.js acompanha a versão do package.json", () => {
+  const sw = read("sw.js").match(/const VERSION = "v([\d.]+)"/);
+  const pkg = JSON.parse(read("package.json")).version;
+  assert(sw && sw[1] === pkg, `sw.js v${sw && sw[1]} ≠ package.json ${pkg}: suba as duas juntas a cada deploy`);
+});
 check("sw.js limpa caches antigos no activate", () => {
   const src = read("sw.js");
   assert(/caches\.delete/.test(src), "não apaga cache antigo");

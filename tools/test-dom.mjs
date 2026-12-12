@@ -1076,7 +1076,7 @@ test("cálculo rápido: 5,89/3,99 → ETANOL, índice 67,7% e 4,3 p.p. abaixo", 
   includes(out, "67,7", "índice");
   includes(out, "Abasteça com ETANOL", "veredito");
   includes(out, "4,3 p.p. abaixo do limite", "distância ao limite");
-  includes(out, "dot-ratio green", "ponto verde");
+  includes(out, "dot-ratio eta", "ponto do etanol");
   notIncludes(out, "NaN", "sem NaN");
   notIncludes(out, "Infinity", "sem Infinity");
 });
@@ -1091,7 +1091,7 @@ test("cálculo rápido: empate técnico nunca diz acima/abaixo do limite", () =>
   includes(out, "dentro da margem", "texto de margem");
   notIncludes(out, "acima do limite", "contradição acima");
   notIncludes(out, "abaixo do limite", "contradição abaixo");
-  includes(out, "dot-ratio amber", "ponto âmbar");
+  includes(out, "dot-ratio tie", "ponto de empate");
 });
 
 test("cálculo rápido: preço com ponto e 3 casas não vira milhar ('5.899')", () => {
@@ -1876,7 +1876,7 @@ test("propriedades: 120 casos aleatórios mantêm veredito = texto = cor", () =>
     const pct = (eta / gas) * 100;
     const diff = Math.round((pct - t) * 1e9) / 1e9;
     const expected = Math.abs(diff) < 0.5 ? "empate" : diff < 0 ? "etanol" : "gasolina";
-    const expectedDot = expected === "empate" ? "amber" : expected === "etanol" ? "green" : "blue";
+    const expectedDot = expected === "empate" ? "tie" : expected === "etanol" ? "eta" : "gas";
     if (verdict !== expected || dot !== expectedDot) {
       problems.push({ gas, eta, t, verdict, expected, dot, expectedDot });
     }

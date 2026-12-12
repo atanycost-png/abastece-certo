@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Abastece Certo — Etanol ou Gasolina</title>
 <meta name="description" content="Calculadora offline que mostra na hora se compensa abastecer com etanol ou gasolina: regra dos 70/71/72% no modo rápido e custo por quilômetro real no modo preciso.">
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#0f131a">
 <script>
   // Aplica o tema antes de pintar a tela (evita flash de tema errado).
   (function () {
@@ -31,63 +31,62 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
   /* ============================================================
-     Abastece Certo — v5 · "App nativo limpo"
-     Tokens claros/escuros, cartões suaves, um acento verde.
+     Abastece Certo — v6 · "Régua visual" (ver DESIGN.md)
+     Azul = etanol, laranja = gasolina. Escuro em cinza azulado.
      ============================================================ */
   :root {
     color-scheme: light;
-    --bg: #f1f4f9;
-    --bg-soft: #e6eaf1;
+    --bg: #eef1f6;
+    --bg-soft: #dfe5ee;
     --card: #ffffff;
-    --card-2: #f9fafb;
-    --ink: #111827;
-    --muted: #5b6472;
-    --faint: #8b93a3;
-    --line: #dde2ea;
-    --line-strong: #d5dae3;
-    --line-ctrl: #d0d5dd;
-    --green: #0b8f52;
-    --green-soft: #0f9d58;
-    --green-tint: #e9f9f0;
-    --blue: #1d4ed8;
-    --blue-soft: #2563eb;
-    --blue-tint: #eef4ff;
+    --card-2: #f6f8fb;
+    --ink: #0f172a;
+    --muted: #475569;
+    --faint: #64748b;
+    --line: #e2e8f0;
+    --line-ctrl: #8a96a8;
+    --eta: #1e40af;
+    --eta-solid: #1e40af;
+    --eta-soft: #dbe4f7;
+    --gas: #c2410c;
+    --gas-solid: #ea580c;
+    --gas-soft: #fde4d3;
+    --accent: #1e40af;
     --amber: #b45309;
     --amber-soft: #d97706;
-    --amber-tint: #fef6e7;
+    --amber-tint: #fef3e2;
     --danger: #b42318;
-    --danger-tint: #fef3f2;
-    --btn-bg: #111827;
+    --danger-tint: #f5c2bc;
+    --btn-bg: #1e40af;
     --btn-ink: #ffffff;
-    --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 6px 16px -8px rgba(17, 24, 39, .10);
-    --radius: 16px;
+    --nav-h: 68px;
+    --radius: 20px;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0b0e14;
-    --bg-soft: #121826;
-    --card: #141926;
-    --card-2: #0f1420;
+    --bg: #0f131a;
+    --bg-soft: #0b0f15;
+    --card: #1a202b;
+    --card-2: #222936;
     --ink: #e8edf5;
-    --muted: #98a2b3;
+    --muted: #9aa7ba;
     --faint: #7c8698;
-    --line: #232a38;
-    --line-strong: #2e3648;
-    --line-ctrl: #39445a;
-    --green: #3ddc84;
-    --green-soft: #4ade80;
-    --green-tint: rgba(61, 220, 132, .12);
-    --blue: #60a5fa;
-    --blue-soft: #93c5fd;
-    --blue-tint: rgba(96, 165, 250, .12);
+    --line: #2a3240;
+    --line-ctrl: #646f82;
+    --eta: #8fb3ff;
+    --eta-solid: #6b9bff;
+    --eta-soft: #243a66;
+    --gas: #fb923c;
+    --gas-solid: #fb923c;
+    --gas-soft: #4a2f1f;
+    --accent: #8fb3ff;
     --amber: #fbbf24;
     --amber-soft: #fcd34d;
-    --amber-tint: rgba(251, 191, 36, .12);
+    --amber-tint: rgba(251, 191, 36, .14);
     --danger: #f87171;
-    --danger-tint: rgba(248, 113, 113, .12);
-    --btn-bg: #e8edf5;
-    --btn-ink: #0b0e14;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .45);
+    --danger-tint: rgba(248, 113, 113, .45);
+    --btn-bg: #6b9bff;
+    --btn-ink: #0f131a;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -100,12 +99,12 @@
     min-height: 100vh;
     min-height: 100dvh;
     line-height: 1.45;
-    padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 28px);
+    padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px);
     -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 460px; margin: 0 auto; }
 
-  :focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 2px; border-radius: 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 
   /* ---------------------------------------------------------------- cabeçalho */
   header {
@@ -114,7 +113,7 @@
   }
   .logo {
     width: 38px; height: 38px; border-radius: 12px; flex: none;
-    background: var(--green); display: grid; place-items: center;
+    background: var(--accent); display: grid; place-items: center;
     box-shadow: none;
   }
   .logo svg { width: 21px; height: 21px; }
@@ -139,16 +138,15 @@
   /* ---------------------------------------------------------------- cartões */
   .card {
     background: var(--card);
-    border: 1px solid var(--line);
+    border: 1px solid transparent;
     border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 12px;
-    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 10px;
   }
   .card h2 {
-    font-size: 11.5px; font-weight: 600; text-transform: uppercase;
-    letter-spacing: .06em; color: var(--muted); margin-bottom: 12px;
+    font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 12px;
   }
+  .view-title { font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin: 4px 4px 12px; }
 
   /* ---------------------------------------------------------------- campos */
   .field { margin-bottom: 12px; }
@@ -168,7 +166,7 @@
   }
   .field select { padding-left: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
   .field input:focus, .field select:focus {
-    border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent);
+    border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .field input::placeholder { color: var(--faint); font-weight: 500; }
   .field input[aria-invalid="true"] { border-color: var(--danger); }
@@ -176,8 +174,8 @@
     position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
     width: 9px; height: 9px; border-radius: 50%;
   }
-  .dot.gas { background: var(--blue); }
-  .dot.eta { background: var(--green); }
+  .dot.gas { background: var(--gas-solid); }
+  .dot.eta { background: var(--eta-solid); }
   .field .unit {
     position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
     font-size: 11.5px; color: var(--muted); font-weight: 600; pointer-events: none;
@@ -192,10 +190,10 @@
   /* campos de preço: rótulo à esquerda, valor grande à direita */
   .field.price {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 4px 10px; padding: 7px 0; margin: 0; border-bottom: 1px solid var(--line);
+    gap: 4px 10px; padding: 10px 0; min-height: 64px; margin: 0; border-bottom: 1px solid var(--line);
   }
   .field.price:last-of-type { border-bottom: 0; }
-  .field.price label { margin: 0; font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .field.price label { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink); }
   .field.price .box {
     flex: none; display: flex; align-items: baseline; justify-content: flex-end;
     gap: 3px; position: relative; min-width: 0;
@@ -203,18 +201,18 @@
   .field.price .prefix { position: static; left: auto; top: auto; transform: none; font-size: 12px; font-weight: 500; }
   .field.price input[type="text"] {
     width: 104px; border: 0; background: transparent; padding: 0; border-radius: 0;
-    font-size: 31px; font-weight: 700; letter-spacing: -.03em; text-align: right;
+    font-size: 28px; font-weight: 700; letter-spacing: -.02em; text-align: right;
     font-variant-numeric: tabular-nums;
   }
   .field.price input[type="text"]:focus { border: 0; box-shadow: none; }
-  .field.price input[type="text"]:focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 4px; border-radius: 6px; }
+  .field.price input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
   .field.price .dot { position: static; right: auto; top: auto; transform: none; margin-left: 6px; flex: none; }
   #gasHint, #etaHint { flex-basis: 100%; }
 
   /* ---------------------------------------------------------------- segmentado */
   .tabs {
     display: flex; gap: 3px; background: var(--bg-soft);
-    border: 0; border-radius: 12px; padding: 3px; margin-bottom: 12px;
+    border: 0; border-radius: 14px; padding: 4px; margin-bottom: 10px;
   }
   .tabs button {
     flex: 1; min-height: 44px; border: 0; border-radius: 9px;
@@ -228,7 +226,6 @@
   .tabs button[aria-selected="true"] {
     background: var(--card); color: var(--ink);
     border-color: transparent;
-    box-shadow: 0 1px 3px rgba(17, 24, 39, .14);
   }
 
   /* ---------------------------------------------------------------- limite */
@@ -241,115 +238,134 @@
     padding: 8px 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     font-family: inherit; transition: all .12s;
   }
-  .presets button.active { color: var(--green); border-color: var(--green); background: var(--green-tint); }
-  .presets button small { display: block; font-weight: 500; color: var(--muted); font-size: 10.5px; }
-  .presets button.active small { color: var(--green); opacity: .8; }
+  .presets button.active { color: var(--eta); border-color: var(--eta-solid); background: var(--eta-soft); }
+  .presets button small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  .presets button.active small { color: var(--eta); }
 
   input[type=range] {
     width: 100%; -webkit-appearance: none; appearance: none;
     height: 34px; background: transparent; cursor: pointer; outline: none;
   }
   input[type=range]::-webkit-slider-runnable-track {
-    height: 6px; border-radius: 3px;
-    background: linear-gradient(90deg, var(--green) 0 var(--fill, 56%), var(--line) var(--fill, 56%) 100%);
+    height: 10px; border-radius: 5px;
+    background: linear-gradient(90deg, var(--eta-soft) 0 var(--fill, 56%), var(--gas-soft) var(--fill, 56%) 100%);
   }
   input[type=range]::-moz-range-track {
-    height: 6px; border-radius: 3px;
-    background: linear-gradient(90deg, var(--green) 0 var(--fill, 56%), var(--line) var(--fill, 56%) 100%);
+    height: 10px; border-radius: 5px;
+    background: linear-gradient(90deg, var(--eta-soft) 0 var(--fill, 56%), var(--gas-soft) var(--fill, 56%) 100%);
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none; width: 24px; height: 24px;
-    border-radius: 50%; background: #fff; border: 2px solid var(--green);
-    box-shadow: 0 1px 3px rgba(17, 24, 39, .25); cursor: pointer; margin-top: -9px;
+    border-radius: 50%; background: var(--eta-solid); border: 4px solid var(--card);
+    box-shadow: 0 0 0 1px var(--eta-solid); cursor: pointer; margin-top: -7px;
   }
   input[type=range]::-moz-range-thumb {
-    width: 20px; height: 20px; border-radius: 50%; background: #fff;
-    border: 2px solid var(--green); box-shadow: 0 1px 3px rgba(17, 24, 39, .25); cursor: pointer;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--eta-solid);
+    border: 4px solid var(--card); box-shadow: 0 0 0 1px var(--eta-solid); cursor: pointer;
   }
-  input[type=range]:focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 4px; border-radius: 10px; }
-  .scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+  input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   /* ---------------------------------------------------------------- botões */
   .btn {
-    min-height: 44px; padding: 12px 16px; border-radius: 12px;
+    min-height: 48px; padding: 12px 16px; border-radius: 14px;
     background: var(--btn-bg); color: var(--btn-ink); border: 1px solid transparent;
-    font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
     transition: opacity .15s, background .15s;
   }
-  .btn.ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+  .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line-ctrl); }
   .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger-tint); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn:active { transform: translateY(1px); }
   .veh-actions { display: flex; gap: 8px; }
   .veh-actions .btn { flex: 1; }
-  .fineprint { font-size: 12px; color: var(--muted); margin-top: 11px; }
+  .fineprint { font-size: 13px; color: var(--muted); margin-top: 11px; }
   .fineprint strong { color: var(--ink); font-weight: 600; }
 
   /* ---------------------------------------------------------------- resultado */
-  .result { text-align: center; padding: 18px 16px 16px; }
-  .result .empty { color: var(--muted); font-size: 14.5px; padding: 10px 0; }
-  .result .big { font-size: 46px; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; line-height: 1.05; }
-  .result .big .big-unit { font-size: 23px; font-weight: 600; }
-  .result .label { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .result { text-align: left; padding: 20px 18px 18px; }
+  .result .empty { color: var(--muted); font-size: 15px; padding: 10px 0; text-align: center; }
+  .v-head { display: flex; flex-direction: column; gap: 4px; }
   .verdict {
-    margin-top: 14px; border-radius: 14px; padding: 13px 14px; font-size: 17px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1.25;
-    border: 1px solid transparent; text-align: left;
+    display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800;
+    letter-spacing: -.02em; line-height: 1.15;
   }
-  .verdict.etanol { background: var(--green-tint); color: var(--green); }
-  .verdict.gasolina { background: var(--blue-tint); color: var(--blue); }
-  .verdict.empate { background: var(--amber-tint); color: var(--amber); }
-  .verdict svg { width: 22px; height: 22px; flex: none; }
+  .verdict.etanol { color: var(--eta); }
+  .verdict.gasolina { color: var(--gas); }
+  .verdict.empate { color: var(--amber); }
+  .verdict svg { width: 24px; height: 24px; flex: none; }
+  .result .label { font-size: 14px; color: var(--muted); }
 
-  .gauge { margin-top: 26px; }
-  .gauge .track {
-    position: relative; height: 8px; border-radius: 4px; overflow: visible;
-    background: var(--line);
+  .gauge { position: relative; margin-top: 22px; padding-top: 22px; }
+  .gauge .marker-label {
+    position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+    font-size: 12px; font-weight: 700; color: var(--ink);
   }
+  .gauge .track { position: relative; height: 22px; }
+  .gauge .zone { position: absolute; top: 0; bottom: 0; }
+  .gauge .zone.eta { left: 0; background: var(--eta-soft); border-radius: 11px 0 0 11px; }
+  .gauge .zone.gas { right: 0; background: var(--gas-soft); border-radius: 0 11px 11px 0; }
   .gauge .marker {
-    position: absolute; top: -6px; bottom: -6px; width: 2px; border-radius: 2px;
+    position: absolute; top: -6px; bottom: -6px; width: 2px; border-radius: 1px;
     background: var(--ink); transform: translateX(-1px);
-  }
-  .gauge .marker::after {
-    content: attr(data-label); position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
-    font-size: 9.5px; color: var(--muted); white-space: nowrap; font-weight: 600;
   }
   .gauge .dot-ratio {
     position: absolute; top: 50%; transform: translate(-50%, -50%);
-    width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--card);
-    box-shadow: 0 1px 3px rgba(17, 24, 39, .3); transition: left .2s ease;
+    width: 30px; height: 30px; border-radius: 50%; border: 4px solid var(--card);
+    transition: left .2s ease-out;
   }
-  .gauge .dot-ratio.green { background: var(--green); }
-  .gauge .dot-ratio.blue { background: var(--blue-soft); }
-  .gauge .dot-ratio.amber { background: var(--amber-soft); }
+  .gauge .dot-ratio.eta { background: var(--eta-solid); box-shadow: 0 0 0 1px var(--eta-solid); }
+  .gauge .dot-ratio.gas { background: var(--gas-solid); box-shadow: 0 0 0 1px var(--gas-solid); }
+  .gauge .dot-ratio.tie { background: var(--amber-soft); box-shadow: 0 0 0 1px var(--amber); }
   .gauge .dot-ratio.clamped::before {
-    content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    content: ""; position: absolute; inset: -9px; border-radius: 50%;
     border: 1px dashed var(--muted);
   }
-  .gauge .axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--faint); margin-top: 9px; }
+  .gauge .axis { position: relative; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+  .gauge .dot-val {
+    position: absolute; top: 0; transform: translateX(-50%); font-size: 14px; font-weight: 800;
+    font-variant-numeric: tabular-nums; background: var(--card); padding: 0 4px;
+  }
+  .gauge .dot-val.eta { color: var(--eta); }
+  .gauge .dot-val.gas { color: var(--gas); }
+  .gauge .dot-val.tie { color: var(--amber); }
+  .gauge .sides { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 8px; }
 
-  .cmp { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-align: left; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .stats.one { grid-template-columns: 1fr; }
+  .stat { background: var(--card-2); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .stat-label { font-size: 13px; color: var(--muted); line-height: 1.3; }
+  .stat-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+  .cmp { margin-top: 16px; border-radius: 16px; overflow: hidden; background: var(--card-2); }
   .cmp-row {
-    display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 4px;
-    padding: 9px 12px; font-size: 12.5px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 6px; align-items: center;
+    padding: 10px 14px; font-size: 14px; border-top: 1px solid var(--line);
     font-variant-numeric: tabular-nums;
   }
   .cmp-row:first-child { border-top: 0; }
-  .cmp-row.head { background: var(--card-2); color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .cmp-row.head { color: var(--muted); font-size: 12px; font-weight: 600; }
   .cmp-row span:not(:first-child) { text-align: right; }
-  .cmp-row .win { color: var(--green); font-weight: 700; }
+  .cmp-row span:first-child { display: flex; flex-direction: column; gap: 6px; }
+  .cmp-row .bar { display: block; height: 8px; border-radius: 4px; }
+  .cmp-row.eta .bar { background: var(--eta-solid); }
+  .cmp-row.gas .bar { background: var(--gas-solid); }
+  .cmp-row .win { font-weight: 800; }
+  .cmp-row.eta .win { color: var(--eta); }
+  .cmp-row.gas .win { color: var(--gas); }
   .cmp-row .lose { color: var(--muted); }
-  .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 12px; }
   .note strong { color: var(--ink); font-weight: 600; }
   .warn {
-    margin-top: 12px; text-align: left; font-size: 12px; line-height: 1.45;
+    margin-top: 12px; text-align: left; font-size: 13px; line-height: 1.45;
     color: var(--amber); background: var(--amber-tint);
     border: 1px solid transparent; border-radius: 10px; padding: 9px 12px;
   }
   .warn ul { margin: 0 0 0 16px; }
   .warn li { margin: 2px 0; }
-  .actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
-  .actions .btn { font-size: 12.5px; min-height: 44px; padding: 10px 14px; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .actions .btn { flex: 1 1 120px; font-size: 14px; min-height: 48px; padding: 10px 12px; }
+  .actions .btn[data-action="save"] { background: var(--btn-bg); color: var(--btn-ink); border-color: transparent; }
 
   /* ---------------------------------------------------------------- referência ANP */
   .ref { margin-top: 14px; }
@@ -371,7 +387,7 @@
   .pill {
     display: inline-block; min-width: 22px; padding: 1px 8px; border-radius: 999px;
     font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: none;
-    color: var(--green); background: var(--green-tint); border: 1px solid transparent;
+    color: var(--eta); background: var(--eta-soft); border: 1px solid transparent;
     vertical-align: middle;
   }
   .hist-chart { margin: 6px 0 4px; }
@@ -379,27 +395,27 @@
   .hist-list { list-style: none; margin: 4px 0 0; }
   .hist-item {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
-    padding: 9px 0; border-top: 1px solid var(--line); font-size: 12.5px;
+    padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px;
   }
   .hist-when { color: var(--muted); font-variant-numeric: tabular-nums; }
   .hist-prices { color: var(--ink); font-variant-numeric: tabular-nums; }
   .hist-pct { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .hist-verdict { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid transparent; }
-  .hist-verdict.etanol { background: var(--green-tint); color: var(--green); }
-  .hist-verdict.gasolina { background: var(--blue-tint); color: var(--blue); }
+  .hist-verdict { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid transparent; }
+  .hist-verdict.etanol { background: var(--eta-soft); color: var(--eta); }
+  .hist-verdict.gasolina { background: var(--gas-soft); color: var(--gas); }
   .hist-verdict.empate { background: var(--amber-tint); color: var(--amber); }
 
   /* ---------------------------------------------------------------- seções "por quê" */
   .why summary {
-    cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+    cursor: pointer; list-style: none; font-size: 15px; font-weight: 600;
+    color: var(--ink);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    min-height: 40px;
+    min-height: 44px;
   }
   .why summary::-webkit-details-marker { display: none; }
   .why summary::after { content: "＋"; font-size: 16px; color: var(--faint); transition: transform .2s; flex: none; }
   .why[open] summary::after { transform: rotate(45deg); }
-  .why .body { margin-top: 12px; font-size: 13.5px; color: var(--ink); opacity: .92; }
+  .why .body { margin-top: 12px; font-size: 14.5px; color: var(--ink); }
   .why .body p { margin-bottom: 10px; }
   .why .body p:last-child { margin-bottom: 0; }
   .why .body .formula {
@@ -407,14 +423,14 @@
     padding: 10px 12px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 12.5px; text-align: center; margin: 12px 0; overflow-x: auto;
   }
-  .why .body a { color: var(--blue-soft); text-decoration: none; }
+  .why .body a { color: var(--accent); text-decoration: none; }
   .why .body a:hover { text-decoration: underline; }
   .why .body ul { margin: 0 0 10px 18px; }
   .why .body li { margin-bottom: 6px; }
 
   /* ---------------------------------------------------------------- flutuantes */
   .toast {
-    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(16px);
     max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px;
     background: var(--card); color: var(--ink); border: 1px solid var(--line);
@@ -422,16 +438,16 @@
     opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 50;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  body.has-update .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  body.has-update .toast { bottom: calc(var(--nav-h) + 80px + env(safe-area-inset-bottom)); }
   .update-bar {
-    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
     transform: translateX(-50%); z-index: 60;
     display: flex; align-items: center; gap: 12px;
     max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; border-radius: 12px;
     background: var(--card); border: 1px solid var(--line);
     box-shadow: 0 12px 30px rgba(17, 24, 39, .18); font-size: 13px; font-weight: 600;
   }
-  .update-bar .btn { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+  .update-bar .btn { min-height: 44px; padding: 8px 12px; font-size: 12px; }
 
   /* iOS: fonte < 16px em campo faz o Safari dar zoom ao focar. */
   @media (max-width: 600px) {
@@ -445,31 +461,31 @@
     font-size: 12px; font-weight: 600; line-height: 1.35;
   }
   .data-banner[hidden] { display: none; }
-  .data-banner .btn { min-height: 34px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+  .data-banner .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
 
-  footer { text-align: center; font-size: 10.5px; color: var(--faint); margin-top: 20px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
   /* municípios + "meus postos" */
   .ref-secondary { margin-top: 8px; }
   .station-list { list-style: none; margin: 10px 0 0; }
   .station-item {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
-    padding: 9px 0; border-top: 1px solid var(--line); font-size: 12.5px;
+    padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px;
   }
   .station-name { font-weight: 600; color: var(--ink); }
   .station-prices { color: var(--muted); font-variant-numeric: tabular-nums; }
   .station-idx { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .station-actions { display: flex; gap: 6px; }
-  .station-actions .btn { min-height: 34px; padding: 6px 10px; font-size: 11.5px; }
+  .station-actions .btn { min-height: 44px; padding: 8px 12px; font-size: 13px; }
   .station-actions a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .stations summary {
-    cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
-    display: flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 8px;
+    cursor: pointer; list-style: none; font-size: 15px; font-weight: 600;
+    color: var(--ink);
+    display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px;
   }
   .stations summary::-webkit-details-marker { display: none; }
   .stations summary::after { content: "＋"; margin-left: auto; font-size: 15px; color: var(--faint); transition: transform .2s; }
@@ -480,7 +496,7 @@
   .link {
     background: none; border: 0; padding: 6px 4px; font-family: inherit; font-size: 11.5px;
     font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
-    cursor: pointer; min-height: 32px;
+    cursor: pointer; min-height: 44px;
   }
   .link:hover { color: var(--ink); }
   .sheet {
@@ -498,7 +514,7 @@
   .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .sheet-actions .btn { flex: 1 1 130px; font-size: 12.5px; }
   .month { margin-top: 8px; }
-  .hist-veh { font-size: 10.5px; color: var(--faint); }
+  .hist-veh { font-size: 12px; color: var(--muted); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -512,11 +528,31 @@
   @media (forced-colors: active) {
     .card, .field input, .field select, .ref-actions select, .btn { border: 1px solid ButtonText; }
     .gauge .track { border: 1px solid CanvasText; }
+    .gauge .zone { background: Canvas; }
+    .tabbar a[aria-current="page"] { outline: 2px solid CanvasText; }
     .gauge .marker { background: CanvasText; }
     .gauge .dot-ratio { border: 2px solid CanvasText; background: Canvas; forced-color-adjust: none; }
-    .verdict, .hist-verdict, .warn { border: 1px solid CanvasText; }
+    .hist-verdict, .warn { border: 1px solid CanvasText; }
     .spark { forced-color-adjust: none; }
   }
+
+  /* ---------------------------------------------------------------- navegação inferior */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    max-width: 460px; margin: 0 auto;
+    background: var(--card); border-top: 1px solid var(--line);
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 461px) { .tabbar { border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; } }
+  .tabbar a {
+    min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 500; border-radius: 12px;
+  }
+  .tabbar a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+  .view:not(#view-calc) details[open] > summary { pointer-events: none; }
+  .view:not(#view-calc) details > summary::after { display: none; }
+  .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -542,6 +578,7 @@
   </div>
 
   <main id="appMain">
+  <div class="view" id="view-calc" data-view="calc">
   <section class="card">
     <h2>Preços na bomba</h2>
     <div class="field price">
@@ -566,34 +603,6 @@
     <div class="ref" id="priceRef">
       <p class="fineprint">Médias ANP da semana 22–28/11/2026: gasolina comum <strong>R$ 6,47/L</strong> · etanol <strong>R$ 4,32/L</strong>. Digite o preço do posto onde vai abastecer.</p>
     </div>
-    <details class="stations">
-      <summary>Meus postos <span class="pill" id="stationCount">0</span></summary>
-      <div class="body">
-        <p class="fineprint">Salve o preço que você viu no posto; depois toque em “Usar” para preencher com um toque. Fica só neste aparelho.</p>
-        <div class="field no-prefix">
-          <label for="stationName">Nome do posto</label>
-          <div class="box">
-            <input id="stationName" type="text" maxlength="40" placeholder="Ex.: Posto da esquina" autocomplete="off">
-          </div>
-        </div>
-        <div class="veh-actions">
-          <button type="button" class="btn" id="stationSave">Salvar com os preços atuais</button>
-        </div>
-        <ul id="stationList" class="station-list"></ul>
-        <div class="veh-actions">
-          <button type="button" class="btn ghost" id="nearbyBtn" hidden>Postos perto de mim</button>
-          <a class="btn ghost" id="nearbyMaps" href="https://www.google.com/maps/search/?api=1&query=posto+de+combust%C3%ADvel" target="_blank" rel="noopener noreferrer" hidden>Abrir no Google Maps</a>
-        </div>
-        <p class="hint" id="nearbyHint"></p>
-        <ul id="nearbyList" class="station-list"></ul>
-        <div class="veh-actions">
-          <button type="button" class="btn ghost" id="cityPricesBtn">Preços oficiais por posto na cidade</button>
-        </div>
-        <p class="fineprint" id="cityPricesHint" hidden></p>
-        <ul id="cityPricesList" class="station-list"></ul>
-        <p class="hint" id="stationHint"></p>
-      </div>
-    </details>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Modo de cálculo">
@@ -607,6 +616,10 @@
     </button>
   </div>
 
+  <section class="card result">
+    <h2 class="sr-only">Resultado</h2>
+    <div id="resultOut"></div>
+  </section>
   <section class="card" id="panel-fast" role="tabpanel" aria-labelledby="tab-fast" tabindex="0">
     <h2>Limite de decisão</h2>
     <div class="threshold-row">
@@ -694,7 +707,99 @@
       <button type="button" class="btn danger" id="vehDelete" disabled>Excluir</button>
     </div>
     <p class="fineprint">Use a média do <strong>computador de bordo</strong> ou o cálculo de tanque cheio: encha, zere o hodômetro parcial, rode pelo menos 200 km, encha de novo e divida os km pelos litros. Repita 2–3 vezes para tirar a média.</p>
-    <details class="stations" id="fillDetails">
+  </section>
+
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+  <p class="sr-only" id="liveForm" role="status" aria-live="polite"></p>
+
+
+
+  <section class="card why">
+    <details>
+      <summary>Por que a regra dos 70% existe?</summary>
+      <div class="body">
+        <p>O etanol hidratado entrega <strong>cerca de 66% da energia por litro</strong> da gasolina pura. Na gasolina C brasileira — que já leva etanol anidro — a razão sobe para <strong>~73%</strong>. Se a conta fosse só de energia, o etanol compensaria até ~73% do preço da gasolina.</p>
+        <p>Só que energia por litro não é consumo por litro: motor flex aproveita melhor a octanagem do etanol e ganha eficiência. Por isso, desde o lançamento do flex em 2003, o mercado usa um número <em>empírico de consumo</em>: <strong>~70% do preço</strong>. Não é lei da física — é calibração.</p>
+        <p>E o número sobe quando a mistura aumenta. A gasolina comum e a aditivada são <strong>E32 desde 01/08/2026</strong> (Resolução CNPE nº 9/2026, temporária), enquanto a <strong>premium segue E25</strong>. Com isso, a referência atual é <strong>~72% para a comum (faixa 71–73%)</strong> e <strong>~70% para a premium</strong>.</p>
+        <p><strong>É aproximação, não garantia:</strong> a relação real varia de carro para carro (tipicamente 0,65 a 0,78). O modo preciso existe para usar o seu número, não o da média.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card why">
+    <details>
+      <summary>Como o modo preciso calcula</summary>
+      <div class="body">
+        <p>A conta exata é por <strong>custo por quilômetro</strong>: divida o preço do litro pelo consumo (km/L). Vence o combustível que roda mais barato.</p>
+        <div class="formula">etanol compensa se &nbsp;P<sub>etanol</sub> / P<sub>gasolina</sub> &lt; C<sub>etanol</sub> / C<sub>gasolina</sub></div>
+        <p>O lado direito é o <strong>seu limite pessoal</strong>: a razão entre os consumos do seu carro. Se o etanol roda 8,6 km/L e a gasolina 12,0 km/L, o limite é 8,6 ÷ 12,0 = <strong>71,7%</strong> — e o app passa a usar esse número em vez da estimativa de mercado.</p>
+        <ul>
+          <li><strong>Custo por 100 km:</strong> preço do litro × 100 ÷ km/L.</li>
+          <li><strong>Preço de equilíbrio do etanol:</strong> preço da gasolina × limite pessoal.</li>
+          <li><strong>Preço de equilíbrio da gasolina:</strong> preço do etanol ÷ limite pessoal.</li>
+        </ul>
+        <p>Como você informa o consumo real, aqui a economia em reais é honesta — diferente do modo rápido, que não inventa economias porque não conhece o seu carro.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card why">
+    <details>
+      <summary>Fontes e limitações</summary>
+      <div class="body">
+        <p><strong>Mistura e regra dos 70%:</strong></p>
+        <ul>
+          <li><a href="https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8" target="_blank" rel="noopener noreferrer">ANP — E32 em vigor desde 01/08/2026</a> (Resolução CNPE nº 9/2026, temporária; premium segue E25).</li>
+          <li><a href="https://www.gov.br/mme/pt-br/assuntos/conselhos-e-comites/cnpe/comunicacoes/cnpe-aprova-elevacao-do-teor-de-etanol-anidro-na-gasolina-para-32" target="_blank" rel="noopener noreferrer">MME/CNPE — aprovação do teor de 32%</a>.</li>
+          <li><a href="https://minaspetro.com.br/etanol-ou-gasolina-entenda-como-a-regra-dos-70-pode-fazer-voce-perder-dinheiro/" target="_blank" rel="noopener noreferrer">Estadão / Fecombustíveis</a> — origem da regra dos 70% e por que ela pode fazer você perder dinheiro.</li>
+          <li><a href="https://minaspetro.com.br/gasolina-e32-aprenda-a-calcular-se-o-etanol-vale-mais-a-pena/" target="_blank" rel="noopener noreferrer">AUTOTEMPO / Minaspetro</a> — faixa de 73–75% em motores modernos com E32.</li>
+          <li><a href="https://www.engineeringtoolbox.com/fuels-higher-calorific-values-d_169.html" target="_blank" rel="noopener noreferrer">Engineering ToolBox</a> — poder calorífico: gasolina 32,0 MJ/L, etanol anidro 21,1 MJ/L.</li>
+        </ul>
+        <p><strong>Preços de referência:</strong> <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" target="_blank" rel="noopener noreferrer">Levantamento de Preços da ANP</a>. A pesquisa é semanal. Confira a data na Referência ANP e use o preço praticado no seu posto para calcular.</p>
+        <p><strong>Postos próximos:</strong> dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL), obtidos pelo <a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a> (Komoot) e, como reserva, pelo <a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">Overpass API</a>; se nenhum responder, o app abre o Google Maps. O mapa não traz preços.</p>
+        <p><strong>Limitações:</strong> a mistura E32 é temporária (180 dias, prorrogável uma vez) e pode mudar — se mudar, ajuste o limite no controle acima. A regra rápida é heurística de mercado; não existe limiar oficial. O modo preciso depende da qualidade dos consumos informados.</p>
+      </div>
+    </details>
+  </section>
+
+  </div>
+  <div class="view" id="view-postos" data-view="postos" hidden>
+  <h2 class="view-title">Postos</h2>
+  <section class="card">
+    <details class="stations" open>
+      <summary>Meus postos <span class="pill" id="stationCount">0</span></summary>
+      <div class="body">
+        <p class="fineprint">Salve o preço que você viu no posto; depois toque em “Usar” para preencher com um toque. Fica só neste aparelho.</p>
+        <div class="field no-prefix">
+          <label for="stationName">Nome do posto</label>
+          <div class="box">
+            <input id="stationName" type="text" maxlength="40" placeholder="Ex.: Posto da esquina" autocomplete="off">
+          </div>
+        </div>
+        <div class="veh-actions">
+          <button type="button" class="btn" id="stationSave">Salvar com os preços atuais</button>
+        </div>
+        <ul id="stationList" class="station-list"></ul>
+        <div class="veh-actions">
+          <button type="button" class="btn ghost" id="nearbyBtn" hidden>Postos perto de mim</button>
+          <a class="btn ghost" id="nearbyMaps" href="https://www.google.com/maps/search/?api=1&query=posto+de+combust%C3%ADvel" target="_blank" rel="noopener noreferrer" hidden>Abrir no Google Maps</a>
+        </div>
+        <p class="hint" id="nearbyHint"></p>
+        <ul id="nearbyList" class="station-list"></ul>
+        <div class="veh-actions">
+          <button type="button" class="btn ghost" id="cityPricesBtn">Preços oficiais por posto na cidade</button>
+        </div>
+        <p class="fineprint" id="cityPricesHint" hidden></p>
+        <ul id="cityPricesList" class="station-list"></ul>
+        <p class="hint" id="stationHint"></p>
+      </div>
+    </details>
+  </section>
+  </div>
+  <div class="view" id="view-diario" data-view="diario" hidden>
+  <h2 class="view-title">Diário</h2>
+  <section class="card">
+    <details class="stations" id="fillDetails" open>
       <summary>Diário de abastecimentos <span class="pill" id="fillCount">0</span></summary>
       <div class="body">
         <p class="fineprint">Use o diário para um veículo. O consumo usa dois registros consecutivos de tanque cheio com o mesmo combustível.</p>
@@ -752,16 +857,11 @@
       </div>
     </details>
   </section>
-
-  <section class="card result">
-    <h2 class="sr-only">Resultado</h2>
-    <div id="resultOut"></div>
-  </section>
-  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
-  <p class="sr-only" id="liveForm" role="status" aria-live="polite"></p>
-
+  </div>
+  <div class="view" id="view-hist" data-view="hist" hidden>
+  <h2 class="view-title">Histórico</h2>
   <section class="card why hist">
-    <details>
+    <details open>
       <summary>Histórico de cálculos <span class="pill" id="histCount">0</span></summary>
       <div class="body">
         <div id="histChart" class="hist-chart"></div>
@@ -774,9 +874,8 @@
       </div>
     </details>
   </section>
-
   <section class="card why">
-    <details>
+    <details open>
       <summary>Relatório mensal</summary>
       <div class="body">
         <p class="fineprint" id="reportSummary">Registre abastecimentos no diário para ver custo, km/L e economia por mês.</p>
@@ -786,59 +885,11 @@
       </div>
     </details>
   </section>
-
-  <section class="card why">
-    <details>
-      <summary>Por que a regra dos 70% existe?</summary>
-      <div class="body">
-        <p>O etanol hidratado entrega <strong>cerca de 66% da energia por litro</strong> da gasolina pura. Na gasolina C brasileira — que já leva etanol anidro — a razão sobe para <strong>~73%</strong>. Se a conta fosse só de energia, o etanol compensaria até ~73% do preço da gasolina.</p>
-        <p>Só que energia por litro não é consumo por litro: motor flex aproveita melhor a octanagem do etanol e ganha eficiência. Por isso, desde o lançamento do flex em 2003, o mercado usa um número <em>empírico de consumo</em>: <strong>~70% do preço</strong>. Não é lei da física — é calibração.</p>
-        <p>E o número sobe quando a mistura aumenta. A gasolina comum e a aditivada são <strong>E32 desde 01/08/2026</strong> (Resolução CNPE nº 9/2026, temporária), enquanto a <strong>premium segue E25</strong>. Com isso, a referência atual é <strong>~72% para a comum (faixa 71–73%)</strong> e <strong>~70% para a premium</strong>.</p>
-        <p><strong>É aproximação, não garantia:</strong> a relação real varia de carro para carro (tipicamente 0,65 a 0,78). O modo preciso existe para usar o seu número, não o da média.</p>
-      </div>
-    </details>
-  </section>
-
-  <section class="card why">
-    <details>
-      <summary>Como o modo preciso calcula</summary>
-      <div class="body">
-        <p>A conta exata é por <strong>custo por quilômetro</strong>: divida o preço do litro pelo consumo (km/L). Vence o combustível que roda mais barato.</p>
-        <div class="formula">etanol compensa se &nbsp;P<sub>etanol</sub> / P<sub>gasolina</sub> &lt; C<sub>etanol</sub> / C<sub>gasolina</sub></div>
-        <p>O lado direito é o <strong>seu limite pessoal</strong>: a razão entre os consumos do seu carro. Se o etanol roda 8,6 km/L e a gasolina 12,0 km/L, o limite é 8,6 ÷ 12,0 = <strong>71,7%</strong> — e o app passa a usar esse número em vez da estimativa de mercado.</p>
-        <ul>
-          <li><strong>Custo por 100 km:</strong> preço do litro × 100 ÷ km/L.</li>
-          <li><strong>Preço de equilíbrio do etanol:</strong> preço da gasolina × limite pessoal.</li>
-          <li><strong>Preço de equilíbrio da gasolina:</strong> preço do etanol ÷ limite pessoal.</li>
-        </ul>
-        <p>Como você informa o consumo real, aqui a economia em reais é honesta — diferente do modo rápido, que não inventa economias porque não conhece o seu carro.</p>
-      </div>
-    </details>
-  </section>
-
-  <section class="card why">
-    <details>
-      <summary>Fontes e limitações</summary>
-      <div class="body">
-        <p><strong>Mistura e regra dos 70%:</strong></p>
-        <ul>
-          <li><a href="https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8" target="_blank" rel="noopener noreferrer">ANP — E32 em vigor desde 01/08/2026</a> (Resolução CNPE nº 9/2026, temporária; premium segue E25).</li>
-          <li><a href="https://www.gov.br/mme/pt-br/assuntos/conselhos-e-comites/cnpe/comunicacoes/cnpe-aprova-elevacao-do-teor-de-etanol-anidro-na-gasolina-para-32" target="_blank" rel="noopener noreferrer">MME/CNPE — aprovação do teor de 32%</a>.</li>
-          <li><a href="https://minaspetro.com.br/etanol-ou-gasolina-entenda-como-a-regra-dos-70-pode-fazer-voce-perder-dinheiro/" target="_blank" rel="noopener noreferrer">Estadão / Fecombustíveis</a> — origem da regra dos 70% e por que ela pode fazer você perder dinheiro.</li>
-          <li><a href="https://minaspetro.com.br/gasolina-e32-aprenda-a-calcular-se-o-etanol-vale-mais-a-pena/" target="_blank" rel="noopener noreferrer">AUTOTEMPO / Minaspetro</a> — faixa de 73–75% em motores modernos com E32.</li>
-          <li><a href="https://www.engineeringtoolbox.com/fuels-higher-calorific-values-d_169.html" target="_blank" rel="noopener noreferrer">Engineering ToolBox</a> — poder calorífico: gasolina 32,0 MJ/L, etanol anidro 21,1 MJ/L.</li>
-        </ul>
-        <p><strong>Preços de referência:</strong> <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" target="_blank" rel="noopener noreferrer">Levantamento de Preços da ANP</a>. A pesquisa é semanal. Confira a data na Referência ANP e use o preço praticado no seu posto para calcular.</p>
-        <p><strong>Postos próximos:</strong> dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL), obtidos pelo <a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a> (Komoot) e, como reserva, pelo <a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">Overpass API</a>; se nenhum responder, o app abre o Google Maps. O mapa não traz preços.</p>
-        <p><strong>Limitações:</strong> a mistura E32 é temporária (180 dias, prorrogável uma vez) e pode mudar — se mudar, ajuste o limite no controle acima. A regra rápida é heurística de mercado; não existe limiar oficial. O modo preciso depende da qualidade dos consumos informados.</p>
-      </div>
-    </details>
-  </section>
-
+  </div>
   </main>
 
   <footer>
-    <div class="foot-line">Funciona offline · sem cadastro · cálculo local no seu aparelho · v5 · preços de referência ANP</div>
+    <div class="foot-line">Funciona offline · sem cadastro · cálculo local no seu aparelho · v6 · preços de referência ANP</div>
     <div class="foot-actions">
       <button type="button" class="link" id="installBtn" hidden>Instalar app</button>
       <button type="button" class="link" id="aboutBtn">Sobre e dados</button>
@@ -846,12 +897,19 @@
   </footer>
 </div>
 
+  <nav class="tabbar" id="tabbar" aria-label="Seções do app">
+    <a href="#calcular" data-view="calc" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span>Calcular</span></a>
+    <a href="#postos" data-view="postos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span>Postos</span></a>
+    <a href="#diario" data-view="diario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>Diário</span></a>
+    <a href="#historico" data-view="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg><span>Histórico</span></a>
+  </nav>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="sheet" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
   <div class="sheet-card">
     <h2 id="aboutTitle">Sobre e dados</h2>
-    <p class="sheet-line">Versão <strong>v5</strong> · <span id="aboutWeek">preços de referência ANP</span></p>
+    <p class="sheet-line">Versão <strong>v6</strong> · <span id="aboutWeek">preços de referência ANP</span></p>
     <p class="sheet-line">Preços médios: <strong>ANP — Levantamento de Preços de Combustíveis</strong> (média por estado/município, não é o preço do seu posto). O app não coleta nem envia dados: tudo fica neste aparelho.</p>
     <p class="sheet-line">Feito para decidir em 5 segundos: modo rápido (regra E32/E25) e modo preciso (custo por km).</p>
     <p class="sheet-line">“Postos perto de mim” consulta o <strong>OpenStreetMap</strong> via Photon (Komoot) e, se precisar, o Overpass só quando você toca no botão; a localização não é guardada e os preços não vêm do mapa. Se nenhum serviço responder, abrimos o Google Maps.</p>
@@ -1988,7 +2046,7 @@
       if (ui.themeIcon) ui.themeIcon.innerHTML = THEME_ICONS[state.theme];
     }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0b0e14" : "#f1f4f9");
+    if (meta) meta.setAttribute("content", dark ? "#0f131a" : "#eef1f6");
     safeSet(THEME_KEY, state.theme);
   }
 
@@ -2037,21 +2095,42 @@
     empate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>'
   };
 
+  // v6 "Régua visual": trilha bicolor (etanol | gasolina) dividida no limite,
+  // traço do limite com rótulo e ponto na cor do veredito com o índice embaixo.
   function gaugeHtml(pct, thresholdPct, markerLabel, verdict) {
     var left = AC.gaugePos(pct);
     var mleft = AC.gaugePos(thresholdPct);
     var cls = AC.gaugeOutside(pct) ? " clamped" : "";
     // A cor do ponto segue o VEREDITO (nunca só a comparação seca), para não
-    // existir "empate técnico" pintado de azul ou verde.
-    var color = verdict === "empate" ? "amber" : (verdict === "etanol" ? "green" : "blue");
+    // existir "empate técnico" pintado de azul ou laranja.
+    var color = verdict === "empate" ? "tie" : (verdict === "etanol" ? "eta" : "gas");
     var dotCls = "dot-ratio " + color;
-    return '<div class="gauge">'
+    var label = "Etanol a " + AC.fmtNum(pct, 1) + "% do preço da gasolina; " + markerLabel + " " + AC.pctLabel(thresholdPct);
+    return '<div class="gauge" role="img" aria-label="' + label + '">'
+      + '<div class="marker-label" style="left:' + mleft.toFixed(2) + '%" aria-hidden="true">' + markerLabel + ' ' + AC.pctLabel(thresholdPct) + '</div>'
       + '<div class="track">'
-      + '<div class="marker" style="left:' + mleft.toFixed(2) + '%" data-label="' + markerLabel + '"></div>'
-      + '<div class="' + dotCls + cls + '" style="left:' + left.toFixed(2) + '%"></div>'
+      +   '<div class="zone eta" style="width:' + mleft.toFixed(2) + '%"></div>'
+      +   '<div class="zone gas" style="left:' + mleft.toFixed(2) + '%"></div>'
+      +   '<div class="marker" style="left:' + mleft.toFixed(2) + '%"></div>'
+      +   '<div class="' + dotCls + cls + '" style="left:' + left.toFixed(2) + '%"></div>'
       + '</div>'
-      + '<div class="axis" aria-hidden="true"><span>' + AC.GAUGE_MIN + '%</span><span>70%</span><span>' + AC.GAUGE_MAX + '%</span></div>'
+      + '<div class="axis" aria-hidden="true"><span>' + AC.GAUGE_MIN + '%</span>'
+      +   '<span class="dot-val ' + color + '" style="left:' + left.toFixed(2) + '%">' + AC.fmtNum(pct, 1) + '%</span>'
+      +   '<span>' + AC.GAUGE_MAX + '%</span></div>'
+      + '<div class="sides" aria-hidden="true"><span>← etanol compensa</span><span>gasolina compensa →</span></div>'
       + '</div>';
+  }
+
+  function verdictHead(r, sub) {
+    return '<div class="v-head">'
+      + '<div class="verdict ' + r.verdict + '">' + ICONS[r.verdict] + '<span>' + AC.verdictLabel(r.verdict) + '</span></div>'
+      + '<div class="label">' + sub + '</div>'
+      + '</div>';
+  }
+
+  function statHtml(label, value, extraCls) {
+    return '<div class="stat' + (extraCls ? " " + extraCls : "") + '"><span class="stat-label">' + label + '</span>'
+      + '<span class="stat-val">' + value + '</span></div>';
   }
 
   function warningsHtml(r) {
@@ -2070,11 +2149,15 @@
   }
 
   function fastHtml(r) {
+    var t = r.threshold / 100;
     return ''
-      + '<div class="big">' + AC.fmtNum(r.pct, 1) + '<span class="big-unit">%</span></div>'
-      + '<div class="label">etanol ÷ gasolina · limite ' + AC.pctLabel(r.threshold) + ' · ' + AC.gapText(r) + '</div>'
-      + '<div class="verdict ' + r.verdict + '">' + ICONS[r.verdict] + '<span>' + AC.verdictLabel(r.verdict) + '</span></div>'
+      + verdictHead(r, 'etanol ÷ gasolina · limite ' + AC.pctLabel(r.threshold) + ' · ' + AC.gapText(r))
+      + '<div class="big sr-only">' + AC.fmtNum(r.pct, 1) + '<span class="big-unit">%</span></div>'
       + gaugeHtml(r.pct, r.threshold, "limite", r.verdict)
+      + '<div class="stats">'
+      +   statHtml("Etanol compensa até", AC.fmtBRL(r.gasPrice * t))
+      +   statHtml("Gasolina compensa abaixo de", AC.fmtBRL(r.etaPrice / t))
+      + '</div>'
       + warningsHtml(r)
       + shareButtonHtml();
   }
@@ -2116,16 +2199,22 @@
         + AC.fmtBRL(r.breakEvenGas) + '/L</strong> (hoje está ' + AC.fmtBRL(r.gasPrice) + ').';
     }
 
+    var maxPer100 = Math.max(r.per100Gas, r.per100Eta) || 1;
+    var barEta = Math.max(4, Math.min(100, r.per100Eta / maxPer100 * 100));
+    var barGas = Math.max(4, Math.min(100, r.per100Gas / maxPer100 * 100));
+    var sub = isTie ? "no seu carro, " + AC.gapText(r) : "no seu carro · " + AC.gapText(r);
+
     return ''
-      + '<div class="big">' + big + '</div>'
-      + '<div class="label">' + bigLabel + '</div>'
-      + '<div class="verdict ' + r.verdict + '">' + ICONS[r.verdict] + '<span>' + AC.verdictLabel(r.verdict) + '</span></div>'
-      + '<div class="cmp" role="table" aria-label="Comparação de custo por 100 km">'
-      +   '<div class="cmp-row head" role="row"><span role="columnheader">Por 100 km</span><span role="columnheader">Etanol</span><span role="columnheader">Gasolina</span></div>'
-      +   '<div class="cmp-row" role="row"><span role="cell">Litros</span><span role="cell">' + AC.fmtNum(r.litersPer100Eta, 1) + ' L</span><span role="cell">' + AC.fmtNum(r.litersPer100Gas, 1) + ' L</span></div>'
-      +   '<div class="cmp-row" role="row"><span role="cell">Custo</span><span role="cell" class="' + clsEta + '">' + AC.fmtBRL(r.per100Eta) + '</span><span role="cell" class="' + clsGas + '">' + AC.fmtBRL(r.per100Gas) + '</span></div>'
-      + '</div>'
+      + verdictHead(r, sub)
       + gaugeHtml(r.pct, r.personalPct, "seu limite", r.verdict)
+      + '<div class="cmp" role="table" aria-label="Comparação de custo por 100 km">'
+      +   '<div class="cmp-row head" role="row"><span role="columnheader">Por 100 km</span><span role="columnheader">Litros</span><span role="columnheader">Custo</span></div>'
+      +   '<div class="cmp-row eta" role="row"><span role="cell">Etanol<i class="bar" style="width:' + barEta.toFixed(1) + '%"></i></span><span role="cell">' + AC.fmtNum(r.litersPer100Eta, 1) + ' L</span><span role="cell" class="' + clsEta + '">' + AC.fmtBRL(r.per100Eta) + '</span></div>'
+      +   '<div class="cmp-row gas" role="row"><span role="cell">Gasolina<i class="bar" style="width:' + barGas.toFixed(1) + '%"></i></span><span role="cell">' + AC.fmtNum(r.litersPer100Gas, 1) + ' L</span><span role="cell" class="' + clsGas + '">' + AC.fmtBRL(r.per100Gas) + '</span></div>'
+      + '</div>'
+      + '<div class="stats one">'
+      +   '<div class="stat"><span class="stat-label">' + bigLabel + '</span><span class="stat-val big">' + big + '</span></div>'
+      + '</div>'
       + '<p class="note">' + note + '</p>'
       + monthHtml(r)
       + warningsHtml(r)
@@ -2463,28 +2552,28 @@
     var W = 900, H = 1200;
     canvas.width = W; canvas.height = H;
 
-    g.fillStyle = "#0b0e14";
+    g.fillStyle = "#0f131a";
     g.fillRect(0, 0, W, H);
 
-    g.fillStyle = "#3ddc84";
+    g.fillStyle = "#6b9bff";
     g.fillRect(0, 0, W, 14);
 
     g.fillStyle = "#e8edf5";
     g.font = "700 54px -apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillText("Abastece Certo", 64, 150);
 
-    g.fillStyle = "#98a2b3";
+    g.fillStyle = "#9aa7ba";
     g.font = "400 30px -apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillText("Etanol ou gasolina? Decida na hora.", 64, 200);
 
-    g.fillStyle = "#98a2b3";
+    g.fillStyle = "#9aa7ba";
     g.font = "600 26px -apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillText("SEU RESULTADO", 64, 320);
 
     var titulo = r.verdict === "etanol" ? "Abasteça com etanol"
       : r.verdict === "gasolina" ? "Abasteça com gasolina"
         : "Empate técnico: tanto faz";
-    g.fillStyle = r.verdict === "etanol" ? "#3ddc84" : (r.verdict === "gasolina" ? "#60a5fa" : "#fbbf24");
+    g.fillStyle = r.verdict === "etanol" ? "#8fb3ff" : (r.verdict === "gasolina" ? "#fb923c" : "#fbbf24");
     g.font = "700 62px -apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillText(titulo, 64, 410);
 
@@ -2492,17 +2581,17 @@
     g.font = "700 150px -apple-system, 'Segoe UI', Roboto, sans-serif";
     if (state.mode === "precise") {
       g.fillText(AC.fmtBRL(r.savingsPer100), 64, 590);
-      g.fillStyle = "#98a2b3";
+      g.fillStyle = "#9aa7ba";
       g.font = "400 30px -apple-system, 'Segoe UI', Roboto, sans-serif";
       g.fillText("economia a cada 100 km", 64, 635);
     } else {
       g.fillText(AC.fmtNum(r.pct, 1) + "%", 64, 600);
-      g.fillStyle = "#98a2b3";
+      g.fillStyle = "#9aa7ba";
       g.font = "400 30px -apple-system, 'Segoe UI', Roboto, sans-serif";
       g.fillText("etanol ÷ gasolina · limite " + AC.pctLabel(r.threshold), 64, 645);
     }
 
-    g.strokeStyle = "#232a38";
+    g.strokeStyle = "#2a3240";
     g.lineWidth = 2;
     g.beginPath();
     g.moveTo(64, 720);
@@ -2510,7 +2599,7 @@
     g.stroke();
 
     g.font = "400 32px -apple-system, 'Segoe UI', Roboto, sans-serif";
-    g.fillStyle = "#98a2b3";
+    g.fillStyle = "#9aa7ba";
     g.fillText("Gasolina", 64, 790);
     g.fillText("Etanol", 64, 850);
     g.fillStyle = "#e8edf5";
@@ -2518,7 +2607,7 @@
     g.fillText(AC.fmtBRL(r.gasPrice) + "/L", W - 64 - 210, 790);
     g.fillText(AC.fmtBRL(r.etaPrice) + "/L", W - 64 - 210, 850);
 
-    g.fillStyle = "#98a2b3";
+    g.fillStyle = "#9aa7ba";
     g.font = "400 26px -apple-system, 'Segoe UI', Roboto, sans-serif";
     var semana = state.prices ? AC.formatWeek(state.prices.semana) : "";
     g.fillText((semana ? "Médias ANP: " + semana + " · " : "") + "Funciona offline · sem cadastro", 64, 1120);
@@ -3821,6 +3910,41 @@
   // Sincroniza o estado da máscara com o que veio do localStorage.
   setPriceDigits(ui.gas, ui.gas.value);
   setPriceDigits(ui.eta, ui.eta.value);
+
+  // v6: navegação inferior (Calcular · Postos · Diário · Histórico).
+  // Cada seção é um <div class="view">; os ids internos não mudam.
+  var VIEW_HASH = { calc: "#calcular", postos: "#postos", diario: "#diario", hist: "#historico" };
+  function showView(name, opts) {
+    if (!VIEW_HASH[name]) name = "calc";
+    var views = document.querySelectorAll ? document.querySelectorAll(".view[data-view]") : [];
+    for (var i = 0; i < views.length; i++) {
+      var v = views[i];
+      if (v.getAttribute("data-view") === name) v.removeAttribute("hidden");
+      else v.setAttribute("hidden", "");
+    }
+    var links = document.querySelectorAll ? document.querySelectorAll("#tabbar a[data-view]") : [];
+    for (var j = 0; j < links.length; j++) {
+      if (links[j].getAttribute("data-view") === name) links[j].setAttribute("aria-current", "page");
+      else links[j].removeAttribute("aria-current");
+    }
+    if (opts && opts.scroll) { try { window.scrollTo(0, 0); } catch (e) { /* sem scroll */ } }
+  }
+  var tabbar = $("tabbar");
+  if (tabbar) {
+    tabbar.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== tabbar && !(t.getAttribute && t.getAttribute("data-view"))) t = t.parentNode;
+      if (!t || t === tabbar) return;
+      if (ev.preventDefault) ev.preventDefault();
+      var name = t.getAttribute("data-view");
+      showView(name, { scroll: true });
+      try { history.replaceState(null, "", location.pathname + location.search + VIEW_HASH[name]); } catch (e) { /* ignora */ }
+    });
+  }
+  try {
+    var hashView = { "#calcular": "calc", "#postos": "postos", "#diario": "diario", "#historico": "hist" }[location.hash];
+    if (hashView) showView(hashView);
+  } catch (e) { /* location indisponível */ }
 
   // Atalhos do manifest: ./?modo=preciso ou ./?modo=rapido
   try {

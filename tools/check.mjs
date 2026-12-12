@@ -254,12 +254,12 @@ check("tema: bootstrap, alternância e persistência presentes", () => {
 check("tema: tokens de claro e escuro definidos", () => {
   assert(/:root\[data-theme="dark"\]/.test(html), "sem bloco de tokens escuros");
   assert(/--card: #ffffff/.test(html), "sem token de cartão claro");
-  assert(/--card: #141926/.test(html), "sem token de cartão escuro");
+  assert(/--card: #1a202b/.test(html), "sem token de cartão escuro");
   assert(/--ink: #e8edf5/.test(html), "sem token de texto escuro");
 });
 check("manifesto usa as cores do tema escuro padrão", () => {
-  assert(String(manifest.theme_color).toLowerCase() === "#0b0e14", "theme_color deveria ser #0b0e14");
-  assert(String(manifest.background_color).toLowerCase() === "#0b0e14", "background_color deveria ser #0b0e14");
+  assert(String(manifest.theme_color).toLowerCase() === "#0f131a", "theme_color deveria ser #0f131a");
+  assert(String(manifest.background_color).toLowerCase() === "#0f131a", "background_color deveria ser #0f131a");
 });
 check("meta de instalação mobile presentes", () => {
   assert(/name="mobile-web-app-capable"/.test(markup), "sem mobile-web-app-capable");

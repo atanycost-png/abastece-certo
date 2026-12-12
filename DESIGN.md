@@ -154,7 +154,7 @@ eta/card 7,8:1, gas/card 7,2:1, btn-ink/btn-bg 6,9:1, line-ctrl/card 3,2:1.
 - **Diário com posto:** campo opcional "Posto" (com sugestões dos postos salvos); o relatório mensal ganha
   a lista "Economia por posto" e cada abastecimento mostra o preço pago por litro.
 - **Veredito:** palavra do combustível em 30 px na cor dele + "compensa por N pontos" (ou "empate técnico").
-- **Régua:** trilha de 22 px de 50% a 100%, dividida no limite (`--eta-soft` à esquerda, `--gas-soft` à
+- **Régua:** trilha de 22 px de 55% a 85% (`GAUGE_MIN`/`GAUGE_MAX`), dividida no limite (`--eta-soft` à esquerda, `--gas-soft` à
   direita), traço do limite com rótulo "limite 72%" acima, ponto de 30 px na cor do vencedor com o índice
   abaixo; valores fora de 50–100% prendem o ponto na ponta e mostram o valor real. `role="img"` com
   `aria-label` completo ("Etanol a 69,4% do preço da gasolina; limite 72%").

@@ -1,0 +1,29 @@
+{
+  "versao": 1,
+  "atualizadoEm": "2026-12-12",
+  "mistura": {
+    "nome": "E32",
+    "limite": 72,
+    "faixa": "71–73%",
+    "desde": "2026-08-01",
+    "ate": "2027-01-27",
+    "norma": "Resolução CNPE nº 9/2026 (temporária, prorrogável uma vez)",
+    "fonte": "https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8"
+  },
+  "avisos": [
+    {
+      "id": "impostos-jan-2027",
+      "texto": "Os impostos federais sobre gasolina e etanol estavam zerados até 31/12/2026 e podem voltar em janeiro. A média da ANP chega com uma semana de atraso: confira o preço na bomba.",
+      "desde": "2026-12-28",
+      "ate": "2027-01-20",
+      "link": "https://clickpetroleoegas.com.br/decreto-13200-desoneracao-gasolina-etanol-31-dezembro-ctl01/"
+    },
+    {
+      "id": "icms-fev-2027",
+      "texto": "O ICMS da gasolina sobe de R$ 1,57 para R$ 1,64 por litro em 01/02/2027. Os preços podem subir nas semanas seguintes.",
+      "desde": "2027-01-29",
+      "ate": "2027-02-21",
+      "link": "https://garagem360.com.br/?p=322458"
+    }
+  ]
+}

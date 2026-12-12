@@ -480,6 +480,17 @@
     font-size: 12px; font-weight: 600; line-height: 1.35;
   }
   .data-banner[hidden] { display: none; }
+  .avisos[hidden] { display: none; }
+  .aviso {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--eta-soft); border: 1px solid var(--eta-solid);
+    font-size: 12px; font-weight: 600; line-height: 1.35;
+  }
+  .aviso.mistura { background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .38); }
+  .aviso a { color: inherit; }
+  .aviso-acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .aviso .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
   .data-banner .btn { min-height: 44px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 
   .sr-only {
@@ -497,6 +508,7 @@
   }
   .station-name { font-weight: 600; color: var(--ink); }
   .station-prices { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .selo-pmqc { flex-basis: 100%; font-size: 12px; color: var(--danger); }
   .station-idx { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .station-actions { display: flex; gap: 6px; }
   .station-actions .btn { min-height: 44px; padding: 8px 12px; font-size: 13px; }
@@ -595,6 +607,7 @@
     <span id="dataBannerText">Preços da ANP podem estar desatualizados.</span>
     <button type="button" class="btn ghost" id="dataBannerBtn">Ver dados</button>
   </div>
+  <div class="avisos" id="avisos" role="status" hidden></div>
 
   <main id="appMain">
   <div class="view" id="view-calc" data-view="calc">
@@ -646,15 +659,15 @@
       <span class="val" id="thresholdVal">72%</span>
     </div>
     <div class="presets" id="presets">
-      <button type="button" data-t="72" class="active">72%<small>E32 · atual</small></button>
-      <button type="button" data-t="71">71%<small>E30</small></button>
+      <button type="button" data-t="72" class="active" id="presetAtual" data-atual="1">72%<small>E32 · atual</small></button>
+      <button type="button" data-t="71" id="presetE30">71%<small>E30</small></button>
       <button type="button" data-t="70">70%<small>E25 premium</small></button>
       <button type="button" id="presetCar" hidden></button>
     </div>
     <label for="threshold" class="sr-only">Limite de decisão (porcentagem)</label>
     <input id="threshold" type="range" min="55" max="85" step="0.1" value="72" aria-describedby="thresholdHelp">
     <div class="scale" aria-hidden="true"><span>55%</span><span>70%</span><span>85%</span></div>
-    <p class="fineprint" id="thresholdHelp">Se o etanol custar até esse percentual do preço da gasolina, ele compensa. A gasolina comum/aditivada é <strong>E32</strong> desde ago/2026 → use <strong>72%</strong> (faixa 71–73%); a <strong>premium</strong> segue <strong>E25</strong> → use <strong>70%</strong>. Com o carro salvo no modo preciso, vale o limite pessoal.</p>
+    <p class="fineprint" id="thresholdHelp">Se o etanol custar até esse percentual do preço da gasolina, ele compensa. A gasolina comum/aditivada é <strong id="helpMistura">E32 desde 01/08/2026, com prazo até 27/01/2027</strong> → use <strong id="helpLimite">72%</strong> (faixa <span id="helpFaixa">71–73%</span>); a <strong>premium</strong> segue <strong>E25</strong> → use <strong>70%</strong>. Com o carro salvo no modo preciso, vale o limite pessoal.</p>
   </section>
 
   <section class="card" id="panel-precise" role="tabpanel" aria-labelledby="tab-precise" tabindex="0" hidden>
@@ -739,7 +752,7 @@
       <div class="body">
         <p>O etanol hidratado entrega <strong>cerca de 66% da energia por litro</strong> da gasolina pura. Na gasolina C brasileira — que já leva etanol anidro — a razão sobe para <strong>~73%</strong>. Se a conta fosse só de energia, o etanol compensaria até ~73% do preço da gasolina.</p>
         <p>Só que energia por litro não é consumo por litro: motor flex aproveita melhor a octanagem do etanol e ganha eficiência. Por isso, desde o lançamento do flex em 2003, o mercado usa um número <em>empírico de consumo</em>: <strong>~70% do preço</strong>. Não é lei da física — é calibração.</p>
-        <p>E o número sobe quando a mistura aumenta. A gasolina comum e a aditivada são <strong>E32 desde 01/08/2026</strong> (Resolução CNPE nº 9/2026, temporária), enquanto a <strong>premium segue E25</strong>. Com isso, a referência atual é <strong>~72% para a comum (faixa 71–73%)</strong> e <strong>~70% para a premium</strong>.</p>
+        <p>E o número sobe quando a mistura aumenta. A gasolina comum e a aditivada são <strong id="whyMistura">E32 desde 01/08/2026</strong> (<span id="whyNorma">Resolução CNPE nº 9/2026, temporária</span>), enquanto a <strong>premium segue E25</strong>. Com isso, a referência atual é <strong>~<span id="whyLimite">72%</span> para a comum (faixa <span id="whyFaixa">71–73%</span>)</strong> e <strong>~70% para a premium</strong>.</p>
         <p><strong>É aproximação, não garantia:</strong> a relação real varia de carro para carro (tipicamente 0,65 a 0,78). O modo preciso existe para usar o seu número, não o da média.</p>
       </div>
     </details>
@@ -776,7 +789,7 @@
         </ul>
         <p><strong>Preços de referência:</strong> <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" target="_blank" rel="noopener noreferrer">Levantamento de Preços da ANP</a>. A pesquisa é semanal. Confira a data na Referência ANP e use o preço praticado no seu posto para calcular.</p>
         <p><strong>Postos próximos:</strong> dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL), obtidos pelo <a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a> (Komoot) e, como reserva, pelo <a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">Overpass API</a>; se nenhum responder, o app abre o Google Maps. O mapa não traz preços.</p>
-        <p><strong>Limitações:</strong> a mistura E32 é temporária (180 dias, prorrogável uma vez) e pode mudar — se mudar, ajuste o limite no controle acima. A regra rápida é heurística de mercado; não existe limiar oficial. O modo preciso depende da qualidade dos consumos informados.</p>
+        <p><strong>Limitações:</strong> a mistura da gasolina muda por decisão do governo (o E32 é temporário: 180 dias, prorrogável uma vez). O app busca a mistura vigente no arquivo de avisos e avisa quando o prazo passa; se ainda assim estiver diferente, ajuste o limite no controle acima. A regra rápida é heurística de mercado; não existe limiar oficial. O modo preciso depende da qualidade dos consumos informados.</p>
       </div>
     </details>
   </section>
@@ -814,9 +827,64 @@
       </div>
     </details>
   </section>
+  <section class="card">
+    <details class="stations" id="desvioDetails">
+      <summary>Vale ir até aquele posto?</summary>
+      <div class="body">
+        <p class="fineprint">Compara o que você economiza no abastecimento com o combustível gasto para ir até lá e voltar.</p>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="desvioAqui">Preço aqui</label>
+            <div class="box">
+              <input id="desvioAqui" class="has-unit" type="text" inputmode="decimal" placeholder="6,49" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$/L</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="desvioLa">Preço lá</label>
+            <div class="box">
+              <input id="desvioLa" class="has-unit" type="text" inputmode="decimal" placeholder="6,29" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$/L</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="desvioKm">Distância até lá (só ida)</label>
+            <div class="box">
+              <input id="desvioKm" class="has-unit" type="text" inputmode="decimal" placeholder="3" autocomplete="off">
+              <span class="unit" aria-hidden="true">km</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="desvioLitros">Litros que vai abastecer</label>
+            <div class="box">
+              <input id="desvioLitros" class="has-unit" type="text" inputmode="decimal" placeholder="40" autocomplete="off">
+              <span class="unit" aria-hidden="true">L</span>
+            </div>
+          </div>
+        </div>
+        <div class="field no-prefix">
+          <label for="desvioKmL">Consumo do carro</label>
+          <div class="box">
+            <input id="desvioKmL" class="has-unit" type="text" inputmode="decimal" placeholder="10" autocomplete="off">
+            <span class="unit" aria-hidden="true">km/L</span>
+          </div>
+        </div>
+        <p class="note" id="desvioOut" aria-live="polite">Preencha os campos para ver se compensa.</p>
+      </div>
+    </details>
+  </section>
   </div>
   <div class="view" id="view-diario" data-view="diario" hidden>
   <h2 class="view-title">Diário</h2>
+  <div class="aviso mistura" id="backupLembrete" role="status" hidden>
+    <span id="backupLembreteTxt">Faz tempo que você não salva um backup.</span>
+    <span class="aviso-acoes">
+      <button type="button" class="btn ghost" id="backupAgora">Salvar backup</button>
+      <button type="button" class="btn ghost" id="backupDepois">Depois</button>
+    </span>
+  </div>
   <section class="card">
     <details class="stations" id="fillDetails" open>
       <summary>Diário de abastecimentos <span class="pill" id="fillCount">0</span></summary>
@@ -872,6 +940,11 @@
           <button type="button" class="btn ghost" id="fillUse" disabled>Usar consumo real no modo preciso</button>
           <button type="button" class="btn danger" id="fillClear" disabled>Limpar diário</button>
         </div>
+        <div class="veh-actions">
+          <label class="btn ghost" for="fillCsv" tabindex="0">Importar CSV do Drivvo ou Fuelio</label>
+          <input type="file" id="fillCsv" accept=".csv,text/csv,text/plain" hidden>
+        </div>
+        <p class="fineprint">Drivvo: Histórico → exportar CSV. Fuelio: exporte o CSV (ou abra o .zip do backup e escolha o .csv do carro); como o Fuelio não diz o combustível, vale o que estiver selecionado acima. Fica só neste aparelho.</p>
         <p class="hint" id="fillHint"></p>
       </div>
     </details>
@@ -909,6 +982,7 @@
 
   <footer>
     <div class="foot-line">Funciona offline · sem cadastro · cálculo local no seu aparelho · v6 · preços de referência ANP</div>
+    <div class="foot-line"><a href="./etanol-ou-gasolina/">Etanol ou gasolina no seu estado e cidade</a></div>
     <div class="foot-actions">
       <button type="button" class="link" id="installBtn" hidden>Instalar app</button>
       <button type="button" class="link" id="aboutBtn">Sobre e dados</button>
@@ -1563,6 +1637,361 @@
       return Math.floor((base - fim) / 86400000);
     }
 
+    // ---------------------------------------------------------- mistura e avisos (avisos.json)
+    // O avisos.json é editado à mão: diz qual mistura vale agora (E32, E30…),
+    // até quando, e traz avisos curtos com data. Tudo é validado aqui: um
+    // arquivo errado nunca quebra o app, só é ignorado.
+
+    function isoValido(s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+      if (!m) return false;
+      var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+    }
+
+    /** "2027-01-27" → "27/01/2027". */
+    function dataBR(iso) {
+      if (!isoValido(iso)) return "";
+      var p = String(iso).split("-");
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+
+    function textoCurto(v, max) {
+      if (typeof v !== "string") return "";
+      var t = v.replace(/\s+/g, " ").trim();
+      return t.length > max ? t.slice(0, max) : t;
+    }
+
+    function linkSeguro(v) {
+      return (typeof v === "string" && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 400) ? v : "";
+    }
+
+    /**
+     * Valida o avisos.json. Devolve { mistura, avisos } (mistura pode ser null)
+     * ou null quando o arquivo não tem nada aproveitável.
+     */
+    function normalizarCalendario(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      var mistura = null;
+      var m = raw.mistura;
+      if (m && typeof m === "object") {
+        var nome = textoCurto(m.nome, 12);
+        var limite = typeof m.limite === "number" ? m.limite : NaN;
+        if (/^E\d{2}$/.test(nome) && isFinite(limite) && limite >= 55 && limite <= 85
+            && (m.desde === undefined || isoValido(m.desde))
+            && (m.ate === undefined || m.ate === null || m.ate === "" || isoValido(m.ate))) {
+          mistura = {
+            nome: nome,
+            limite: Math.round(limite * 10) / 10,
+            faixa: textoCurto(m.faixa, 20),
+            desde: isoValido(m.desde) ? m.desde : "",
+            ate: isoValido(m.ate) ? m.ate : "",
+            norma: textoCurto(m.norma, 120),
+            fonte: linkSeguro(m.fonte)
+          };
+        }
+      }
+      var avisos = [];
+      var lista = Array.isArray(raw.avisos) ? raw.avisos : [];
+      for (var i = 0; i < lista.length && avisos.length < 5; i++) {
+        var a = lista[i];
+        if (!a || typeof a !== "object") continue;
+        var id = textoCurto(a.id, 40);
+        var texto = textoCurto(a.texto, 280);
+        if (!/^[a-z0-9-]+$/.test(id) || !texto) continue;
+        if (a.desde !== undefined && !isoValido(a.desde)) continue;
+        if (a.ate !== undefined && !isoValido(a.ate)) continue;
+        avisos.push({
+          id: id,
+          texto: texto,
+          desde: isoValido(a.desde) ? a.desde : "",
+          ate: isoValido(a.ate) ? a.ate : "",
+          link: linkSeguro(a.link)
+        });
+      }
+      if (!mistura && !avisos.length) return null;
+      return { mistura: mistura, avisos: avisos };
+    }
+
+    /**
+     * Situação da mistura hoje: "vigente" (dentro do prazo ou sem prazo) ou
+     * "vencida" (passou da data "ate" e o arquivo não foi atualizado).
+     * diasRestantes: dias até o último dia do prazo (0 = vence hoje).
+     */
+    function statusMistura(mistura, agora) {
+      if (!mistura) return { estado: "desconhecida", diasRestantes: NaN };
+      if (!mistura.ate) return { estado: "vigente", diasRestantes: NaN };
+      var passados = diasDesdeSemana(mistura.ate, agora);
+      if (!isFinite(passados)) return { estado: "vigente", diasRestantes: NaN };
+      return { estado: passados > 0 ? "vencida" : "vigente", diasRestantes: -passados };
+    }
+
+    /**
+     * Avisos que devem aparecer hoje: os do arquivo dentro de desde..ate e, se a
+     * mistura passou do prazo, um aviso gerado aqui. Ignora os já dispensados.
+     */
+    function avisosAtivos(cal, agora, dispensados) {
+      var fora = Array.isArray(dispensados) ? dispensados : [];
+      var out = [];
+      if (!cal) return out;
+      var st = statusMistura(cal.mistura, agora);
+      if (st.estado === "vencida") {
+        out.push({
+          id: "mistura-vencida-" + cal.mistura.ate,
+          texto: "A gasolina " + cal.mistura.nome + " tinha prazo até " + dataBR(cal.mistura.ate)
+            + " e a mistura pode ter mudado. Confira o limite antes de decidir.",
+          link: cal.mistura.fonte,
+          tipo: "mistura"
+        });
+      }
+      for (var i = 0; i < cal.avisos.length; i++) {
+        var a = cal.avisos[i];
+        if (a.desde && diasDesdeSemana(a.desde, agora) < 0) continue;
+        if (a.ate && diasDesdeSemana(a.ate, agora) > 0) continue;
+        out.push({ id: a.id, texto: a.texto, link: a.link, tipo: "aviso" });
+      }
+      return out.filter(function (x) { return fora.indexOf(x.id) === -1; });
+    }
+
+    // ---------------------------------------------------------- v6.2: dicas e contas extras
+
+    // Faixa em que o carro decide: a razão de consumo etanol/gasolina dos flex
+    // fica tipicamente entre ~69% e ~75%; com o índice aqui, a regra rápida erra fácil.
+    var ZONA_CARRO_MIN = 69;
+    var ZONA_CARRO_MAX = 75;
+    function naZonaDoCarro(pct) {
+      return typeof pct === "number" && isFinite(pct) && pct >= ZONA_CARRO_MIN && pct <= ZONA_CARRO_MAX;
+    }
+
+    /**
+     * Vale ir até um posto mais barato? Compara a economia no abastecimento com
+     * o combustível gasto no desvio (ida e volta), pago ao preço de lá.
+     */
+    function valeIrAoPosto(o) {
+      o = o || {};
+      var aqui = parsePrice(o.precoAqui), la = parsePrice(o.precoLa);
+      var dist = parseNumber(o.distanciaKm), litros = parseNumber(o.litros), kmL = parseKmL(o.kmL);
+      if (!isFinite(aqui) || !isFinite(la) || !isFinite(dist) || dist < 0 || dist > 200
+          || !isFinite(litros) || litros <= 0 || litros > 200 || !isFinite(kmL)) return null;
+      var economiaTanque = litros * (aqui - la);
+      var litrosDesvio = 2 * dist / kmL;
+      var custoDesvio = litrosDesvio * la;
+      var liquido = economiaTanque - custoDesvio;
+      // Distância (só ida) em que a economia empata com o desvio.
+      var distMax = economiaTanque > 0 ? economiaTanque * kmL / (2 * la) : 0;
+      var veredito = liquido > 0.5 ? "vale" : (liquido < -0.5 ? "nao" : "empate");
+      return { economiaTanque: economiaTanque, custoDesvio: custoDesvio, litrosDesvio: litrosDesvio,
+        liquido: liquido, distMax: distMax, veredito: veredito };
+    }
+
+    /**
+     * Lembrete de backup: há dados (com ts) que não estão em nenhum backup, e o
+     * mais antigo deles (ou o último backup) tem 30 dias ou mais. null = não lembrar.
+     */
+    function lembrarBackup(o) {
+      o = o || {};
+      var DIA = 86400000;
+      var ultimo = isFinite(o.ultimoBackup) ? Number(o.ultimoBackup) : 0;
+      var agora = isFinite(o.agora) ? Number(o.agora) : Date.now();
+      if (isFinite(o.adiadoAte) && agora < Number(o.adiadoAte)) return null;
+      var itens = Array.isArray(o.itens) ? o.itens : [];
+      var novos = itens.filter(function (ts) { return isFinite(ts) && Number(ts) > ultimo; });
+      if (!novos.length) return null;
+      var base = ultimo || Math.min.apply(null, novos);
+      var dias = Math.floor((agora - base) / DIA);
+      return dias >= 30 ? { novos: novos.length, dias: dias, nunca: !ultimo } : null;
+    }
+
+    /** Dica de safra/entressafra da cana pelo mês (Centro-Sul). */
+    function dicaSazonal(agora) {
+      var d = agora ? new Date(agora) : new Date();
+      if (isNaN(d.getTime())) return "";
+      var m = d.getMonth();
+      if (m === 11 || m <= 2) return "Entressafra da cana (dezembro a março): o etanol costuma ficar mais caro nesses meses.";
+      if (m === 3) return "A safra da cana começa em abril: o etanol costuma baratear nas semanas seguintes.";
+      return "";
+    }
+
+    // ---------------------------------------------------------- v6.2: importar CSV (Drivvo / Fuelio)
+
+    /** CSV com aspas, aspas dobradas, quebra de linha dentro de aspas e separador , ou ;. */
+    function lerCsv(texto) {
+      var t = String(texto || "").replace(/^\uFEFF/, "");
+      var linhas = [], linha = [], campo = "", aspas = false, sep = null;
+      // Separador: o que mais aparece fora de aspas nas primeiras linhas.
+      var amostra = t.slice(0, 4000).replace(/"[^"]*"/g, "");
+      sep = (amostra.split(";").length > amostra.split(",").length) ? ";" : ",";
+      for (var i = 0; i < t.length; i++) {
+        var c = t.charAt(i);
+        if (aspas) {
+          if (c === '"') {
+            if (t.charAt(i + 1) === '"') { campo += '"'; i++; } else { aspas = false; }
+          } else { campo += c; }
+        } else if (c === '"') { aspas = true; }
+        else if (c === sep) { linha.push(campo); campo = ""; }
+        else if (c === "\n" || c === "\r") {
+          if (c === "\r" && t.charAt(i + 1) === "\n") i++;
+          linha.push(campo); linhas.push(linha); linha = []; campo = "";
+        } else { campo += c; }
+      }
+      if (campo !== "" || linha.length) { linha.push(campo); linhas.push(linha); }
+      return linhas.map(function (l) { return l.map(function (x) { return x.trim(); }); });
+    }
+
+    /** Número com ponto ou vírgula decimal; milhar só quando inequívoco (1.234,5 ou 45.320 inteiro). */
+    function numeroCsv(v, inteiro) {
+      var s = String(v == null ? "" : v).replace(/\s|R\$/g, "");
+      if (!s) return NaN;
+      if (s.indexOf(",") > -1 && s.indexOf(".") > -1) {
+        s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+      } else if (s.indexOf(",") > -1) {
+        s = s.replace(",", ".");
+      } else if (inteiro && /^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, "");
+      }
+      return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+    }
+
+    /** "2026-05-26 11:20", "2026-05-26" ou "26/05/2026 11:20" → ms (hora local). */
+    function dataCsv(v) {
+      var s = String(v || "");
+      var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s);
+      var a, mes, d, h = 12, min = 0;
+      if (m) { a = +m[1]; mes = +m[2]; d = +m[3]; if (m[4]) { h = +m[4]; min = +m[5]; } }
+      else {
+        m = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/.exec(s);
+        if (!m) return NaN;
+        d = +m[1]; mes = +m[2]; a = +m[3]; if (m[4]) { h = +m[4]; min = +m[5]; }
+      }
+      var dt = new Date(a, mes - 1, d, h, min);
+      return dt.getFullYear() === a && dt.getMonth() === mes - 1 && dt.getDate() === d ? dt.getTime() : NaN;
+    }
+
+    function semAcento(s) {
+      return String(s || "").toLowerCase().replace(/[áàâã]/g, "a").replace(/[éê]/g, "e").replace(/[í]/g, "i")
+        .replace(/[óôõ]/g, "o").replace(/[ú]/g, "u").replace(/[ç]/g, "c");
+    }
+
+    function combustivelCsv(v) {
+      var s = semAcento(v);
+      if (/etanol|alcool/.test(s)) return "etanol";
+      if (/gasolina/.test(s)) return "gasolina";
+      return "";
+    }
+
+    /**
+     * Lê o CSV exportado pelo Drivvo (seção ##Refuelling) ou pelo Fuelio (seção ## Log).
+     * Fuelio não diz o combustível por nome: usa `combustivelPadrao`.
+     * Devolve { origem, veiculo, veiculos, registros: [{fuel, liters, odometer, ts, fullTank, station, price}], ignorados }
+     * ou { erro }.
+     */
+    function lerCsvAbastecimentos(texto, combustivelPadrao) {
+      var linhas = lerCsv(texto);
+      var padrao = combustivelPadrao === "etanol" ? "etanol" : "gasolina";
+      var origem = "", inicio = -1;
+      for (var i = 0; i < linhas.length; i++) {
+        var c0 = semAcento(linhas[i][0]).replace(/\s+/g, "");
+        if (c0 === "##refuelling") { origem = "drivvo"; inicio = i + 1; break; }
+        if (c0 === "##log") { origem = "fuelio"; inicio = i + 1; break; }
+        if (c0 === "odometro(km)" && semAcento(linhas[i][2]) === "combustivel") { origem = "drivvo"; inicio = i; break; }
+      }
+      if (!origem || !linhas[inicio]) return { erro: "Não reconheci o arquivo. Use o CSV exportado pelo Drivvo ou pelo Fuelio." };
+      var cab = linhas[inicio].map(function (h) { return semAcento(h); });
+      function col(teste) {
+        for (var k = 0; k < cab.length; k++) if (teste(cab[k])) return k;
+        return -1;
+      }
+      var iOdo, iData, iLitros, iCheio, iPreco, iPosto, iComb = -1, iVeic = -1;
+      if (origem === "drivvo") {
+        iOdo = col(function (h) { return h.indexOf("odometro") === 0; });
+        iData = col(function (h) { return h === "data"; });
+        iComb = col(function (h) { return h === "combustivel"; });
+        iPreco = col(function (h) { return h.indexOf("preco") === 0; });
+        iLitros = col(function (h) { return h === "volume"; });
+        iCheio = col(function (h) { return h.indexOf("completou o tanque") === 0; });
+        iPosto = col(function (h) { return h.indexOf("posto") === 0; });
+        iVeic = col(function (h) { return h === "veiculo"; });
+      } else {
+        if (col(function (h) { return /^odo \(mi/.test(h) || /^fuel \((gal|us)/.test(h); }) > -1) {
+          return { erro: "O arquivo do Fuelio está em milhas ou galões. Mude as unidades para km e litros no Fuelio e exporte de novo." };
+        }
+        iOdo = col(function (h) { return h.indexOf("odo") === 0; });
+        iData = col(function (h) { return h === "data" || h === "date"; });
+        iLitros = col(function (h) { return h.indexOf("fuel (") === 0; });
+        iCheio = col(function (h) { return h === "full"; });
+        iPreco = col(function (h) { return h === "volumeprice"; });
+        iPosto = col(function (h) { return h.indexOf("city") === 0; });
+      }
+      if (iOdo < 0 || iData < 0 || iLitros < 0) return { erro: "Faltam colunas de data, hodômetro ou litros no arquivo." };
+
+      var porVeiculo = {}, ignorados = 0;
+      for (var j = inicio + 1; j < linhas.length; j++) {
+        var l = linhas[j];
+        if (!l.length || (l.length === 1 && !l[0])) continue;
+        if (String(l[0]).indexOf("##") === 0) break;
+        var fuel = origem === "drivvo" ? combustivelCsv(l[iComb]) : padrao;
+        var litros = numeroCsv(l[iLitros]);
+        var odo = numeroCsv(l[iOdo], true);
+        var ts = dataCsv(l[iData]);
+        if (!fuel || !(litros > 0 && litros <= 200) || !(odo >= 0 && odo <= 2000000) || !isFinite(ts)) { ignorados++; continue; }
+        var cheioTxt = semAcento(iCheio > -1 ? l[iCheio] : "");
+        var preco = iPreco > -1 ? numeroCsv(l[iPreco]) : NaN;
+        var veic = iVeic > -1 ? String(l[iVeic] || "").slice(0, 40) : "";
+        (porVeiculo[veic] = porVeiculo[veic] || []).push({
+          fuel: fuel,
+          liters: litros,
+          odometer: odo,
+          ts: ts,
+          fullTank: origem === "drivvo" ? (cheioTxt === "sim" || cheioTxt === "yes" || cheioTxt === "true" || cheioTxt === "1") : (cheioTxt !== "0" && cheioTxt !== ""),
+          station: iPosto > -1 ? String(l[iPosto] || "").replace(/\s+/g, " ").trim().slice(0, 40) : "",
+          price: preco >= 0.5 && preco <= 30 ? preco : null
+        });
+      }
+      var nomes = Object.keys(porVeiculo);
+      if (!nomes.length) return { erro: "Nenhum abastecimento de gasolina ou etanol válido no arquivo." };
+      nomes.sort(function (a, b) { return porVeiculo[b].length - porVeiculo[a].length; });
+      var registros = porVeiculo[nomes[0]].sort(function (a, b) { return a.odometer - b.odometer || a.ts - b.ts; });
+      for (var n = 1; n < nomes.length; n++) ignorados += porVeiculo[nomes[n]].length;
+      return { origem: origem, veiculo: nomes[0], veiculos: nomes.length, registros: registros, ignorados: ignorados };
+    }
+
+    /**
+     * Junta registros importados ao diário: ordena por hodômetro, tira repetidos
+     * (mesmo hodômetro e litros), recalcula km e o encadeamento entre registros.
+     */
+    function juntarAbastecimentos(atuais, novos, gerarId) {
+      var chave = function (f) { return Math.round(f.odometer) + "|" + Math.round(f.liters * 100); };
+      var vistos = {};
+      var lista = [];
+      (atuais || []).forEach(function (f) {
+        if (isFinite(f.odometer)) vistos[chave(f)] = true;
+        lista.push(f);
+      });
+      var repetidos = 0;
+      (novos || []).forEach(function (f) {
+        if (vistos[chave(f)]) { repetidos++; return; }
+        vistos[chave(f)] = true;
+        lista.push({
+          id: gerarId(), fuel: f.fuel, liters: f.liters, odometer: f.odometer, km: 0,
+          fullTank: f.fullTank, previousId: null, endsSegment: false, station: f.station || "",
+          ts: f.ts, price: f.price, otherPrice: null, kmL: null, otherKmL: null
+        });
+      });
+      lista.sort(function (a, b) {
+        var oa = isFinite(a.odometer) ? a.odometer : -1, ob = isFinite(b.odometer) ? b.odometer : -1;
+        return oa - ob || a.ts - b.ts;
+      });
+      for (var i = 0; i < lista.length; i++) {
+        var f = lista[i], ant = lista[i - 1];
+        if (!ant || !isFinite(f.odometer) || !isFinite(ant.odometer)) continue;
+        var km = Math.round((f.odometer - ant.odometer) * 10) / 10;
+        var ok = km > 0 && km <= 3000;
+        f.km = ok ? km : 0;
+        f.previousId = ok && !ant.endsSegment ? ant.id : null;
+      }
+      return { lista: lista, repetidos: repetidos };
+    }
+
     /** Variação de preço entre as duas últimas semanas do histórico (Brasil ou UF). */
     function tendenciaPrecos(prices, uf) {
       var h = prices && Array.isArray(prices.historico) ? prices.historico : null;
@@ -1744,6 +2173,21 @@
       measuredFillKm: measuredFillKm,
       monthlyReport: monthlyReport,
       diasDesdeSemana: diasDesdeSemana,
+      dataBR: dataBR,
+      ZONA_CARRO_MIN: ZONA_CARRO_MIN,
+      ZONA_CARRO_MAX: ZONA_CARRO_MAX,
+      naZonaDoCarro: naZonaDoCarro,
+      valeIrAoPosto: valeIrAoPosto,
+      lembrarBackup: lembrarBackup,
+      dicaSazonal: dicaSazonal,
+      lerCsv: lerCsv,
+      numeroCsv: numeroCsv,
+      dataCsv: dataCsv,
+      lerCsvAbastecimentos: lerCsvAbastecimentos,
+      juntarAbastecimentos: juntarAbastecimentos,
+      normalizarCalendario: normalizarCalendario,
+      statusMistura: statusMistura,
+      avisosAtivos: avisosAtivos,
       tendenciaPrecos: tendenciaPrecos,
       validarBackup: validarBackup,
       MAX_PRICE: MAX_PRICE,
@@ -1787,7 +2231,14 @@
     tabs: [$("tab-fast"), $("tab-precise")],
     panels: { fast: $("panel-fast"), precise: $("panel-precise") },
     threshold: $("threshold"), thresholdVal: $("thresholdVal"),
-    presets: $("presets"), presetCar: $("presetCar"),
+    presets: $("presets"), presetCar: $("presetCar"), presetAtual: $("presetAtual"), presetE30: $("presetE30"),
+    helpMistura: $("helpMistura"), helpLimite: $("helpLimite"), helpFaixa: $("helpFaixa"),
+    whyMistura: $("whyMistura"), whyNorma: $("whyNorma"), whyLimite: $("whyLimite"), whyFaixa: $("whyFaixa"),
+    avisos: $("avisos"),
+    desvioAqui: $("desvioAqui"), desvioLa: $("desvioLa"), desvioKm: $("desvioKm"),
+    desvioLitros: $("desvioLitros"), desvioKmL: $("desvioKmL"), desvioOut: $("desvioOut"),
+    backupLembrete: $("backupLembrete"), backupLembreteTxt: $("backupLembreteTxt"),
+    backupAgora: $("backupAgora"), backupDepois: $("backupDepois"), fillCsv: $("fillCsv"),
     vehicleSelect: $("vehicleSelect"), vehName: $("vehName"),
     gasKmL: $("gasKmL"), etaKmL: $("etaKmL"),
     gasRoadKmL: $("gasRoadKmL"), etaRoadKmL: $("etaRoadKmL"),
@@ -1914,7 +2365,9 @@
     lastResult: null,
     prices: null,
     migrationNote: "",
-    theme: "dark"
+    theme: "dark",
+    calendario: null,
+    segueMistura: true
   };
 
   function safeGet(k) {
@@ -1957,6 +2410,11 @@
     }
     state.mode = data.mode === "precise" ? "precise" : "fast";
     state.threshold = thresholdFrom(data.threshold);
+    // Quem usa o preset "atual" acompanha a mistura vigente (E32 → E30, etc.).
+    // Estados salvos antes disso: segue a mistura quem estava no 72% padrão.
+    state.segueMistura = typeof data.segueMistura === "boolean"
+      ? data.segueMistura
+      : Math.abs(state.threshold - 72) < 0.001;
     var temaSalvo = safeGet(THEME_KEY);
     state.theme = THEME_MODES.indexOf(temaSalvo) >= 0 ? temaSalvo : "dark";
     state.vehicles = Array.isArray(data.vehicles) ? data.vehicles.filter(function (v) {
@@ -2005,7 +2463,8 @@
       kmMonth: ui.kmMonth ? ui.kmMonth.value : "",
       vehName: ui.vehName.value,
       vehicles: state.vehicles,
-      activeId: state.activeId
+      activeId: state.activeId,
+      segueMistura: state.segueMistura
     };
     safeSet(KEY, JSON.stringify(data));
   }
@@ -2177,8 +2636,19 @@
       +   statHtml("Etanol compensa até", AC.fmtBRL(r.gasPrice * t))
       +   statHtml("Gasolina compensa abaixo de", AC.fmtBRL(r.etaPrice / t))
       + '</div>'
+      + zonaHtml(r)
       + warningsHtml(r)
       + shareButtonHtml();
+  }
+
+  /** v6.2: índice na faixa em que o carro decide → convida para o modo preciso. */
+  function zonaHtml(r) {
+    if (!AC.naZonaDoCarro(r.pct)) return "";
+    var p = personalPct();
+    if (isFinite(p) && Math.abs(Math.round(p * 10) / 10 - r.threshold) < 0.001) return "";
+    return '<p class="note zona">Com o etanol a <strong>' + AC.fmtNum(r.pct, 1) + '%</strong> da gasolina, a resposta depende do seu carro: '
+      + 'a maioria dos flex fica entre ' + AC.ZONA_CARRO_MIN + '% e ' + AC.ZONA_CARRO_MAX + '%.</p>'
+      + '<div class="veh-actions"><button type="button" class="btn ghost" data-action="preciso">Calcular com o consumo do meu carro</button></div>';
   }
 
   function monthHtml(r) {
@@ -2368,6 +2838,7 @@
   ui.eta.addEventListener("input", function () { render(); saveState(); });
   ui.threshold.addEventListener("input", function () {
     state.threshold = Number(ui.threshold.value);
+    state.segueMistura = false;
     updatePresets();
     render();
     saveState();
@@ -2376,6 +2847,7 @@
   ui.presets.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("button[data-t]") : null;
     if (!btn) return;
+    state.segueMistura = btn.getAttribute("data-atual") === "1";
     setThreshold(btn.getAttribute("data-t"));
   });
 
@@ -2663,6 +3135,7 @@
     if (action === "share") share();
     else if (action === "image") shareImage();
     else if (action === "save") addHistory();
+    else if (action === "preciso") setMode("precise", true);
   });
 
   // ---------------------------------------------------------------- instalar app (v4.1)
@@ -2784,6 +3257,8 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      safeSet(BACKUP_EM_KEY, String(Date.now()));
+      renderLembreteBackup();
       toast("Backup exportado");
     } catch (e) {
       toast("Não foi possível exportar o backup");
@@ -2955,7 +3430,8 @@
       '<button type="button" class="btn ghost" id="refUse">Preencher preços</button>' +
       "</div>" +
       '<p class="ref-values">' + onde + ": Gasolina <strong>" + AC.fmtBRL(values.gasolina) + "/L</strong>" + faixaGas
-        + " · Etanol <strong>" + AC.fmtBRL(values.etanol) + "/L</strong>" + faixaEta + "</p>" + trendHtml;
+        + " · Etanol <strong>" + AC.fmtBRL(values.etanol) + "/L</strong>" + faixaEta + "</p>" + trendHtml
+        + (AC.dicaSazonal(new Date()) ? '<p class="ref-note ref-safra">' + escapeHtml(AC.dicaSazonal(new Date())) + "</p>" : "");
     atualizarBannerDados();
   }
 
@@ -3425,6 +3901,13 @@
     toast("Preços de " + p[1] + " aplicados");
   }
 
+  // Selo de qualidade (PMQC): 7º item da linha = mês "AAAA-MM" da última amostra reprovada.
+  function seloPmqcHtml(mes) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(mes || ""));
+    if (!m) return "";
+    return '<span class="selo-pmqc">⚠ Amostra fora da especificação no teste de qualidade da ANP (' + m[2] + "/" + m[1] + ")</span>";
+  }
+
   function mostrarPrecosCidade() {
     if (!ui.cityPricesList) return;
     var uf = selectedUf() || cidadeSalva().uf || safeGet(UF_KEY) || "";
@@ -3458,6 +3941,7 @@
           + '<span class="station-name">' + escapeHtml(p[1]) + "</span>"
           + '<span class="station-prices">G ' + g + " · E " + e + (p[2] ? " · " + escapeHtml(p[2]) : "") + "</span>"
           + (p[3] ? '<span class="hist-when">' + escapeHtml(p[3]) + "</span>" : "")
+          + seloPmqcHtml(p[6])
           + '<span class="station-actions">'
           + (Number.isFinite(p[4]) && Number.isFinite(p[5])
             ? '<button type="button" class="btn ghost" data-city-price="' + i + '">Usar preço</button>' : "")
@@ -3470,7 +3954,10 @@
       ui.cityPricesHint.textContent = "Preços oficiais da ANP em " + cidade + " (" + uf + ") · " + lista.length
         + " posto(s) · semana " + AC.formatWeek(dados.semana) + ". "
         + (lista.length > 20 ? "Mostrando até 20 postos, por preço da gasolina. " : "")
-        + (semanaDiferente ? "As médias exibidas são de outra semana. " : "") + "Fonte: ANP.";
+        + (semanaDiferente ? "As médias exibidas são de outra semana. " : "")
+        + (dados.qualidade && Array.isArray(dados.qualidade.meses) && dados.qualidade.meses.length
+          ? "O aviso ⚠ vem do monitoramento de qualidade da ANP (PMQC, últimos " + dados.qualidade.meses.length + " meses). " : "")
+        + "Fonte: ANP.";
     }).catch(function () {
       ui.cityPricesList.innerHTML = "";
       ui.cityPricesHint.textContent = "Ainda não há preços por posto para " + uf + " (o arquivo é gerado na atualização semanal).";
@@ -3931,8 +4418,254 @@
     });
   }
 
+  // ---------------------------------------------------------------- mistura e avisos
+  // A mistura vigente e os avisos vêm do avisos.json (editado à mão no GitHub).
+  // Esta cópia embutida só vale no primeiro uso offline e em file://.
+  var CALENDARIO_KEY = "ac.v1.calendario";
+  var AVISOS_VISTOS_KEY = "ac.v1.avisos-vistos";
+  var CALENDARIO_PADRAO = {
+    mistura: {
+      nome: "E32", limite: 72, faixa: "71–73%", desde: "2026-08-01", ate: "2027-01-27",
+      norma: "Resolução CNPE nº 9/2026 (temporária, prorrogável uma vez)",
+      fonte: "https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8"
+    },
+    avisos: []
+  };
+  state.calendario = AC.normalizarCalendario(CALENDARIO_PADRAO);
+
+  function setText(node, txt) { if (node) node.textContent = txt; }
+
+  /** Aplica a mistura vigente: preset "atual", textos de ajuda e, se for o caso, o limite. */
+  function aplicarMistura() {
+    var m = state.calendario && state.calendario.mistura;
+    if (!m) return false;
+    var lbl = AC.pctLabel(m.limite);
+    var st = AC.statusMistura(m, new Date());
+    if (ui.presetAtual) {
+      ui.presetAtual.setAttribute("data-t", String(m.limite));
+      ui.presetAtual.innerHTML = lbl + "<small>" + escapeHtml(m.nome) + " · atual</small>";
+    }
+    if (ui.presetE30) {
+      ui.presetE30.hidden = m.nome === "E30" || Math.abs(Number(ui.presetE30.getAttribute("data-t")) - m.limite) < 0.001;
+    }
+    var desde = m.desde ? " desde " + AC.dataBR(m.desde) : "";
+    var prazo = !m.ate ? "" : (st.estado === "vencida"
+      ? ", com prazo até " + AC.dataBR(m.ate) + " (já passou; pode ter mudado)"
+      : ", com prazo até " + AC.dataBR(m.ate));
+    setText(ui.helpMistura, m.nome + desde + prazo);
+    setText(ui.helpLimite, lbl);
+    setText(ui.helpFaixa, m.faixa || lbl);
+    setText(ui.whyMistura, m.nome + desde);
+    setText(ui.whyNorma, m.norma || "decisão do governo");
+    setText(ui.whyLimite, lbl);
+    setText(ui.whyFaixa, m.faixa || lbl);
+    var mudou = false;
+    if (state.segueMistura && Math.abs(state.threshold - m.limite) > 0.001) {
+      state.threshold = m.limite;
+      ui.threshold.value = String(m.limite);
+      mudou = true;
+    }
+    updatePresets();
+    return mudou;
+  }
+
+  function lerAvisosVistos() {
+    try {
+      var a = JSON.parse(safeGet(AVISOS_VISTOS_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(-30) : [];
+    } catch (e) { return []; }
+  }
+
+  function renderAvisos() {
+    if (!ui.avisos) return;
+    var lista = AC.avisosAtivos(state.calendario, new Date(), lerAvisosVistos());
+    if (!lista.length) {
+      ui.avisos.innerHTML = "";
+      ui.avisos.hidden = true;
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < lista.length; i++) {
+      var a = lista[i];
+      html += '<div class="aviso' + (a.tipo === "mistura" ? " mistura" : "") + '"><span>' + escapeHtml(a.texto)
+        + (a.link ? ' <a href="' + escapeHtml(a.link) + '" target="_blank" rel="noopener noreferrer">Fonte</a>' : "")
+        + '</span><button type="button" class="btn ghost" data-aviso="' + escapeHtml(a.id) + '">Entendi</button></div>';
+    }
+    ui.avisos.innerHTML = html;
+    ui.avisos.hidden = false;
+  }
+
+  if (ui.avisos) {
+    ui.avisos.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-aviso]") : null;
+      if (!b) return;
+      var vistos = lerAvisosVistos();
+      vistos.push(b.getAttribute("data-aviso"));
+      safeSet(AVISOS_VISTOS_KEY, JSON.stringify(vistos.slice(-30)));
+      renderAvisos();
+    });
+  }
+
+  function aplicarCalendario(cal) {
+    if (!cal) return;
+    state.calendario = cal;
+    var mudou = aplicarMistura();
+    renderAvisos();
+    if (mudou) {
+      render();
+      saveState();
+    }
+  }
+
+  function loadCalendario() {
+    var cached = null;
+    try { cached = JSON.parse(safeGet(CALENDARIO_KEY) || "null"); } catch (e) { cached = null; }
+    aplicarCalendario(AC.normalizarCalendario(cached));
+
+    if (location.protocol === "file:" || typeof fetch !== "function") return;
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+    fetch("./avisos.json", ctrl ? { signal: ctrl.signal, cache: "no-cache" } : { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var cal = AC.normalizarCalendario(data);
+        if (!cal) return;
+        safeSet(CALENDARIO_KEY, JSON.stringify(data));
+        aplicarCalendario(cal);
+      })
+      .catch(function () { /* offline ou avisos.json ausente: mantém o que já tinha */ })
+      .then(function () { if (timer) clearTimeout(timer); });
+  }
+
+  // ---------------------------------------------------------------- v6.2: vale ir até o posto?
+  function campoOuPlaceholder(el) {
+    if (!el) return "";
+    return el.value && String(el.value).trim() ? el.value : el.getAttribute("placeholder");
+  }
+
+  function renderDesvio() {
+    if (!ui.desvioOut) return;
+    var preenchidos = [ui.desvioAqui, ui.desvioLa, ui.desvioKm].every(function (el) {
+      return el && el.value && String(el.value).trim();
+    });
+    if (!preenchidos) {
+      ui.desvioOut.textContent = "Preencha os preços e a distância para ver se compensa.";
+      return;
+    }
+    var r = AC.valeIrAoPosto({
+      precoAqui: ui.desvioAqui.value,
+      precoLa: ui.desvioLa.value,
+      distanciaKm: ui.desvioKm.value,
+      litros: campoOuPlaceholder(ui.desvioLitros),
+      kmL: campoOuPlaceholder(ui.desvioKmL)
+    });
+    if (!r) {
+      ui.desvioOut.textContent = "Confira os valores: preços em R$/L, distância até 200 km e consumo entre 3 e 40 km/L.";
+      return;
+    }
+    var txt;
+    if (r.veredito === "vale") {
+      txt = "Vale ir: você economiza " + AC.fmtBRL(r.economiaTanque) + " no abastecimento e gasta "
+        + AC.fmtBRL(r.custoDesvio) + " no caminho. Sobram " + AC.fmtBRL(r.liquido) + ".";
+    } else if (r.veredito === "nao") {
+      txt = "Não vale: o caminho custa " + AC.fmtBRL(r.custoDesvio) + " e a economia no abastecimento é "
+        + AC.fmtBRL(Math.max(0, r.economiaTanque)) + ". Você perde " + AC.fmtBRL(-r.liquido) + ".";
+    } else {
+      txt = "Dá quase no mesmo: a diferença fica abaixo de R$ 0,50.";
+    }
+    if (r.economiaTanque > 0) {
+      txt += " Compensa até " + AC.fmtNum(r.distMax, 1) + " km de distância (só ida).";
+    }
+    ui.desvioOut.textContent = txt;
+  }
+  [ui.desvioAqui, ui.desvioLa, ui.desvioKm, ui.desvioLitros, ui.desvioKmL].forEach(function (el) {
+    if (el) el.addEventListener("input", renderDesvio);
+  });
+
+  // ---------------------------------------------------------------- v6.2: importar CSV do Drivvo/Fuelio
+  function importarCsvDiario(texto) {
+    var lido = AC.lerCsvAbastecimentos(texto, ui.fillFuel ? ui.fillFuel.value : "gasolina");
+    if (lido.erro) {
+      toast(lido.erro, 5000);
+      return;
+    }
+    var nomeApp = lido.origem === "drivvo" ? "Drivvo" : "Fuelio";
+    if (fills.length && typeof window.confirm === "function"
+        && !window.confirm("O diário já tem " + fills.length + " registros. Juntar com os "
+          + lido.registros.length + " do " + nomeApp + "? Repetidos (mesmo hodômetro e litros) ficam de fora.")) {
+      return;
+    }
+    var junto = AC.juntarAbastecimentos(fills, lido.registros, function () {
+      return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    });
+    var cortados = Math.max(0, junto.lista.length - FILLS_MAX);
+    fills = junto.lista.slice(-FILLS_MAX);
+    persistFills();
+    renderFills();
+    renderLembreteBackup();
+    var msg = (lido.registros.length - junto.repetidos) + " abastecimentos importados do " + nomeApp;
+    if (lido.veiculos > 1 && lido.veiculo) msg += " (veículo " + lido.veiculo + ")";
+    if (junto.repetidos) msg += ", " + junto.repetidos + " repetidos";
+    if (lido.ignorados) msg += ", " + lido.ignorados + " ignorados";
+    if (cortados) msg += "; o diário guarda os " + FILLS_MAX + " mais recentes";
+    toast(msg + ".", 6500);
+  }
+  if (ui.fillCsv) {
+    ui.fillCsv.addEventListener("change", function () {
+      var arquivo = ui.fillCsv.files && ui.fillCsv.files[0];
+      ui.fillCsv.value = "";
+      if (!arquivo || typeof FileReader !== "function") return;
+      if (arquivo.size > 5 * 1024 * 1024) {
+        toast("Arquivo grande demais (máximo 5 MB)");
+        return;
+      }
+      var leitor = new FileReader();
+      leitor.onload = function () { importarCsvDiario(String(leitor.result || "")); };
+      leitor.onerror = function () { toast("Não foi possível ler o arquivo"); };
+      leitor.readAsText(arquivo, "utf-8");
+    });
+  }
+
+  // ---------------------------------------------------------------- v6.2: lembrete de backup
+  var BACKUP_EM_KEY = "ac.v1.backup-em";
+  var BACKUP_ADIADO_KEY = "ac.v1.backup-adiado";
+
+  function renderLembreteBackup() {
+    if (!ui.backupLembrete) return;
+    var itens = [];
+    try {
+      (fills || []).forEach(function (f) { itens.push(f.ts); });
+      (histEntries || []).forEach(function (h) { itens.push(h.ts); });
+    } catch (e) { /* listas ainda não carregadas */ }
+    var lembrar = AC.lembrarBackup({
+      ultimoBackup: Number(safeGet(BACKUP_EM_KEY)) || 0,
+      adiadoAte: Number(safeGet(BACKUP_ADIADO_KEY)) || 0,
+      itens: itens,
+      agora: Date.now()
+    });
+    if (!lembrar) {
+      ui.backupLembrete.hidden = true;
+      return;
+    }
+    ui.backupLembreteTxt.textContent = (lembrar.nunca
+      ? "Você ainda não salvou um backup. "
+      : "Seu último backup tem " + lembrar.dias + " dias. ")
+      + "Sem conta, o backup é o único jeito de não perder o diário e o histórico se trocar de celular.";
+    ui.backupLembrete.hidden = false;
+  }
+  if (ui.backupAgora) ui.backupAgora.addEventListener("click", exportarBackup);
+  if (ui.backupDepois) ui.backupDepois.addEventListener("click", function () {
+    safeSet(BACKUP_ADIADO_KEY, String(Date.now() + 7 * 86400000));
+    renderLembreteBackup();
+  });
+
   // ---------------------------------------------------------------- init
   loadState();
+  aplicarMistura();
+  renderAvisos();
   applyTheme();
   // Sincroniza o estado da máscara com o que veio do localStorage.
   setPriceDigits(ui.gas, ui.gas.value);
@@ -3976,6 +4709,15 @@
   // Atalhos do manifest: ./?modo=preciso ou ./?modo=rapido
   try {
     var params = new URLSearchParams(location.search);
+    // v6.2: páginas estáticas por cidade abrem o app com ?uf=SP&cidade=Campinas.
+    var qsUf = String(params.get("uf") || "").toUpperCase();
+    if (/^[A-Z]{2}$/.test(qsUf)) {
+      safeSet(UF_KEY, qsUf);
+      safeSet(CITY_KEY, JSON.stringify({ uf: qsUf, nome: String(params.get("cidade") || "").slice(0, 60) }));
+      params.delete("uf");
+      params.delete("cidade");
+      history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash);
+    }
     var qsMode = params.get("modo");
     if (qsMode === "preciso" || qsMode === "rapido") {
       state.mode = qsMode === "preciso" ? "precise" : "fast";
@@ -3994,6 +4736,8 @@
   loadFills();
   renderFills();
   loadPrices();
+  loadCalendario();
+  renderLembreteBackup();
   var active = activeVehicle();
   if (active) {
     ui.gasKmL.value = AC.toInputValue(active.gasKmL);

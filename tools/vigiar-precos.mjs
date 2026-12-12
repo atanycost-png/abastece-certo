@@ -9,8 +9,12 @@
  *   problema = nao  → fechar alertas abertos (com `resumo`);
  *   problema = ''   → não mexer em nada.
  *
- * Zero dependências. A decisão fica em `avaliarSaude`, testada em
- * `tools/test-prices.mjs`.
+ * Também vigia o prazo da mistura vigente no `avisos.json` (E32 etc.):
+ *   mistura_problema = sim → faltam 7 dias ou menos (ou já venceu);
+ *   mistura_problema = nao → prazo longe (ou sem prazo): fecha o lembrete.
+ *
+ * Zero dependências. As decisões ficam em `avaliarSaude` e `avaliarMistura`,
+ * testadas em `tools/test-prices.mjs`.
  */
 
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -81,6 +85,58 @@ export function avaliarSaude({ evento, conclusao = '', execucaoUrl = '', semana,
   return { problema: '', motivo: '', resumo };
 }
 
+/** "2027-01-27" → "27/01/2027". */
+function dataBR(iso) {
+  const [a, m, d] = String(iso).split('-');
+  return `${d}/${m}/${a}`;
+}
+
+/**
+ * Lembrete do prazo da mistura (avisos.json → mistura.ate).
+ * Conta os dias no fuso de Brasília (UTC−3), dia do prazo incluído.
+ * @param {object} p
+ * @param {{nome?:string, ate?:string}|null} p.mistura
+ * @param {number} [p.antecedenciaDias]
+ * @param {Date}   [p.agora]
+ * @returns {{problema: 'sim'|'nao'|'', motivo: string, resumo: string, restantes: number|null}}
+ */
+export function avaliarMistura({ mistura, antecedenciaDias = 7, agora = new Date() }) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(mistura?.ate || ''));
+  if (!m) {
+    return { problema: 'nao', motivo: '', resumo: 'avisos.json sem prazo de mistura.', restantes: null };
+  }
+  const nome = mistura.nome || 'a mistura';
+  const prazo = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const brasilia = new Date(agora.getTime() - 3 * 3_600_000);
+  const hoje = Date.UTC(brasilia.getUTCFullYear(), brasilia.getUTCMonth(), brasilia.getUTCDate());
+  const restantes = Math.round((prazo - hoje) / DIA_MS);
+  const resumo = `${nome} com prazo até ${dataBR(mistura.ate)} (${restantes} ${Math.abs(restantes) === 1 ? 'dia' : 'dias'}).`;
+  if (restantes > antecedenciaDias) return { problema: 'nao', motivo: '', resumo, restantes };
+
+  const quando = restantes > 0
+    ? `vence em ${restantes} ${restantes === 1 ? 'dia' : 'dias'} (${dataBR(mistura.ate)})`
+    : restantes === 0
+      ? `vence hoje (${dataBR(mistura.ate)})`
+      : `venceu há ${-restantes} ${restantes === -1 ? 'dia' : 'dias'} (${dataBR(mistura.ate)})`;
+  const motivo = `A gasolina ${nome} ${quando}. O app usa esse prazo para avisar os usuários.
+
+**O que fazer:** conferir no site da ANP ou do MME se a mistura foi prorrogada ou mudou.
+- Prorrogada: trocar \`mistura.ate\` no \`avisos.json\` pela nova data.
+- Mudou (ex.: volta ao E30): trocar \`nome\`, \`limite\` (E30 = 71), \`faixa\`, \`desde\`, \`ate\`, \`norma\` e \`fonte\`.
+
+Basta editar o arquivo no GitHub: o app publicado lê o avisos.json sem precisar de versão nova.
+Este lembrete fecha sozinho quando o prazo ficar a mais de ${antecedenciaDias} dias.`;
+  return { problema: 'sim', motivo, resumo, restantes };
+}
+
+function lerMistura(caminho) {
+  try {
+    return JSON.parse(readFileSync(caminho, 'utf8'))?.mistura ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function lerSemana(caminho) {
   try {
     const precos = JSON.parse(readFileSync(caminho, 'utf8'));
@@ -120,4 +176,14 @@ if (executadoDiretamente()) {
   escreverSaida('problema', resultado.problema);
   escreverSaida('motivo', resultado.motivo);
   escreverSaida('resumo', resultado.resumo);
+
+  const mistura = avaliarMistura({
+    mistura: lerMistura(join(RAIZ, 'avisos.json')),
+    antecedenciaDias: Number(process.env.ANTECEDENCIA_MISTURA) || 7,
+  });
+  console.log(mistura.resumo);
+  console.log(`Mistura: ${mistura.problema === 'sim' ? 'lembrar' : 'em dia'}`);
+  escreverSaida('mistura_problema', mistura.problema);
+  escreverSaida('mistura_motivo', mistura.motivo);
+  escreverSaida('mistura_resumo', mistura.resumo);
 }

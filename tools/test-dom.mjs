@@ -2151,8 +2151,9 @@ test("v3 preços: precos.json carrega, mostra semana/valores e cacheia", async (
   const env = bootOnline();
   await env.flush();
   await env.flush();
-  eq(env.fetchCalls.length, 1, "um fetch no init");
-  eq(env.fetchCalls[0].url, "./precos.json", "busca o arquivo do próprio site");
+  const precosCalls = env.fetchCalls.filter((c) => c.url === "./precos.json");
+  eq(precosCalls.length, 1, "um fetch do precos.json no init");
+  ok(env.fetchCalls.every((c) => c.url.indexOf("./") === 0), "só busca arquivos do próprio site");
   const ref = env.html("priceRef");
   includes(ref, "Referência ANP", "bloco de referência");
   includes(ref, WEEK_LABEL, "semana formatada");
@@ -2833,6 +2834,189 @@ test("preços por posto: gasolina ausente fica no fim e só o par completo pode 
   env.fire(lista, "click", { target: lista.querySelector("[data-city-price]") });
   eq(env.$("gas").value, "6,30");
   eq(env.$("eta").value, "4,10");
+});
+
+test("preços por posto: selo do PMQC aparece só no posto reprovado", async () => {
+  const medias = JSON.parse(readFileSync(join(ROOT, "precos.json"), "utf8"));
+  const postos = {
+    semana: medias.semana,
+    qualidade: { fonte: "ANP — PMQC", meses: ["2026-11", "2026-10"] },
+    postos: [
+      ["São Paulo", "Posto limpo", "", "", 6.3, 4.1],
+      ["São Paulo", "Posto reprovado", "", "", 6.2, 4.0, "2026-09"],
+      ["São Paulo", "Posto lixo", "", "", 6.4, 4.2, "<b>x</b>"]
+    ]
+  };
+  const env = boot({ fetchImpl: (url) => jsonResponse(url.endsWith("/SP.json") ? postos : medias) });
+  await sleep(0);
+  const ref = env.$("priceRef");
+  const uf = ref.querySelector("#refUf");
+  uf.value = "SP";
+  env.fire(ref, "change", { target: uf });
+  const cidade = ref.querySelector("#refCity");
+  cidade.value = "São Paulo";
+  env.fire(ref, "change", { target: cidade });
+  env.fire(env.$("cityPricesBtn"), "click", {});
+  await sleep(0);
+  const html = env.html("cityPricesList");
+  eq((html.match(/selo-pmqc/g) || []).length, 1);
+  includes(html, "fora da especificação no teste de qualidade da ANP (09/2026)");
+  ok(html.indexOf("Posto reprovado") < html.indexOf("09/2026"));
+  ok(html.indexOf("<b>x</b>") < 0);
+  includes(env.text("cityPricesHint"), "PMQC, últimos 2 meses");
+});
+
+// ==========================================================================
+// Q. v6.1: mistura vigente e avisos vindos do avisos.json
+// ==========================================================================
+const CAL_E30 = {
+  mistura: { nome: "E30", limite: 71, faixa: "70–72%", desde: "2020-01-01", ate: "2099-12-31", norma: "teste" },
+  avisos: [
+    { id: "aviso-teste", texto: "Aviso de teste <b>sem HTML</b>", desde: "2020-01-01", ate: "2099-12-31", link: "https://example.com/x" },
+    { id: "aviso-futuro", texto: "Ainda não", desde: "2099-01-01" }
+  ]
+};
+function bootCal(cal, extra) {
+  return boot(Object.assign({
+    fetchImpl: (url) => jsonResponse(url === "./avisos.json" ? cal : PRICES_FIXTURE)
+  }, extra || {}));
+}
+
+test("v6.1 mistura: o app busca ./avisos.json", async () => {
+  const env = bootCal(CAL_E30);
+  await env.flush();
+  await env.flush();
+  eq(env.fetchCalls.filter((c) => c.url === "./avisos.json").length, 1, "um fetch do avisos.json");
+});
+
+test("v6.1 mistura: sem avisos.json, vale a cópia embutida (E32 · 72%)", () => {
+  const env = boot();
+  const atual = env.$("presetAtual");
+  eq(atual.getAttribute("data-t"), "72");
+  includes(atual.innerHTML, "E32 · atual");
+  includes(env.$("helpMistura").textContent, "27/01/2027", "prazo do E32 no texto de ajuda");
+  eq(env.$("presetE30").hidden, false, "botão do E30 visível enquanto o atual é E32");
+});
+
+test("v6.1 mistura: quem segue o preset atual passa para a nova mistura", async () => {
+  const env = bootCal(CAL_E30);
+  await env.flush();
+  await env.flush();
+  const atual = env.$("presetAtual");
+  eq(atual.getAttribute("data-t"), "71", "preset atual vira 71");
+  includes(atual.innerHTML, "E30 · atual");
+  eq(env.$("presetE30").hidden, true, "botão duplicado do E30 some");
+  eq(env.$("threshold").value, "71", "limite acompanhou a mistura");
+  eq(env.saved().threshold, 71, "limite salvo");
+  eq(env.saved().segueMistura, true, "continua seguindo a mistura");
+  ok(env.storage.get("ac.v1.calendario"), "avisos.json fica em cache para uso offline");
+});
+
+test("v6.1 mistura: limite escolhido pelo usuário não muda sozinho", async () => {
+  const env = bootCal(CAL_E30, {
+    storage: { "ac.v2": JSON.stringify({ mode: "fast", threshold: 74, gas: "", eta: "", segueMistura: false }) }
+  });
+  await env.flush();
+  await env.flush();
+  eq(env.$("threshold").value, "74", "limite personalizado preservado");
+  eq(env.$("presetAtual").getAttribute("data-t"), "71", "preset atual atualizado mesmo assim");
+});
+
+test("v6.1 mistura: clicar no preset atual volta a seguir a mistura", () => {
+  const env = boot({ storage: { "ac.v2": JSON.stringify({ mode: "fast", threshold: 70, gas: "", eta: "", segueMistura: false }) } });
+  env.clickDelegated("presets", "#presetAtual");
+  eq(env.saved().segueMistura, true);
+  eq(env.saved().threshold, 72);
+});
+
+test("v6.1 avisos: aviso vigente aparece escapado, com fonte, e some ao dispensar", async () => {
+  const env = bootCal(CAL_E30);
+  await env.flush();
+  await env.flush();
+  eq(env.$("avisos").hidden, false, "faixa de avisos visível");
+  const html = env.html("avisos");
+  includes(html, "&lt;b&gt;sem HTML&lt;/b&gt;", "texto escapado");
+  includes(html, 'href="https://example.com/x"', "link da fonte");
+  notIncludes(html, "Ainda não", "aviso futuro não aparece");
+  env.clickDelegated("avisos", 'button[data-aviso="aviso-teste"]');
+  eq(env.$("avisos").hidden, true, "dispensado");
+  includes(env.storage.get("ac.v1.avisos-vistos"), "aviso-teste", "dispensa lembrada");
+});
+
+test("v6.1 avisos: mistura vencida gera aviso e o texto de ajuda avisa", async () => {
+  const vencida = { mistura: { nome: "E32", limite: 72, desde: "2020-01-01", ate: "2020-06-28" }, avisos: [] };
+  const env = bootCal(vencida);
+  await env.flush();
+  await env.flush();
+  includes(env.html("avisos"), "tinha prazo até 28/06/2020", "aviso de mistura vencida");
+  includes(env.$("helpMistura").textContent, "já passou", "ajuda avisa do prazo vencido");
+});
+
+test("v6.1 avisos: avisos.json inválido é ignorado sem erro", async () => {
+  const env = boot({ fetchImpl: (url) => (url === "./avisos.json" ? { body: "{lixo", status: 200 } : jsonResponse(PRICES_FIXTURE)) });
+  await env.flush();
+  await env.flush();
+  eq(env.$("presetAtual").getAttribute("data-t"), "72", "segue com a cópia embutida");
+  eq(env.$("avisos").hidden, true);
+});
+
+// ==========================================================================
+// R. v6.2: zona do carro, vale ir ao posto, lembrete de backup
+// ==========================================================================
+test("v6.2 zona: índice entre 69% e 75% convida para o modo preciso", () => {
+  const env = boot();
+  env.input("gas", "6,00");
+  env.input("eta", "4,32");
+  includes(env.html("resultOut"), "depende do seu carro", "nota da zona");
+  env.clickDelegated("resultOut", '[data-action="preciso"]');
+  eq(env.$("panel-precise").hidden, false, "abriu o modo preciso");
+});
+
+test("v6.2 zona: fora da faixa não mostra a nota", () => {
+  const env = boot();
+  env.input("gas", "6,00");
+  env.input("eta", "3,60");
+  notIncludes(env.html("resultOut"), "depende do seu carro");
+});
+
+test("v6.2 desvio: calcula se vale ir até o posto", () => {
+  const env = boot();
+  includes(env.$("desvioOut").textContent, "Preencha");
+  env.input("desvioAqui", "6,49");
+  env.input("desvioLa", "6,29");
+  env.input("desvioKm", "3");
+  const txt = env.$("desvioOut").textContent;
+  includes(txt, "Vale ir", "usa 40 L e 10 km/L dos placeholders");
+  includes(txt, "R$ 8,00", "economia no abastecimento");
+  env.input("desvioKm", "30");
+  includes(env.$("desvioOut").textContent, "Não vale");
+});
+
+test("v6.2 backup: lembra quando o diário tem dados antigos sem backup", () => {
+  const velho = Date.now() - 40 * 86400000;
+  const env = boot({ storage: { "ac.v3.history": JSON.stringify([{ ts: velho, gas: 5.89, eta: 3.99, pct: 67.7, threshold: 72, verdict: "etanol", mode: "fast" }]) } });
+  eq(env.$("backupLembrete").hidden, false, "lembrete visível");
+  includes(env.$("backupLembreteTxt").textContent, "ainda não salvou");
+  env.fire(env.$("backupDepois"), "click");
+  eq(env.$("backupLembrete").hidden, true, "adiado some");
+  ok(Number(env.storage.get("ac.v1.backup-adiado")) > Date.now(), "adiamento salvo");
+});
+
+test("v6.2 backup: sem dados não lembra", () => {
+  const env = boot();
+  eq(env.$("backupLembrete").hidden, true);
+});
+
+test("v6.2 páginas: ?uf=SP&cidade=Campinas abre o app com a cidade escolhida", async () => {
+  const data = JSON.parse(JSON.stringify(PRICES_FIXTURE));
+  data.municipios = { SP: { "São Paulo": [6.12, 4.35], Campinas: [5.98, 4.1] } };
+  const env = boot({ search: "?uf=sp&cidade=Campinas", fetchImpl: (url) => jsonResponse(url === "./precos.json" ? data : {}) });
+  await env.flush();
+  await env.flush();
+  eq(env.storage.get("ac.uf"), "SP", "UF lembrada");
+  eq(JSON.parse(env.storage.get("ac.cidade")).nome, "Campinas", "cidade lembrada");
+  includes(env.html("priceRef"), "Campinas", "referência mostra a cidade");
+  ok(env.location.search.indexOf("uf=") === -1, "parâmetros saem da URL");
 });
 
 // ==========================================================================

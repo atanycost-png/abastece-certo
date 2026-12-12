@@ -781,6 +781,199 @@ test("manifest e ícones são referenciados com caminho relativo", () => {
   includes(html, 'href="./icons/apple-touch-icon.png"');
 });
 
+// ------------------------------------------------------------------ v6.1 mistura e avisos
+section("Mistura vigente e avisos (avisos.json)");
+const CAL_OK = {
+  mistura: { nome: "E32", limite: 72, faixa: "71–73%", desde: "2026-08-01", ate: "2027-01-27", fonte: "https://gov.br/x" },
+  avisos: [
+    { id: "a1", texto: "  Texto   com espaços ", desde: "2026-12-28", ate: "2027-01-20" },
+    { id: "Inválido!", texto: "id ruim" },
+    { id: "a2", texto: "" },
+    { id: "a3", texto: "data ruim", desde: "28/12/2026" },
+    { id: "a4", texto: "sem datas", link: "javascript:alert(1)" }
+  ]
+};
+test("dataBR formata e rejeita datas impossíveis", () => {
+  eq(AC.dataBR("2027-01-27"), "27/01/2027");
+  eq(AC.dataBR("2027-02-30"), "");
+  eq(AC.dataBR(null), "");
+});
+test("normalizarCalendario valida mistura e avisos", () => {
+  const c = AC.normalizarCalendario(CAL_OK);
+  eq(c.mistura.nome, "E32");
+  eq(c.mistura.limite, 72);
+  eq(c.mistura.ate, "2027-01-27");
+  eq(c.avisos.length, 2, "só a1 e a4 passam");
+  eq(c.avisos[0].texto, "Texto com espaços");
+  eq(c.avisos[1].link, "", "link não-https é descartado");
+});
+test("normalizarCalendario descarta mistura inválida e lixo", () => {
+  isNull(AC.normalizarCalendario(null));
+  isNull(AC.normalizarCalendario([]));
+  isNull(AC.normalizarCalendario({ mistura: { nome: "E32", limite: 120 } }));
+  isNull(AC.normalizarCalendario({ mistura: { nome: "gasolina", limite: 72 } }));
+  isNull(AC.normalizarCalendario({ mistura: { nome: "E32", limite: 72, ate: "logo" } }));
+  eq(AC.normalizarCalendario({ mistura: { nome: "E30", limite: 71, ate: "" } }).mistura.ate, "", "ate vazio = sem prazo");
+  const so = AC.normalizarCalendario({ avisos: [{ id: "x", texto: "y" }] });
+  isNull(so.mistura);
+  eq(so.avisos.length, 1);
+});
+test("statusMistura: vigente até o último dia, vencida no dia seguinte", () => {
+  const m = AC.normalizarCalendario(CAL_OK).mistura;
+  eq(AC.statusMistura(m, new Date("2027-01-20T12:00:00")).estado, "vigente");
+  eq(AC.statusMistura(m, new Date("2027-01-20T12:00:00")).diasRestantes, 7);
+  eq(AC.statusMistura(m, new Date("2027-01-27T23:00:00")).estado, "vigente");
+  eq(AC.statusMistura(m, new Date("2027-01-28T08:00:00")).estado, "vencida");
+  eq(AC.statusMistura({ nome: "E30", limite: 71, ate: "" }, new Date()).estado, "vigente");
+  eq(AC.statusMistura(null).estado, "desconhecida");
+});
+test("avisosAtivos respeita a janela de datas e as dispensas", () => {
+  const c = AC.normalizarCalendario(CAL_OK);
+  const ids = (d, vistos) => AC.avisosAtivos(c, new Date(d), vistos).map((a) => a.id).join(",");
+  eq(ids("2026-12-20T12:00:00"), "a4", "antes da janela só o aviso sem datas");
+  eq(ids("2026-12-28T12:00:00"), "a1,a4", "no primeiro dia");
+  eq(ids("2027-01-20T12:00:00"), "a1,a4", "no último dia");
+  eq(ids("2027-01-21T12:00:00"), "a4", "depois da janela");
+  eq(ids("2027-01-10T12:00:00", ["a1"]), "a4", "aviso dispensado some");
+});
+test("avisosAtivos cria aviso quando a mistura passa do prazo", () => {
+  const c = AC.normalizarCalendario(CAL_OK);
+  const lista = AC.avisosAtivos(c, new Date("2027-02-01T12:00:00"), []);
+  eq(lista[0].id, "mistura-vencida-2027-01-27");
+  eq(lista[0].tipo, "mistura");
+  includes(lista[0].texto, "E32 tinha prazo até 27/01/2027");
+  eq(AC.avisosAtivos(c, new Date("2027-02-01T12:00:00"), ["mistura-vencida-2027-01-27"]).length, 1, "só o a4 depois de dispensar");
+});
+
+// ------------------------------------------------------------------ v6.2 dicas e contas extras
+section("Zona do carro, vale ir ao posto, backup e safra");
+test("naZonaDoCarro: 69% a 75% inclusive", () => {
+  eq(AC.naZonaDoCarro(68.9), false);
+  eq(AC.naZonaDoCarro(69), true);
+  eq(AC.naZonaDoCarro(72.4), true);
+  eq(AC.naZonaDoCarro(75), true);
+  eq(AC.naZonaDoCarro(75.1), false);
+  eq(AC.naZonaDoCarro(NaN), false);
+});
+test("valeIrAoPosto: economia menos custo do desvio", () => {
+  const r = AC.valeIrAoPosto({ precoAqui: "6,49", precoLa: "6,29", distanciaKm: "3", litros: "40", kmL: "10" });
+  close(r.economiaTanque, 8, 1e-9, "40 L × R$ 0,20");
+  close(r.custoDesvio, 0.6 * 6.29, 1e-9, "6 km ÷ 10 km/L × R$ 6,29");
+  eq(r.veredito, "vale");
+  close(r.distMax, 8 * 10 / (2 * 6.29), 1e-9, "distância de empate");
+});
+test("valeIrAoPosto: longe demais não vale; quase igual é empate", () => {
+  eq(AC.valeIrAoPosto({ precoAqui: 6.49, precoLa: 6.39, distanciaKm: 15, litros: 30, kmL: 10 }).veredito, "nao");
+  eq(AC.valeIrAoPosto({ precoAqui: 6.49, precoLa: 6.48, distanciaKm: 0.5, litros: 40, kmL: 10 }).veredito, "empate");
+  eq(AC.valeIrAoPosto({ precoAqui: 6.29, precoLa: 6.49, distanciaKm: 1, litros: 40, kmL: 10 }).distMax, 0, "lá é mais caro");
+});
+test("valeIrAoPosto: entradas inválidas dão null", () => {
+  isNull(AC.valeIrAoPosto({ precoAqui: "abc", precoLa: 6, distanciaKm: 1, litros: 40, kmL: 10 }));
+  isNull(AC.valeIrAoPosto({ precoAqui: 6, precoLa: 6, distanciaKm: 500, litros: 40, kmL: 10 }));
+  isNull(AC.valeIrAoPosto({ precoAqui: 6, precoLa: 6, distanciaKm: 1, litros: 0, kmL: 10 }));
+  isNull(AC.valeIrAoPosto({ precoAqui: 6, precoLa: 6, distanciaKm: 1, litros: 40, kmL: 100 }));
+  isNull(AC.valeIrAoPosto(null));
+});
+test("lembrarBackup: só lembra com dado novo e 30 dias", () => {
+  const D = 86400000, agora = Date.UTC(2027, 0, 31);
+  isNull(AC.lembrarBackup({ itens: [], agora }), "sem dados");
+  isNull(AC.lembrarBackup({ itens: [agora - 10 * D], agora }), "dado de 10 dias");
+  const nunca = AC.lembrarBackup({ itens: [agora - 40 * D, agora - D], agora });
+  eq(nunca.nunca, true); eq(nunca.novos, 2); eq(nunca.dias, 40);
+  isNull(AC.lembrarBackup({ ultimoBackup: agora - 40 * D, itens: [agora - 50 * D], agora }), "tudo já salvo");
+  eq(AC.lembrarBackup({ ultimoBackup: agora - 35 * D, itens: [agora - D], agora }).dias, 35);
+  isNull(AC.lembrarBackup({ ultimoBackup: agora - 35 * D, itens: [agora - D], agora, adiadoAte: agora + D }), "adiado");
+});
+test("dicaSazonal: entressafra de dezembro a março, safra em abril", () => {
+  includes(AC.dicaSazonal(new Date(2026, 11, 12)), "Entressafra");
+  includes(AC.dicaSazonal(new Date(2027, 2, 31)), "Entressafra");
+  includes(AC.dicaSazonal(new Date(2027, 3, 10)), "abril");
+  eq(AC.dicaSazonal(new Date(2027, 6, 1)), "");
+});
+
+// ------------------------------------------------------------------ v6.2 importar CSV
+section("Importar CSV do Drivvo e do Fuelio");
+const DRIVVO_CSV = [
+  '\uFEFF"##Refuelling"' + ',""'.repeat(29),
+  '"Odômetro (km)","Data","Combustível","Preço / L","Valor total","Volume","Completou o tanque","Segundo combustível","Preço / L","Valor total","Volume","Completou o tanque 2","Terceiro combustível","Preço / L","Valor total","Volume","Completou o tanque 3","Média","Distância","Tipo de recarga","Bateria inicial (%)","Bateria final (%)","Duração (min)","Posto de combustível","Motorista","Motivo","Forma de pagamento","Observação","Desconto","Veiculo"',
+  '"45320","2026-10-01 08:30","Gasolina comum","6.49","259.6","40","Sim","","","","","","","","","","","","","","","","","Posto A","","","","linha 1\nlinha 2","","Onix"',
+  '"45800","2026-10-15 18:00","Etanol","4.19","167.6","40","Sim","","","","","","","","","","","","","","","","","Posto ""B""","","","","","","Onix"',
+  '"46200","2026-10-29 07:10","Diesel S10","6.10","100","16","Não","","","","","","","","","","","","","","","","","","","","","","","Onix"',
+  '"9000","2026-10-02","Gasolina","6.00","60","10","Sim","","","","","","","","","","","","","","","","","","","","","","","Moto"',
+  '"##Service","","",""'
+].join("\r\n");
+const FUELIO_CSV = [
+  '"## Vehicle"',
+  '"Name","Description","DistUnit","FuelUnit"',
+  '"Carro","","0","0"',
+  '"## Log"',
+  '"Data","Odo (km)","Fuel (litres)","Full","Price (optional)","km/l (optional)","latitude (optional)","longitude (optional)","City (optional)","Notes (optional)","Missed","TankNumber","FuelType","VolumePrice","StationID (optional)"',
+  '"2026-11-01 10:00","12000","35,5","1","230,75","0","","","Posto Centro","","0","1","100","6,50","0"',
+  '"2026-11-12 10:00","12420","30","2","0","0","","","","","0","1","100","0","0"',
+  '"2026-11-20 10:00","12700","20","0","0","0","","","","","0","1","100","0","0"',
+  '"## CostCategories"',
+  '"CostTypeID","Name"'
+].join("\n");
+test("lerCsv: aspas, aspas dobradas, quebra de linha e ponto e vírgula", () => {
+  const l = AC.lerCsv('a;"b;c";"d ""e"""\n"f\ng";h');
+  eq(l.length, 2);
+  eq(l[0][1], "b;c");
+  eq(l[0][2], 'd "e"');
+  eq(l[1][0], "f\ng");
+});
+test("numeroCsv e dataCsv", () => {
+  eq(AC.numeroCsv("6.49"), 6.49);
+  eq(AC.numeroCsv("6,49"), 6.49);
+  eq(AC.numeroCsv("1.234,5"), 1234.5);
+  eq(AC.numeroCsv("45.320", true), 45320);
+  eq(AC.numeroCsv("45.320"), 45.32);
+  ok(Number.isNaN(AC.numeroCsv("abc")));
+  eq(new Date(AC.dataCsv("2026-10-01 08:30")).getHours(), 8);
+  eq(new Date(AC.dataCsv("26/05/2026")).getDate(), 26);
+  ok(Number.isNaN(AC.dataCsv("2026-02-30")));
+});
+test("lerCsvAbastecimentos: Drivvo", () => {
+  const r = AC.lerCsvAbastecimentos(DRIVVO_CSV);
+  eq(r.origem, "drivvo");
+  eq(r.veiculo, "Onix", "veículo com mais registros");
+  eq(r.veiculos, 2);
+  eq(r.registros.length, 2, "diesel fica de fora");
+  eq(r.ignorados, 2, "diesel + moto");
+  eq(r.registros[0].fuel, "gasolina");
+  eq(r.registros[0].price, 6.49);
+  eq(r.registros[0].fullTank, true);
+  eq(r.registros[1].fuel, "etanol");
+  eq(r.registros[1].station, 'Posto "B"');
+});
+test("lerCsvAbastecimentos: Fuelio usa o combustível escolhido", () => {
+  const r = AC.lerCsvAbastecimentos(FUELIO_CSV, "etanol");
+  eq(r.origem, "fuelio");
+  eq(r.registros.length, 3);
+  eq(r.registros[0].fuel, "etanol");
+  eq(r.registros[0].liters, 35.5);
+  eq(r.registros[0].price, 6.5, "VolumePrice é o preço por litro");
+  eq(r.registros[0].station, "Posto Centro");
+  eq(r.registros[1].fullTank, true, "Full=2 conta como cheio");
+  eq(r.registros[2].fullTank, false);
+  isNull(r.registros[1].price, "preço 0 = sem preço");
+});
+test("lerCsvAbastecimentos: recusa arquivo desconhecido e Fuelio em milhas", () => {
+  ok(AC.lerCsvAbastecimentos("a,b,c\n1,2,3").erro);
+  ok(AC.lerCsvAbastecimentos('"## Log"\n"Data","Odo (mi)","Fuel (gal)"\n"2026-01-01","1","1"').erro.includes("milhas"));
+});
+test("juntarAbastecimentos: ordena, tira repetidos e encadeia", () => {
+  let n = 0;
+  const id = () => "i" + (++n);
+  const atuais = [{ id: "a1", fuel: "gasolina", liters: 40, odometer: 45320, km: 0, fullTank: true, previousId: null, endsSegment: false, ts: 1 }];
+  const r = AC.juntarAbastecimentos(atuais, AC.lerCsvAbastecimentos(DRIVVO_CSV).registros, id);
+  eq(r.repetidos, 1, "45320 / 40 L já existia");
+  eq(r.lista.length, 2);
+  eq(r.lista[1].km, 480);
+  eq(r.lista[1].previousId, "a1");
+  const fu = AC.juntarAbastecimentos([], AC.lerCsvAbastecimentos(FUELIO_CSV, "gasolina").registros, id);
+  eq(AC.measuredFillKm(fu.lista, 1), 420, "dois tanques cheios seguidos medem consumo");
+});
+
 // ------------------------------------------------------------------ resumo
 process.stdout.write(`\n${"=".repeat(60)}\n`);
 if (failed === 0) {

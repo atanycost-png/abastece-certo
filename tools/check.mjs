@@ -211,6 +211,26 @@ check("precos.json está no precache do service worker", () => {
   assert(read("sw.js").includes('"./precos.json"'), "precos.json fora do PRECACHE");
 });
 
+// avisos.json é editado à mão (mistura vigente + avisos). Um erro de digitação
+// não quebra o app (ele ignora o que não valida), mas deve falhar aqui.
+check("avisos.json é válido e nada nele é descartado pelo app", () => {
+  assert(existsSync(join(ROOT, "avisos.json")), "avisos.json não encontrado");
+  const cal = JSON.parse(read("avisos.json"));
+  const core = html.match(/\/\* CORE-START \*\/([\s\S]*?)\/\* CORE-END \*\//);
+  assert(core, "bloco CORE não encontrado no index.html");
+  const ctx = {};
+  vm.runInNewContext(core[1] + "\nthis.AC = AC;", ctx);
+  const norm = ctx.AC.normalizarCalendario(cal);
+  assert(norm && norm.mistura, "mistura ausente ou inválida (nome tipo E32, limite 55–85, datas AAAA-MM-DD)");
+  const total = Array.isArray(cal.avisos) ? cal.avisos.length : 0;
+  assert(norm.avisos.length === total,
+    `${total - norm.avisos.length} aviso(s) inválido(s): id só com a-z, 0-9 e hífen; texto não vazio; datas AAAA-MM-DD; no máximo 5`);
+});
+check("avisos.json: buscado na mesma origem e no precache", () => {
+  assert(/fetch\("\.\/avisos\.json"/.test(html), "fetch relativo de avisos.json ausente");
+  assert(read("sw.js").includes('"./avisos.json"'), "avisos.json fora do PRECACHE");
+});
+
 // --------------------------------------------------------------------- HTML
 section("Integridade do index.html");
 // Para as checagens de marcação, ignora o conteúdo dos <script>: strings e
@@ -337,8 +357,11 @@ check("diferença do empate é arredondada (sem ruído de float)", () => {
 
 // ------------------------------------------------------- orçamento de tamanho
 section("Orçamento de tamanho");
-check("index.html permanece autocontido (< 180 KB, ~45 KB gzip)", () => {
-  assert(sizeOf("index.html") < 180 * 1024, `index.html tem ${kb("index.html")}`);
+// v6.1 (avisos.json) passou de 180 KB e a v6.2 (zona do carro, desvio, backup,
+// importação de CSV) passou de 200 KB; o teto subiu para 240 KB. Continua um
+// arquivo único, ~55 KB com gzip.
+check("index.html permanece autocontido (< 240 KB, ~55 KB gzip)", () => {
+  assert(sizeOf("index.html") < 240 * 1024, `index.html tem ${kb("index.html")}`);
 });
 check("sw.js pequeno (< 20 KB)", () => {
   assert(sizeOf("sw.js") < 20 * 1024, `sw.js tem ${kb("sw.js")}`);

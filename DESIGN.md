@@ -12,83 +12,92 @@
 - Restrições **inegociáveis**: arquivo único (`index.html`), zero dependências, zero build, fontes do
   sistema (nenhuma webfont/CDN), funciona em `file://` e offline, instalável como PWA.
 
-## 2. Direção visual (v4, escolhida)
+## 2. Direção visual (v6, escolhida em 12/12/2026)
 
-**"App nativo limpo"** — base: Energy Plus (GS Caltex).
-
-Sensação de referência: app de banco/pagamento bem-feito — claro, calmo, com um acento de cor e números
-grandes. Nada de papel, revista ou placa; nada de "dashboard de startup".
+**"Régua visual"** — o número vira desenho. O redesenho começa do zero: nada da v4 ("App nativo limpo")
+precisa ser mantido além dos contratos da seção 11. Canvas de referência com as 4 direções avaliadas e a
+escolhida: <https://claude.ai/artifact/PYRTAerYFWnNqfcktoGHk9>.
 
 Princípios:
 
-1. **Fundo neutro, cartões brancos.** Fundo cinza-claro, cartões com raio de 16 px e sombra quase invisível.
-2. **Um acento.** Verde é a cor de ação e do etanol; azul identifica a gasolina; âmbar só para atenção.
-3. **Números são o conteúdo.** Valores grandes, tabulares, alinhados à direita; rótulos pequenos e cinzas.
-4. **Uma decisão por tela.** Preços → veredito → comparação → histórico → educação.
-5. **Escuro de verdade.** O tema escuro tem tokens próprios (não é inversão), com contraste AA nos dois.
+1. **A régua é o herói.** Uma régua horizontal de 50% a 100% mostra onde o etanol está em relação à
+   gasolina e onde fica o limite. Quem não lê o número entende pela posição do ponto.
+2. **Duas cores, uma por combustível.** Azul = etanol, laranja = gasolina. Azul/laranja continua distinto
+   para daltônicos (verde/vermelho não). Nenhuma outra cor de destaque; âmbar e vermelho só para aviso/erro.
+3. **Números são o conteúdo.** Preços e índices grandes, tabulares, alinhados à direita nos campos.
+4. **Respostas práticas embaixo da régua.** "Etanol compensa até R$ X" e "Gasolina compensa abaixo de R$ Y":
+   o usuário leva isso para a bomba sem fazer conta.
+5. **Uma decisão por tela.** Preços → régua/veredito → limites práticos → ações. O resto (postos, diário,
+   histórico, sobre) fica em telas/abas próprias.
+6. **Escuro de verdade, em cinza azulado.** Nunca preto puro (`#000`): rastro em OLED, halo no texto e
+   cartões sem separação do fundo.
 
-## 3. Modo escuro
+## 3. Temas
 
-- **Três estados**: escuro (padrão), automático (segue o sistema) e claro. A ordem do botão é
-  escuro → automático → claro.
-- Persistido em `localStorage["ac.theme"]`; aplicado antes do primeiro paint por um script no `<head>`
-  (`data-theme` no `<html>`) para não haver flash.
-- Botão no cabeçalho (44×44 px) alterna os estados, com ícone e `aria-label` do estado atual.
-- `meta[name=theme-color]` acompanha o tema (`#0b0e14` / `#f1f4f9`).
-- Fundo/cartão escuros: `#0b0e14` / `#141926`; texto `#e8edf5`; verde `#3ddc84`.
+- **Três estados**: escuro (padrão), automático (segue o sistema) e claro; ordem do botão escuro →
+  automático → claro. Persistido em `localStorage["ac.theme"]`, aplicado no `<head>` antes do primeiro paint.
+- `meta[name=theme-color]`: `#0f131a` (escuro) / `#eef1f6` (claro).
+- No escuro, azul e laranja são clareados (não apenas invertidos) para manter AA sobre `#1a202b`.
 
 ## 4. Anti-metas (o que NÃO fazer)
 
-A v1–v3 passaram por "cara de IA" e por direções que não agradaram (papel/recibo, revista, placa). Não repetir:
-
-- fundo navy com gradiente radial e brilho no canto;
-- todos os blocos com `border-radius: 18px` e sombra difusa forte;
-- logo com gradiente azul→verde e *glow*;
-- tudo em CAIXA ALTA com `letter-spacing` largo;
-- serifada editorial, papel texturizado ou amarelo de placa como base;
-- emoji como ícone;
-- glassmorphism, neon, parallax, animação decorativa.
+- gradientes (fundo, logo, régua arco-íris), *glow*, glassmorphism, neon;
+- preto puro no tema escuro; cartões com sombra difusa forte;
+- verde/vermelho como par de decisão;
+- tudo em CAIXA ALTA, emoji como ícone, borda colorida à esquerda de cartões;
+- animação decorativa; o ponto da régua só se move quando o valor muda (≤ 200 ms).
 
 ## 5. Tipografia
 
 | Uso | Família | Peso | Tamanho |
 |---|---|---|---|
-| Título da tela | `-apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif` | 700 | 19 px |
-| Rótulos e textos | a mesma sans | 400–600 | 11–14 px |
-| Números e preços | a mesma sans, `font-variant-numeric: tabular-nums` | 700 | 30–46 px |
+| Veredito ("Etanol") | `-apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif` | 800 | 30 px |
+| Título de tela | a mesma sans | 700 | 17–19 px |
+| Preço nos campos | a mesma sans, `tabular-nums` | 700 | 26 px |
+| Números de apoio (limites, cartões) | a mesma sans, `tabular-nums` | 700 | 22 px |
+| Rótulos e textos | a mesma sans | 400–600 | 13–16 px (nunca < 12 px) |
 
-- Moeda no formato `R$ 0,00` (pt-BR), consumo `12,4 km/L`.
-- Escala: 10,5 · 11,5 · 12,5 · 13,5 · 15 · 19 · 30 · 46.
+- Moeda `R$ 0,00` (pt-BR), consumo `12,4 km/L`, índice `69,4%`.
 - Sem webfont: nada de `@import`, `@font-face` remoto ou `<link>` externo.
 
 ## 6. Cor (tokens)
 
 ```css
-:root {
-  --bg: #f1f4f9;  --bg-soft: #e6eaf1;  --card: #ffffff;  --card-2: #f9fafb;
-  --ink: #111827; --muted: #5b6472;    --faint: #8b93a3;
-  --line: #dde2ea; --line-ctrl: #cbd2dd;
-  --green: #0b8f52; --blue: #1d4ed8;   --amber: #b45309; --danger: #b42318;
-  --btn-bg: #111827; --btn-ink: #ffffff;
+:root {                         /* claro */
+  --bg: #eef1f6;  --card: #ffffff;  --card-2: #f6f8fb;
+  --ink: #0f172a; --muted: #475569; --faint: #64748b;   /* faint só sobre --card */
+  --line: #e2e8f0; --line-ctrl: #8a96a8;
+  --eta: #1e40af; --eta-solid: #1e40af; --eta-soft: #dbe4f7;
+  --gas: #c2410c; --gas-solid: #ea580c; --gas-soft: #fde4d3;
+  --warn: #b45309; --danger: #b42318;
+  --btn-bg: #1e40af; --btn-ink: #ffffff;
 }
 :root[data-theme="dark"] {
-  --bg: #0b0e14;  --bg-soft: #121826;  --card: #141926;  --card-2: #0f1420;
-  --ink: #e8edf5; --muted: #98a2b3;    --faint: #7c8698;
-  --line: #232a38; --line-ctrl: #39445a;
-  --green: #3ddc84; --blue: #60a5fa;   --amber: #fbbf24; --danger: #f87171;
-  --btn-bg: #e8edf5; --btn-ink: #0b0e14;
+  --bg: #0f131a;  --card: #1a202b;  --card-2: #222936;
+  --ink: #e8edf5; --muted: #9aa7ba; --faint: #7c8698;
+  --line: #2a3240; --line-ctrl: #646f82;
+  --eta: #8fb3ff; --eta-solid: #6b9bff; --eta-soft: #243a66;
+  --gas: #fb923c; --gas-solid: #fb923c; --gas-soft: #4a2f1f;
+  --warn: #fbbf24; --danger: #f87171;
+  --btn-bg: #6b9bff; --btn-ink: #0f131a;
 }
 ```
 
-- Contraste mínimo: **4,5:1** para texto e **3:1** para bordas/indicadores (WCAG 2.2 AA).
-- A cor nunca é o único sinal: veredito sempre tem texto e ícone.
+Contrastes conferidos (WCAG 2.2 AA): claro — ink/card 17:1, muted/bg 6,7:1, faint/card 4,8:1,
+eta/card 8,7:1, gas/card 5,2:1, line-ctrl/card 3,0:1; escuro — ink/card 13,9:1, muted/card 6,7:1,
+eta/card 7,8:1, gas/card 7,2:1, btn-ink/btn-bg 6,9:1, line-ctrl/card 3,2:1.
+
+- Texto ≥ 4,5:1; bordas de controle e indicadores ≥ 3:1.
+- A cor nunca é o único sinal: o veredito sempre tem a palavra ("Etanol"/"Gasolina"/"Empate") e a régua
+  tem rótulos "← etanol compensa · gasolina compensa →".
 
 ## 7. Layout e espaçamento
 
-- Base de 4 px; respiro entre seções de 12–16 px.
-- Contentor de 460 px, centralizado; nada de layout largo.
-- Cartões com raio de 16 px, borda transparente e sombra suave (`--shadow`).
-- Ordem de leitura: preços → veredito (herói) → comparação → histórico → educação/fontes.
+- Base de 4 px; 10 px entre cartões irmãos, 18 px entre blocos.
+- Contentor de até 460 px, centralizado. Cartões com raio de 18–24 px, sem sombra (o contraste
+  fundo/cartão separa).
+- Campos de preço em linha: bolinha da cor do combustível, rótulo, valor grande à direita; altura ≥ 64 px.
+- Ações principais no rodapé da tela, em dois botões de ≥ 52 px.
 
 ## 8. Componentes
 
@@ -106,7 +115,7 @@ A v1–v3 passaram por "cara de IA" e por direções que não agradaram (papel/r
 - **Compartilhar imagem:** cartão PNG 900×1200 desenhado em `<canvas>`, compartilhado como arquivo quando
   possível e baixado como fallback; nunca depende de serviço externo.
 - **Segmentado (abas):** trilho cinza com pílula branca/elevada no item ativo; `role=tablist` e setas.
-- **Limite:** valor grande, trilha com preenchimento verde até o limite, chips E32/E30/E25 + "seu carro".
+- **Limite:** valor grande, chips E32/E30/E25 + "seu carro"; o slider usa a mesma trilha bicolor da régua.
 - **Seletor de UF:** rótulo visível "Média oficial por estado", `select` + botão "Preencher preços" e
   médias (com faixa min–máx do Brasil) exibidas logo abaixo; a UF escolhida é lembrada.
 - **Seletor de cidade:** aparece quando a UF tem dados municipais; "Média do estado (todas as cidades)"
@@ -144,8 +153,13 @@ A v1–v3 passaram por "cara de IA" e por direções que não agradaram (papel/r
   confirmação e recarga; importar substitui os dados do aparelho.
 - **Diário com posto:** campo opcional "Posto" (com sugestões dos postos salvos); o relatório mensal ganha
   a lista "Economia por posto" e cada abastecimento mostra o preço pago por litro.
-- **Veredito:** faixa com tint da cor semântica, ícone e frase completa ("Abasteça com etanol").
-- **Gauge:** trilha fina com marca de limite e ponto do índice; sem gradiente arco-íris.
+- **Veredito:** palavra do combustível em 30 px na cor dele + "compensa por N pontos" (ou "empate técnico").
+- **Régua:** trilha de 22 px de 50% a 100%, dividida no limite (`--eta-soft` à esquerda, `--gas-soft` à
+  direita), traço do limite com rótulo "limite 72%" acima, ponto de 30 px na cor do vencedor com o índice
+  abaixo; valores fora de 50–100% prendem o ponto na ponta e mostram o valor real. `role="img"` com
+  `aria-label` completo ("Etanol a 69,4% do preço da gasolina; limite 72%").
+- **Limites práticos:** dois cartões abaixo da régua: "Etanol compensa até R$ (gasolina × limite)" e
+  "Gasolina compensa abaixo de R$ (etanol ÷ limite)".
 - **Histórico:** gráfico de linha fino, lista com data e valores tabulares; nunca mais de 50 itens.
 - **Botão de tema:** 44×44 px, circular, no cabeçalho; alterna automático/claro/escuro.
 

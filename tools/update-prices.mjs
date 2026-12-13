@@ -73,6 +73,15 @@ export const FAIXAS = {
   etanol: { min: 1, max: 9 },
 };
 
+/** Faixa plausível do GNV (R$/m³). Fica fora de PRODUTOS: é opcional no JSON. */
+export const FAIXA_GNV = { min: 1.5, max: 12 };
+
+/** O produto é GNV (gás natural veicular)? */
+export function ehGnv(texto) {
+  const nome = normalizarTexto(texto);
+  return /\bGNV\b/.test(nome) || /GAS NATURAL VEICULAR/.test(nome);
+}
+
 /** Rótulos em português para as mensagens. */
 const ROTULOS = {
   gasolinaComum: 'Gasolina comum',
@@ -710,9 +719,16 @@ export function extrairBrasil(linhas) {
   if (!todosIguais) aviso('a aba BRASIL tem mais de uma semana nas colunas DATA INICIAL/DATA FINAL; usando a primeira');
   const brasil = {};
 
+  let gnv = null;
   for (const linha of dados) {
     const chave = normalizarProduto(valorDaCelula(linha, colunas.produto));
-    if (!chave) continue;
+    if (!chave) {
+      if (gnv === null && ehGnv(valorDaCelula(linha, colunas.produto))) {
+        const media = parseNumeroPtBr(valorDaCelula(linha, colunas.media));
+        if (media !== null) gnv = arredondar2(media);
+      }
+      continue;
+    }
     if (brasil[chave]) {
       avisos.push(`produto "${chave}" aparece mais de uma vez na aba BRASIL; mantendo a primeira linha`);
       continue;
@@ -740,7 +756,7 @@ export function extrairBrasil(linhas) {
   }
   const ordenado = {};
   for (const chave of PRODUTOS) ordenado[chave] = brasil[chave];
-  return { brasil: ordenado, semana, avisos };
+  return { brasil: ordenado, semana, avisos, gnv };
 }
 
 /**
@@ -758,8 +774,16 @@ export function extrairEstados(linhas) {
   const estados = new Map();
   const naoReconhecidos = new Set();
 
+  const gnv = {};
   for (const linha of dados) {
-    const chave = normalizarProduto(valorDaCelula(linha, colunas.produto));
+    const produto = valorDaCelula(linha, colunas.produto);
+    const chave = normalizarProduto(produto);
+    if (!chave && ehGnv(produto)) {
+      const ufGnv = estadoParaUF(valorDaCelula(linha, colunas.estado));
+      const media = parseNumeroPtBr(valorDaCelula(linha, colunas.media));
+      if (ufGnv && media !== null && gnv[ufGnv] === undefined) gnv[ufGnv] = arredondar2(media);
+      continue;
+    }
     if (!chave || chave === 'gasolinaAditivada') continue;
     const uf = estadoParaUF(valorDaCelula(linha, colunas.estado));
     if (!uf) {
@@ -796,7 +820,7 @@ export function extrairEstados(linhas) {
     if (item.etanol !== undefined) saida.etanol = item.etanol;
     if (Object.keys(saida).length) ordenado[uf] = saida;
   }
-  return { estados: ordenado, semana, avisos };
+  return { estados: ordenado, semana, avisos, gnv };
 }
 
 /**
@@ -1043,6 +1067,7 @@ export function extrairPrecosDoArquivo(buffer) {
   return {
     brasil: brasil.brasil,
     estados: estados.estados,
+    gnv: { ...(brasil.gnv !== null && brasil.gnv !== undefined ? { BR: brasil.gnv } : {}), ...(estados.gnv ?? {}) },
     municipios: municipios.municipios,
     semana: brasil.semana ?? estados.semana ?? municipios.semana ?? null,
     abas: zip.nomes.filter((nome) => /^xl\/worksheets\/sheet\d+\.xml$/.test(nome)),
@@ -1091,7 +1116,7 @@ export function atualizarHistorico(anterior = [], semana, brasil = {}, estados =
     .slice(-Math.max(1, maximo));
 }
 
-export function montarPrecos({ url, semana, brasil, estados, municipios, atualizadoEm, historico } = {}) {
+export function montarPrecos({ url, semana, brasil, estados, municipios, atualizadoEm, historico, gnv } = {}) {
   const semanaNormalizada = typeof semana === 'string' ? normalizarSemana(semana) : semana;
   if (!semanaNormalizada?.inicio || !semanaNormalizada?.fim) {
     throw new Error('montarPrecos: semana ausente ou inválida');
@@ -1145,6 +1170,13 @@ export function montarPrecos({ url, semana, brasil, estados, municipios, atualiz
     brasil: brasilSaida,
     estados: estadosSaida,
   };
+  // GNV (R$/m³): opcional, "BR" + UFs; só entra o que for plausível.
+  const gnvSaida = {};
+  for (const chave of Object.keys(gnv ?? {}).sort((a, b) => (a === 'BR' ? -1 : b === 'BR' ? 1 : a.localeCompare(b)))) {
+    const valor = arredondar2(gnv[chave]);
+    if ((chave === 'BR' || UFS_VALIDAS.has(chave)) && numeroPlausivel(valor, FAIXA_GNV)) gnvSaida[chave] = valor;
+  }
+  if (Object.keys(gnvSaida).length) saida.gnv = gnvSaida;
   if (Object.keys(municipiosSaida).length) saida.municipios = municipiosSaida;
   if (Array.isArray(historico) && historico.length) saida.historico = historico;
   return saida;
@@ -1249,6 +1281,16 @@ export function validarPrecos(precos) {
 
   if (precos.municipios !== undefined) {
     erros.push(...validarMunicipios(precos.municipios));
+  }
+
+  if (precos.gnv !== undefined) {
+    if (!precos.gnv || typeof precos.gnv !== 'object' || Array.isArray(precos.gnv)) erros.push('campo "gnv" não é objeto');
+    else {
+      for (const [chave, valor] of Object.entries(precos.gnv)) {
+        if (chave !== 'BR' && !UFS_VALIDAS.has(chave)) erros.push(`gnv: chave inválida "${chave}"`);
+        else if (!numeroPlausivel(valor, FAIXA_GNV)) erros.push(`gnv.${chave} fora da faixa plausível: ${valor}`);
+      }
+    }
   }
 
   if (precos.historico !== undefined) {
@@ -1982,6 +2024,7 @@ async function executar() {
     semana,
     brasil: extraido.brasil,
     estados: extraido.estados,
+    gnv: extraido.gnv,
     municipios,
     historico,
   });

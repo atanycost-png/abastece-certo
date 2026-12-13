@@ -59,13 +59,6 @@ compacto por UF em `postos/` (27 arquivos, ~490 KB no total para ~4.600 postos n
   worker. A lista mostra os 20 postos mais baratos da cidade escolhida na Referência ANP.
 - `--sem-postos` desliga essa geração; o workflow commita `precos.json` e `postos/` juntos.
 
-### GNV (v6.3)
-
-O `precos.json` ganha um bloco opcional `"gnv": { "BR": 4.89, "SP": 4.49, ... }` (R$/m³) lido das mesmas abas
-BRASIL e ESTADOS do resumo semanal. Fica fora de `brasil`/`estados` para não mexer no formato que o app já
-lê; valores fora de 1,50–12 R$/m³ são descartados. O app usa a média da UF escolhida (ou a do Brasil) como
-sugestão no comparador "E o GNV ou o carro elétrico?".
-
 ### Selo de qualidade (PMQC, v6.2)
 
 Na mesma rodada, [`tools/pmqc.mjs`](../tools/pmqc.mjs) baixa os últimos 12 meses do **Programa de

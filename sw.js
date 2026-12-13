@@ -9,7 +9,7 @@
 //
 // Ao publicar uma versão, mude VERSION: o activate apaga os caches antigos.
 
-const VERSION = "v6.2.0";
+const VERSION = "v6.3.0";
 const CACHE = "abastece-certo-" + VERSION;
 
 const PRECACHE = [

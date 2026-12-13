@@ -974,6 +974,35 @@ test("juntarAbastecimentos: ordena, tira repetidos e encadeia", () => {
   eq(AC.measuredFillKm(fu.lista, 1), 420, "dois tanques cheios seguidos medem consumo");
 });
 
+test("compararEnergias: ordena por custo a cada 100 km", () => {
+  const r = AC.compararEnergias({ gasPreco: "6,50", gasKmL: "12", etaPreco: "4,30", etaKmL: "8,5",
+    gnvPreco: "4,90", gnvKm: "13", kwhPreco: "0,90", kmKwh: "6,5", kmMes: "1000" });
+  eq(r.opcoes.map((x) => x.id).join(","), "eletrico,gnv,etanol,gasolina");
+  close(r.opcoes[0].custo100, 0.9 * 100 / 6.5, 1e-9, "elétrico");
+  close(r.opcoes[1].custoMes, 4.9 * 1000 / 13, 1e-9, "GNV por mês");
+});
+test("compararEnergias: kit GNV se paga contra o melhor líquido", () => {
+  const r = AC.compararEnergias({ gasPreco: "6,50", gasKmL: "12", etaPreco: "4,30", etaKmL: "8,5",
+    gnvPreco: "4,90", gnvKm: "13", kmMes: "2000", custoKit: "5000" });
+  eq(r.kit.contra, "etanol");
+  const economia = (4.3 * 100 / 8.5 - 4.9 * 100 / 13) * 20;
+  close(r.kit.economiaMes, economia, 1e-9);
+  close(r.kit.meses, 5000 / economia, 1e-9);
+  const caro = AC.compararEnergias({ gasPreco: "6,50", gasKmL: "12", gnvPreco: "9", gnvKm: "10", custoKit: "5000" });
+  ok(caro.kit.economiaMes < 0 && caro.kit.meses === null, "GNV caro não se paga");
+});
+test("compararEnergias: valores fora da faixa ficam de fora", () => {
+  const r = AC.compararEnergias({ gasPreco: "6,50", gasKmL: "12", gnvPreco: "4,9", gnvKm: "90", kwhPreco: "30", kmKwh: "6" });
+  eq(r.opcoes.length, 1);
+  eq(r.kmMes, 1000, "km/mês padrão");
+  eq(r.kit, null);
+});
+test("normalizePrices: GNV opcional por UF", () => {
+  const p = AC.normalizePrices(Object.assign({}, samplePrices, { gnv: { BR: 4.89, SP: 4.49, xx: 3, RJ: 99 } }));
+  eq(JSON.stringify(p.gnv), JSON.stringify({ BR: 4.89, SP: 4.49 }));
+  eq(JSON.stringify(AC.normalizePrices(samplePrices).gnv), "{}");
+});
+
 // ------------------------------------------------------------------ resumo
 process.stdout.write(`\n${"=".repeat(60)}\n`);
 if (failed === 0) {

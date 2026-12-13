@@ -210,6 +210,7 @@ const TEXTOS = [
   'NORDESTE', // 18
   'OLEO DIESEL', // 19
   'BRASIL', // 20
+  'GNV', // 21
 ];
 
 function escaparXml(texto) {
@@ -268,7 +269,8 @@ function xmlAbaEstados() {
     // linha 16: auto-fechada (linha vazia) — não pode engolir as seguintes
     '<row r="16"/>',
     // linha 17: produto fora do interesse (diesel) — ignorada
-    linhaXml(17, [celulaN('A', 17, 46299), celulaN('B', 17, 46305), celulaS('C', 17, 17), celulaS('D', 17, 15), celulaS('E', 17, 19), celulaN('F', 17, 300), celulaS('G', 17, 6), celulaN('H', 17, 6.98)]),
+    linhaXml(17, [celulaN('A', 17, 46299), celulaN('B', 17, 46305), celulaS('C', 17, 17), celulaS('D', 17, 15), celulaS('E', 17, 19), celulaN('F', 17, 300), celulaS('G', 17, 6), celulaN('H', 17, 6.98)]),    // linha 18: GNV de SP — vai para o bloco opcional "gnv"
+    linhaXml(18, [celulaN('A', 18, 46299), celulaN('B', 18, 46305), celulaS('C', 18, 17), celulaS('D', 18, 15), celulaS('E', 18, 21), celulaN('F', 18, 80), celulaS('G', 18, 6), celulaN('H', 18, 4.49)]),
   ];
   return xmlPlanilha(linhas);
 }
@@ -296,7 +298,8 @@ function xmlAbaBrasil() {
     // comum
     linhaXml(13, [celulaN('A', 13, 46299), celulaN('B', 13, 46305), celulaS('C', 13, 20), celulaS('D', 13, 12), celulaN('E', 13, 4474), celulaS('F', 13, 6), celulaN('G', 13, 6.54), celulaN('I', 13, 5.39), celulaN('J', 13, 8.99)]),
     // diesel: não pode entrar no JSON
-    linhaXml(14, [celulaN('A', 14, 46299), celulaN('B', 14, 46305), celulaS('C', 14, 20), celulaS('D', 14, 19), celulaN('E', 14, 1234), celulaS('F', 14, 6), celulaN('G', 14, 6.98), celulaN('I', 14, 5), celulaN('J', 14, 9.9)]),
+    linhaXml(14, [celulaN('A', 14, 46299), celulaN('B', 14, 46305), celulaS('C', 14, 20), celulaS('D', 14, 19), celulaN('E', 14, 1234), celulaS('F', 14, 6), celulaN('G', 14, 6.98), celulaN('I', 14, 5), celulaN('J', 14, 9.9)]),    // GNV nacional
+    linhaXml(15, [celulaN('A', 15, 46299), celulaN('B', 15, 46305), celulaS('C', 15, 20), celulaS('D', 15, 21), celulaN('E', 15, 400), celulaS('F', 15, 6), celulaN('G', 15, 4.89), celulaN('I', 15, 3.5), celulaN('J', 15, 6.9)]),
   ];
   return xmlPlanilha(linhas);
 }
@@ -903,6 +906,20 @@ ok('importar o módulo não executa a CLI', executadoDiretamente() === false);
   ok('páginas: sitemap com o app e a pasta', mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/</loc>')
     && mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/etanol-ou-gasolina/</loc>'));
   igual('páginas: sitemap com todas as páginas', (mapa.match(/<url>/g) || []).length, 6);
+}
+
+// Ideia 15: GNV opcional no precos.json
+{
+  const x = extrairPrecosDoArquivo(montarXlsxSintetico());
+  igual('gnv: lido do Brasil e das UFs', x.gnv, { BR: 4.89, SP: 4.49 });
+  ok('gnv: não entra no bloco brasil nem nos estados', !('gnv' in x.brasil) && !('gnv' in (x.estados.SP || {})));
+  const p = montarPrecos({ url: 'https://x/y.xlsx', semana: '2026-10-04_2026-10-10', brasil: x.brasil, estados: x.estados, gnv: { SP: 4.49, BR: 4.89, XX: 3, RJ: 99 }, atualizadoEm: '2026-10-17T14:00:00.000Z' });
+  igual('gnv: só chaves válidas e plausíveis, BR primeiro', p.gnv, { BR: 4.89, SP: 4.49 });
+  const semGnv = montarPrecos({ url: 'https://x/y.xlsx', semana: '2026-10-04_2026-10-10', brasil: x.brasil, estados: x.estados, atualizadoEm: '2026-10-17T14:00:00.000Z' });
+  ok('gnv: ausente quando não há dado', !('gnv' in semGnv));
+  const ruimGnv = validarPrecos({ ...precosDemo(), gnv: { SP: 50 } });
+  ok('gnv: validarPrecos rejeita valor implausível', !ruimGnv.ok && ruimGnv.erros.some((e) => e.includes('gnv')));
+  ok('gnv: validarPrecos aceita bloco bom', validarPrecos({ ...precosDemo(), gnv: { BR: 4.89 } }).ok);
 }
 
 // Ideia 7: selo de qualidade (PMQC)

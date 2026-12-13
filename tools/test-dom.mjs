@@ -2992,6 +2992,31 @@ test("v6.2 desvio: calcula se vale ir até o posto", () => {
   includes(env.$("desvioOut").textContent, "Não vale");
 });
 
+test("v6.3 energias: compara GNV e elétrico com os preços de cima", () => {
+  const env = boot();
+  env.input("gas", "6,50");
+  env.input("eta", "4,30");
+  includes(env.$("energiasOut").textContent, "Preencha o GNV ou o elétrico");
+  env.input("kwhPreco", "0,90");
+  const html = env.html("energiasLista");
+  includes(html, "Elétrico");
+  includes(html, "Gasolina");
+  notIncludes(html, "GNV", "GNV só entra quando preenchido");
+  includes(env.$("energiasOut").textContent, "Elétrico é o mais barato");
+  env.input("gnvPreco", "4,90");
+  env.input("gnvKit", "5000");
+  includes(env.html("energiasLista"), "GNV");
+  includes(env.$("energiasOut").textContent, "kit GNV se paga");
+});
+
+test("v6.3 energias: sem preços de cima pede para preencher", () => {
+  const env = boot();
+  env.input("gas", "");
+  env.input("eta", "");
+  env.input("kwhPreco", "0,90");
+  includes(env.$("energiasOut").textContent, "gasolina e do etanol");
+});
+
 test("v6.2 backup: lembra quando o diário tem dados antigos sem backup", () => {
   const velho = Date.now() - 40 * 86400000;
   const env = boot({ storage: { "ac.v3.history": JSON.stringify([{ ts: velho, gas: 5.89, eta: 3.99, pct: 67.7, threshold: 72, verdict: "etanol", mode: "fast" }]) } });

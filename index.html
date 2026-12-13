@@ -741,6 +741,66 @@
     <p class="fineprint">Use a média do <strong>computador de bordo</strong> ou o cálculo de tanque cheio: encha, zere o hodômetro parcial, rode pelo menos 200 km, encha de novo e divida os km pelos litros. Repita 2–3 vezes para tirar a média.</p>
   </section>
 
+  <section class="card">
+    <details class="stations" id="energiasDetails">
+      <summary>E o GNV ou o carro elétrico?</summary>
+      <div class="body">
+        <p class="fineprint">Compara o custo para rodar 100 km. Gasolina e etanol usam os preços de cima e o consumo do modo preciso (ou o exemplo do campo). Preencha só o que quiser comparar.</p>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="gnvPreco">GNV · preço</label>
+            <div class="box">
+              <input id="gnvPreco" class="has-unit" type="text" inputmode="decimal" placeholder="4,89" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$/m³</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="gnvKm">GNV · rendimento</label>
+            <div class="box">
+              <input id="gnvKm" class="has-unit" type="text" inputmode="decimal" placeholder="13" autocomplete="off">
+              <span class="unit" aria-hidden="true">km/m³</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="kwhPreco">Energia · preço</label>
+            <div class="box">
+              <input id="kwhPreco" class="has-unit" type="text" inputmode="decimal" placeholder="0,90" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$/kWh</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="kmKwh">Elétrico · rendimento</label>
+            <div class="box">
+              <input id="kmKwh" class="has-unit" type="text" inputmode="decimal" placeholder="6,5" autocomplete="off">
+              <span class="unit" aria-hidden="true">km/kWh</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field no-prefix">
+            <label for="energiasKmMes">Rodo por mês</label>
+            <div class="box">
+              <input id="energiasKmMes" class="has-unit" type="text" inputmode="numeric" placeholder="1000" autocomplete="off">
+              <span class="unit" aria-hidden="true">km/mês</span>
+            </div>
+          </div>
+          <div class="field no-prefix">
+            <label for="gnvKit">Kit GNV (opcional)</label>
+            <div class="box">
+              <input id="gnvKit" class="has-unit" type="text" inputmode="numeric" placeholder="5000" autocomplete="off">
+              <span class="unit" aria-hidden="true">R$</span>
+            </div>
+          </div>
+        </div>
+        <ul class="station-list" id="energiasLista"></ul>
+        <p class="note" id="energiasOut" aria-live="polite">Preencha o GNV ou o elétrico para comparar.</p>
+        <p class="fineprint">O preço do GNV vem da média da ANP no seu estado quando existe. No elétrico, use a tarifa da sua conta de luz com impostos (ou a do carregador). A conta é só do que se gasta para rodar: não entra o preço do carro, a manutenção nem a perda de porta-malas do cilindro de GNV.</p>
+      </div>
+    </details>
+  </section>
+
   <p class="sr-only" id="live" role="status" aria-live="polite"></p>
   <p class="sr-only" id="liveForm" role="status" aria-live="polite"></p>
 
@@ -1532,6 +1592,14 @@
           }
         });
       }
+      // GNV (R$/m³), opcional: "BR" + UFs.
+      var gnv = {};
+      if (data.gnv && typeof data.gnv === "object") {
+        Object.keys(data.gnv).forEach(function (k) {
+          var v = Number(data.gnv[k]);
+          if (/^[A-Z]{2}$/.test(k) && isFinite(v) && v >= 1 && v <= 15) gnv[k] = v;
+        });
+      }
       var municipios = {};
       if (data.municipios && typeof data.municipios === "object") {
         var totalCidades = 0;
@@ -1610,7 +1678,8 @@
         },
         estados: estados,
         municipios: municipios,
-        historico: historico
+        historico: historico,
+        gnv: gnv
       };
     }
 
@@ -1782,6 +1851,43 @@
       var veredito = liquido > 0.5 ? "vale" : (liquido < -0.5 ? "nao" : "empate");
       return { economiaTanque: economiaTanque, custoDesvio: custoDesvio, litrosDesvio: litrosDesvio,
         liquido: liquido, distMax: distMax, veredito: veredito };
+    }
+
+    /**
+     * GNV e elétrico (v6.3): custo por 100 km de cada energia que tiver preço e
+     * rendimento válidos, do mais barato ao mais caro. Com custo de kit GNV,
+     * diz em quantos meses ele se paga contra o melhor combustível líquido.
+     */
+    function compararEnergias(o) {
+      o = o || {};
+      function faixa(v, min, max) {
+        var n = parseNumber(v);
+        return isFinite(n) && n >= min && n <= max ? n : NaN;
+      }
+      var kmMes = faixa(o.kmMes, 1, 20000);
+      if (!isFinite(kmMes)) kmMes = 1000;
+      var candidatos = [
+        { id: "gasolina", nome: "Gasolina", preco: parsePrice(o.gasPreco), rend: parseKmL(o.gasKmL), un: "km/L" },
+        { id: "etanol", nome: "Etanol", preco: parsePrice(o.etaPreco), rend: parseKmL(o.etaKmL), un: "km/L" },
+        { id: "gnv", nome: "GNV", preco: faixa(o.gnvPreco, 1, 15), rend: faixa(o.gnvKm, 5, 30), un: "km/m³" },
+        { id: "eletrico", nome: "Elétrico", preco: faixa(o.kwhPreco, 0.1, 5), rend: faixa(o.kmKwh, 2, 15), un: "km/kWh" }
+      ];
+      var opcoes = candidatos.filter(function (c) { return isFinite(c.preco) && isFinite(c.rend); }).map(function (c) {
+        var custo100 = c.preco * 100 / c.rend;
+        return { id: c.id, nome: c.nome, preco: c.preco, rend: c.rend, un: c.un, custo100: custo100, custoMes: custo100 * kmMes / 100 };
+      });
+      opcoes.sort(function (a, b) { return a.custo100 - b.custo100; });
+      var kit = null;
+      var custoKit = faixa(o.custoKit, 1, 50000);
+      var gnv = opcoes.filter(function (x) { return x.id === "gnv"; })[0];
+      var liquidos = opcoes.filter(function (x) { return x.id === "gasolina" || x.id === "etanol"; });
+      if (gnv && liquidos.length) {
+        var melhorLiquido = liquidos[0];
+        var economiaMes = (melhorLiquido.custo100 - gnv.custo100) * kmMes / 100;
+        kit = { contra: melhorLiquido.id, economiaMes: economiaMes,
+          meses: isFinite(custoKit) && economiaMes > 0 ? custoKit / economiaMes : null };
+      }
+      return { opcoes: opcoes, kmMes: kmMes, kit: kit };
     }
 
     /**
@@ -2178,6 +2284,7 @@
       ZONA_CARRO_MAX: ZONA_CARRO_MAX,
       naZonaDoCarro: naZonaDoCarro,
       valeIrAoPosto: valeIrAoPosto,
+      compararEnergias: compararEnergias,
       lembrarBackup: lembrarBackup,
       dicaSazonal: dicaSazonal,
       lerCsv: lerCsv,
@@ -2237,6 +2344,8 @@
     avisos: $("avisos"),
     desvioAqui: $("desvioAqui"), desvioLa: $("desvioLa"), desvioKm: $("desvioKm"),
     desvioLitros: $("desvioLitros"), desvioKmL: $("desvioKmL"), desvioOut: $("desvioOut"),
+    gnvPreco: $("gnvPreco"), gnvKm: $("gnvKm"), kwhPreco: $("kwhPreco"), kmKwh: $("kmKwh"),
+    energiasKmMes: $("energiasKmMes"), gnvKit: $("gnvKit"), energiasLista: $("energiasLista"), energiasDetails: $("energiasDetails"), energiasOut: $("energiasOut"),
     backupLembrete: $("backupLembrete"), backupLembreteTxt: $("backupLembreteTxt"),
     backupAgora: $("backupAgora"), backupDepois: $("backupDepois"), fillCsv: $("fillCsv"),
     vehicleSelect: $("vehicleSelect"), vehName: $("vehName"),
@@ -2765,6 +2874,7 @@
     }
 
     updatePresets();
+    renderEnergias();
   }
 
   // ---------------------------------------------------------------- threshold / presets
@@ -4584,6 +4694,66 @@
   [ui.desvioAqui, ui.desvioLa, ui.desvioKm, ui.desvioLitros, ui.desvioKmL].forEach(function (el) {
     if (el) el.addEventListener("input", renderDesvio);
   });
+
+  // ---------------------------------------------------------------- v6.3: GNV e elétrico
+  function gnvDaRegiao() {
+    var g = state.prices && state.prices.gnv;
+    if (!g) return null;
+    var uf = (typeof selectedUf === "function" && selectedUf()) || cidadeSalva().uf || safeGet(UF_KEY) || "";
+    if (uf && g[uf]) return { valor: g[uf], onde: uf };
+    if (g.BR) return { valor: g.BR, onde: "Brasil" };
+    return null;
+  }
+
+  function renderEnergias() {
+    var COM_ARTIGO = { gasolina: "a gasolina", etanol: "o etanol", gnv: "o GNV", eletrico: "o elétrico" };
+    if (!ui.energiasLista || !ui.energiasOut) return;
+    var ref = gnvDaRegiao();
+    if (ref && ui.gnvPreco) ui.gnvPreco.setAttribute("placeholder", AC.toInputValue(ref.valor));
+    var temGnv = ui.gnvPreco && ui.gnvKm && (String(ui.gnvPreco.value).trim() || String(ui.gnvKm.value).trim());
+    var temEletrico = ui.kwhPreco && ui.kmKwh && (String(ui.kwhPreco.value).trim() || String(ui.kmKwh.value).trim());
+    var kmMesPrecise = ui.kmMonth && String(ui.kmMonth.value).trim() ? ui.kmMonth.value : "";
+    var gk = AC.weightedKmL(campoOuPlaceholder(ui.gasKmL), campoOuPlaceholder(ui.gasRoadKmL), ui.cityPct ? ui.cityPct.value : 70);
+    var ek = AC.weightedKmL(campoOuPlaceholder(ui.etaKmL), campoOuPlaceholder(ui.etaRoadKmL), ui.cityPct ? ui.cityPct.value : 70);
+    var r = AC.compararEnergias({
+      gasPreco: ui.gas.value, gasKmL: isFinite(gk) ? String(gk).replace(".", ",") : "",
+      etaPreco: ui.eta.value, etaKmL: isFinite(ek) ? String(ek).replace(".", ",") : "",
+      gnvPreco: temGnv ? campoOuPlaceholder(ui.gnvPreco) : "", gnvKm: temGnv ? campoOuPlaceholder(ui.gnvKm) : "",
+      kwhPreco: temEletrico ? campoOuPlaceholder(ui.kwhPreco) : "", kmKwh: temEletrico ? campoOuPlaceholder(ui.kmKwh) : "",
+      kmMes: (ui.energiasKmMes && String(ui.energiasKmMes.value).trim()) ? ui.energiasKmMes.value : (kmMesPrecise || "1000"),
+      custoKit: ui.gnvKit ? ui.gnvKit.value : ""
+    });
+    var extras = r.opcoes.filter(function (x) { return x.id === "gnv" || x.id === "eletrico"; });
+    if (!extras.length || r.opcoes.length < 2) {
+      ui.energiasLista.innerHTML = "";
+      ui.energiasOut.textContent = r.opcoes.length < 2 && extras.length
+        ? "Preencha os preços da gasolina e do etanol lá em cima para comparar."
+        : "Preencha o GNV ou o elétrico para comparar.";
+      return;
+    }
+    ui.energiasLista.innerHTML = r.opcoes.map(function (x, i) {
+      return '<li class="station-item">'
+        + '<span class="station-name">' + (i === 0 ? "✓ " : "") + escapeHtml(x.nome) + "</span>"
+        + '<span class="station-prices">' + AC.fmtBRL(x.custo100) + " a cada 100 km · " + AC.fmtBRL(x.custoMes) + "/mês</span>"
+        + '<span class="hist-when">' + AC.fmtBRL(x.preco) + " · " + AC.fmtNum(x.rend, 1) + " " + x.un + "</span>"
+        + "</li>";
+    }).join("");
+    var melhor = r.opcoes[0], segundo = r.opcoes[1];
+    var txt = melhor.nome + " é o mais barato para rodar: " + AC.fmtBRL(segundo.custoMes - melhor.custoMes)
+      + " a menos por mês que " + COM_ARTIGO[segundo.id] + ", com " + AC.fmtNum(r.kmMes, 0) + " km/mês.";
+    if (r.kit) {
+      if (r.kit.economiaMes <= 0) txt += " O GNV não sai mais barato que " + COM_ARTIGO[r.kit.contra] + ", então o kit não se paga.";
+      else if (r.kit.meses !== null) txt += " O kit GNV se paga em uns " + AC.fmtNum(Math.ceil(r.kit.meses), 0) + " meses.";
+    }
+    if (ref && !String(ui.gnvPreco.value).trim() && temGnv) {
+      txt += " GNV pela média da ANP (" + ref.onde + ").";
+    }
+    ui.energiasOut.textContent = txt;
+  }
+  [ui.gnvPreco, ui.gnvKm, ui.kwhPreco, ui.kmKwh, ui.energiasKmMes, ui.gnvKit].forEach(function (el) {
+    if (el) el.addEventListener("input", renderEnergias);
+  });
+  if (ui.energiasDetails) ui.energiasDetails.addEventListener("toggle", renderEnergias);
 
   // ---------------------------------------------------------------- v6.2: importar CSV do Drivvo/Fuelio
   function importarCsvDiario(texto) {

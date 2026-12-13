@@ -61,7 +61,8 @@ import {
   baixarSemanaRecente,
   validarPrecos,
 } from './update-prices.mjs';
-import { avaliarMistura, avaliarSaude, diasDesde } from './vigiar-precos.mjs';
+import { avaliarLembretes, avaliarMistura, avaliarSaude, diasDesde } from './vigiar-precos.mjs';
+import { arquivosNovosLpc } from './novidades-anp.mjs';
 import { montarPaginas, montarSitemap, slug, veredito, PASTA } from './gerar-paginas.mjs';
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -906,6 +907,35 @@ ok('importar o módulo não executa a CLI', executadoDiretamente() === false);
   ok('páginas: sitemap com o app e a pasta', mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/</loc>')
     && mapa.includes('<loc>https://atanycost-png.github.io/abastece-certo/etanol-ou-gasolina/</loc>'));
   igual('páginas: sitemap com todas as páginas', (mapa.match(/<url>/g) || []).length, 6);
+}
+
+// Ideia 13: lembretes datados e novidades da página da ANP
+{
+  const lembretes = [
+    { id: 'lc241-consulta', data: '2027-01-27', titulo: 'Fim da consulta', texto: 'Conferir.', link: 'https://exemplo.gov.br/x' },
+    { id: 'lc241-regulamentacao', data: '2027-06-06', antecedencia: 14, titulo: 'Prazo de 180 dias' },
+    { id: 'Ruim!', data: '2027-01-01', titulo: 'x' },
+    { id: 'sem-data', titulo: 'x' },
+  ];
+  const em = (iso) => avaliarLembretes({ lembretes, agora: new Date(iso) }).map((l) => l.id);
+  igual('lembretes: longe da data não abre', em('2027-01-10T15:00:00Z'), []);
+  igual('lembretes: 7 dias antes abre', em('2027-01-20T15:00:00Z'), ['lc241-consulta']);
+  igual('lembretes: antecedência própria (14 dias)', em('2027-05-23T15:00:00Z'), ['lc241-consulta', 'lc241-regulamentacao']);
+  const [um] = avaliarLembretes({ lembretes, agora: new Date('2027-01-27T15:00:00Z') });
+  ok('lembretes: título traz o id para não repetir', um.titulo.endsWith('(lc241-consulta)'));
+  ok('lembretes: corpo com data, texto e fonte', um.corpo.includes('27/01/2027') && um.corpo.includes('hoje') && um.corpo.includes('Conferir.') && um.corpo.includes('https://exemplo.gov.br/x'));
+  igual('lembretes: sem lista não quebra', avaliarLembretes({ lembretes: null }), []);
+  const avisosRepo = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'avisos.json'), 'utf8'));
+  ok('lembretes: avisos.json do repositório tem os da LC 241', avisosRepo.lembretes.some((l) => l.id === 'lc241-regulamentacao'));
+
+  const html = `<a href="https://www.gov.br/anp/x/arquivos-lpc/2026/resumo_semanal_lpc_2026-12-06_2026-12-12.xlsx">a</a>
+    <a href="/anp/x/arquivos-lpc/2026/revendas_lpc_2026_12_06-2026_12_12.xlsx">b</a>
+    <a href='https://www.gov.br/anp/x/arquivos-lpc/2027/precos_nfe_postos_2027-06.csv?x=1'>c</a>
+    <a href="https://www.gov.br/anp/x/arquivos-lpc/2027/precos_nfe_postos_2027-06.csv">c de novo</a>
+    <a href="https://www.gov.br/anp/outra/relatorio.pdf">d</a>`;
+  igual('novidades: só arquivos desconhecidos em arquivos-lpc', arquivosNovosLpc(html), ['precos_nfe_postos_2027-06.csv']);
+  igual('novidades: página sem novidade', arquivosNovosLpc('<a href="/arquivos-lpc/resumo_semanal_lpc-5.xlsx">x</a>'), []);
+  igual('novidades: HTML vazio', arquivosNovosLpc(''), []);
 }
 
 // Ideia 15: GNV opcional no precos.json

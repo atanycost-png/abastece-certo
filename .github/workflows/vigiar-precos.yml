@@ -13,6 +13,10 @@ name: Vigiar dados da ANP
 # Também lembra do prazo da mistura da gasolina (avisos.json → mistura.ate):
 # a partir de 7 dias antes, abre a issue "Lembrete: prazo da mistura" com o
 # que conferir e o que editar. Fecha sozinha quando o prazo for atualizado.
+#
+# E abre uma issue (rótulo "lembrete") para cada data de avisos.json → lembretes
+# que entrar na janela de antecedência, como os prazos da LC 241/2026. Uma por
+# lembrete: depois de fechada, não volta.
 
 on:
   workflow_run:
@@ -38,6 +42,7 @@ env:
   TITULO: 'Alerta: preços da ANP não estão sendo atualizados'
   ANTECEDENCIA_MISTURA: '7'
   ROTULO_MISTURA: 'alerta-mistura'
+  ROTULO_LEMBRETE: 'lembrete'
 
 jobs:
   vigiar:
@@ -127,4 +132,24 @@ jobs:
         run: |
           for numero in $(gh issue list --state open --label "$ROTULO_MISTURA" --json number --jq '.[].number'); do
             gh issue close "$numero" --comment "Prazo atualizado: $RESUMO"
+          done
+
+      - name: Abrir lembretes datados (avisos.json → lembretes)
+        if: steps.estado.outputs.lembretes != '' && steps.estado.outputs.lembretes != '[]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEMBRETES: ${{ steps.estado.outputs.lembretes }}
+        run: |
+          gh label create "$ROTULO_LEMBRETE" --color 0E8A16 \
+            --description 'Data importante anotada no avisos.json' 2>/dev/null || true
+          titulos=$(gh issue list --state all --label "$ROTULO_LEMBRETE" --limit 300 --json title --jq '.[].title')
+          printf '%s' "$LEMBRETES" | jq -c '.[]' | while read -r item; do
+            id=$(printf '%s' "$item" | jq -r '.id')
+            if printf '%s\n' "$titulos" | grep -qF -- "($id)"; then
+              echo "Lembrete $id já tem issue; nada a fazer."
+              continue
+            fi
+            gh issue create --label "$ROTULO_LEMBRETE" \
+              --title "$(printf '%s' "$item" | jq -r '.titulo')" \
+              --body "$(printf '%s' "$item" | jq -r '.corpo')"
           done

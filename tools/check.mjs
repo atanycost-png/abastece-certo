@@ -226,6 +226,20 @@ check("avisos.json é válido e nada nele é descartado pelo app", () => {
   assert(norm.avisos.length === total,
     `${total - norm.avisos.length} aviso(s) inválido(s): id só com a-z, 0-9 e hífen; texto não vazio; datas AAAA-MM-DD; no máximo 5`);
 });
+check("avisos.json: lembretes do GitHub válidos (id, data, título)", () => {
+  const cal = JSON.parse(read("avisos.json"));
+  if (cal.lembretes === undefined) return;
+  assert(Array.isArray(cal.lembretes), "lembretes deve ser uma lista");
+  const ids = new Set();
+  for (const l of cal.lembretes) {
+    assert(l && /^[a-z0-9-]{1,40}$/.test(String(l.id || "")), `lembrete com id inválido: ${JSON.stringify(l && l.id)}`);
+    assert(!ids.has(l.id), `id de lembrete repetido: ${l.id}`);
+    ids.add(l.id);
+    assert(/^\d{4}-\d{2}-\d{2}$/.test(String(l.data || "")) && !Number.isNaN(Date.parse(l.data)), `lembrete ${l.id}: data AAAA-MM-DD`);
+    assert(String(l.titulo || "").trim(), `lembrete ${l.id}: título vazio`);
+    assert(l.link === undefined || /^https:\/\//.test(l.link), `lembrete ${l.id}: link precisa ser https`);
+  }
+});
 check("avisos.json: buscado na mesma origem e no precache", () => {
   assert(/fetch\("\.\/avisos\.json"/.test(html), "fetch relativo de avisos.json ausente");
   assert(read("sw.js").includes('"./avisos.json"'), "avisos.json fora do PRECACHE");

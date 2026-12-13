@@ -129,6 +129,42 @@ Este lembrete fecha sozinho quando o prazo ficar a mais de ${antecedenciaDias} d
   return { problema: 'sim', motivo, resumo, restantes };
 }
 
+/**
+ * Lembretes datados do avisos.json (só para o GitHub; o app ignora). Devolve os
+ * que já entraram na janela de antecedência (padrão 7 dias, ou `antecedencia`
+ * do próprio lembrete). A Action abre uma issue por id e nunca reabre.
+ * @returns {{id:string, titulo:string, corpo:string}[]}
+ */
+export function avaliarLembretes({ lembretes, antecedenciaDias = 7, agora = new Date() }) {
+  if (!Array.isArray(lembretes)) return [];
+  const brasilia = new Date(agora.getTime() - 3 * 3_600_000);
+  const hoje = Date.UTC(brasilia.getUTCFullYear(), brasilia.getUTCMonth(), brasilia.getUTCDate());
+  const saida = [];
+  for (const l of lembretes) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(l?.data || ''));
+    if (!m || !/^[a-z0-9-]{1,40}$/.test(String(l.id || '')) || !String(l.titulo || '').trim()) continue;
+    const janela = Number.isInteger(l.antecedencia) && l.antecedencia >= 0 && l.antecedencia <= 60 ? l.antecedencia : antecedenciaDias;
+    const restantes = Math.round((Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) - hoje) / DIA_MS);
+    if (restantes > janela) continue;
+    const quando = restantes > 0 ? `em ${restantes} ${restantes === 1 ? 'dia' : 'dias'}` : restantes === 0 ? 'hoje' : `há ${-restantes} ${restantes === -1 ? 'dia' : 'dias'}`;
+    const link = /^https:\/\//.test(String(l.link || '')) ? `\n\nFonte: ${l.link}` : '';
+    saida.push({
+      id: l.id,
+      titulo: `Lembrete: ${String(l.titulo).trim()} (${l.id})`,
+      corpo: `**${dataBR(l.data)}** (${quando}).\n\n${String(l.texto || '').trim()}${link}\n\nLembrete do \`avisos.json\` → \`lembretes\`. Feche a issue quando tiver conferido: ela não volta a abrir.`,
+    });
+  }
+  return saida;
+}
+
+function lerLembretes(caminho) {
+  try {
+    return JSON.parse(readFileSync(caminho, 'utf8'))?.lembretes ?? [];
+  } catch {
+    return [];
+  }
+}
+
 function lerMistura(caminho) {
   try {
     return JSON.parse(readFileSync(caminho, 'utf8'))?.mistura ?? null;
@@ -186,4 +222,8 @@ if (executadoDiretamente()) {
   escreverSaida('mistura_problema', mistura.problema);
   escreverSaida('mistura_motivo', mistura.motivo);
   escreverSaida('mistura_resumo', mistura.resumo);
+
+  const lembretes = avaliarLembretes({ lembretes: lerLembretes(join(RAIZ, 'avisos.json')) });
+  console.log(`Lembretes na janela: ${lembretes.map((l) => l.id).join(', ') || 'nenhum'}`);
+  escreverSaida('lembretes', JSON.stringify(lembretes));
 }

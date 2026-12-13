@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: atualizar-precos
@@ -48,6 +49,7 @@ jobs:
       - name: Atualizar precos.json com os dados da ANP
         env:
           SEMANA: ${{ github.event.inputs.semana || '' }}
+          NOVIDADES_ANP: ${{ runner.temp }}/novidades-anp.json
         run: |
           if [ -n "$SEMANA" ]; then
             node tools/update-prices.mjs --semana "$SEMANA"
@@ -69,6 +71,32 @@ jobs:
               process.exit(1);
             }
           "
+
+      - name: Avisar se a ANP publicou um arquivo novo na página de preços
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARQUIVO: ${{ runner.temp }}/novidades-anp.json
+        run: |
+          [ -s "$ARQUIVO" ] || { echo "Sem leitura da página nesta execução."; exit 0; }
+          primeiro=$(jq -r '.arquivos[0] // empty' "$ARQUIVO")
+          [ -n "$primeiro" ] || { echo "Nenhum arquivo novo na página da ANP."; exit 0; }
+          titulo="Novidade da ANP: arquivo novo na página de preços ($primeiro)"
+          if gh issue list --state all --label novidade-anp --limit 300 --json title --jq '.[].title' | grep -qF -- "$titulo"; then
+            echo "Já existe issue para $primeiro."
+            exit 0
+          fi
+          gh label create novidade-anp --color 1D76DB \
+            --description 'A ANP publicou algo novo na página de preços' 2>/dev/null || true
+          lista=$(jq -r '.arquivos[] | "- `" + . + "`"' "$ARQUIVO")
+          pagina=$(jq -r '.pagina' "$ARQUIVO")
+          gh issue create --label novidade-anp --title "$titulo" --body "A página do levantamento de preços da ANP tem arquivos que o app ainda não usa:
+
+          $lista
+
+          Página: $pagina
+
+          **Por que importa:** a LC 241/2026 deu à ANP acesso às notas fiscais. Se ela começar a publicar preço por posto, este é o lugar provável. Vale abrir o arquivo e ver se dá para usar no \`tools/update-prices.mjs\`.
+          Feche a issue depois de conferir; o mesmo arquivo não abre outra."
 
       - name: Gerar páginas por estado e cidade (etanol-ou-gasolina/ e sitemap.xml)
         run: node tools/gerar-paginas.mjs

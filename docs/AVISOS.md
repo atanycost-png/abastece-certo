@@ -62,3 +62,33 @@ mais longe (prorrogação) ou removido.
 
 **Volta ao E30:** `"nome": "E30"`, `"limite": 71`, `"faixa": "70–72%"`,
 `"desde"` = data da volta, `"ate": ""`, `norma` e `fonte` novas.
+
+## Lembretes só para o GitHub (`lembretes`)
+
+Datas que **o app não mostra**, mas que valem uma conferida, como os prazos da LC 241/2026, que deu à ANP acesso
+às notas fiscais e pode levar a preço por posto. O workflow "Vigiar dados da ANP" abre uma issue com rótulo
+`lembrete` quando a data entra na janela de antecedência. São 7 dias por padrão, ou `antecedencia` (0–60) no
+próprio item. Cada `id` abre **uma issue só**: depois de fechada, ela não volta.
+
+```json
+"lembretes": [
+  {
+    "id": "lc241-regulamentacao",
+    "data": "2027-06-06",
+    "antecedencia": 14,
+    "titulo": "Prazo de 180 dias para regulamentar a LC 241/2026",
+    "texto": "O que conferir…",
+    "link": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp241.htm"
+  }
+]
+```
+
+`id` aceita só a-z, 0-9 e hífen, e não pode se repetir. `data` vai no formato AAAA-MM-DD, e `link` precisa ser
+https. O `tools/check.mjs` reprova lembretes inválidos.
+
+## Arquivo novo na página da ANP
+
+A rotina semanal também olha a página do levantamento de preços. Se aparecer em `arquivos-lpc/` um arquivo
+que não seja `resumo_semanal_lpc` nem `revendas_lpc`, ela abre a issue "Novidade da ANP: arquivo novo na
+página de preços", com rótulo `novidade-anp`. Se a ANP começar a publicar preço por posto a partir das notas,
+esse é o lugar provável.

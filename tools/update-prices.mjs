@@ -109,6 +109,23 @@ Exemplos:
 // Log (sempre em stderr: o stdout fica reservado ao JSON do --dry-run)
 // ---------------------------------------------------------------------------
 
+/**
+ * Ideia 13: se a variável NOVIDADES_ANP apontar para um arquivo, grava nele os
+ * arquivos novos da página da ANP (a Action abre uma issue). Nunca derruba a rotina.
+ */
+async function registrarNovidadesAnp(html, pagina) {
+  const destino = process.env.NOVIDADES_ANP;
+  if (!destino) return;
+  try {
+    const { arquivosNovosLpc } = await import('./novidades-anp.mjs');
+    const arquivos = arquivosNovosLpc(html);
+    writeFileSync(destino, JSON.stringify({ pagina, arquivos }));
+    if (arquivos.length) log(`novidade na página da ANP: ${arquivos.slice(0, 5).join(', ')}`);
+  } catch (erro) {
+    aviso(`não foi possível checar novidades da ANP: ${erro.message}`);
+  }
+}
+
 function log(mensagem) {
   console.error(`precos: ${mensagem}`);
 }
@@ -1961,6 +1978,7 @@ async function executar() {
         nomeArquivo = link.arquivo ?? basename(new URL(url).pathname);
         paginaHtml = html;
         paginaUrl = base;
+        await registrarNovidadesAnp(html, base);
         log(`XLSX baixado (${formatarTamanho(buffer.length)})`);
         break;
       } catch (erro) {

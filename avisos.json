@@ -25,5 +25,22 @@
       "ate": "2027-02-21",
       "link": "https://garagem360.com.br/?p=322458"
     }
+  ],
+  "lembretes": [
+    {
+      "id": "lc241-consulta",
+      "data": "2027-01-27",
+      "titulo": "Fim da consulta pública da ANP sobre o acesso às notas fiscais (LC 241/2026)",
+      "texto": "Termina a consulta pública 29/2026 e a audiência sobre como a ANP vai usar as notas fiscais do setor. Conferir se a ANP fala em publicar preço por posto a partir das notas: se sim, é a maior mudança possível para o app (preço de quase todos os postos, não só da amostra semanal).",
+      "link": "https://www.gov.br/anp/pt-br/assuntos/consultas-e-audiencias-publicas/consulta-audiencia-publica/2026"
+    },
+    {
+      "id": "lc241-regulamentacao",
+      "data": "2027-06-06",
+      "antecedencia": 14,
+      "titulo": "Prazo de 180 dias para regulamentar a LC 241/2026",
+      "texto": "A LC 241/2026 (DOU de 08/12/2026) dá à ANP acesso às NF-e do setor, com até 180 dias para regulamentar. Conferir se saiu a resolução e se ela prevê publicação de preço por posto em arquivo público. Se sim: avaliar trocar a fonte de postos/ no tools/update-prices.mjs.",
+      "link": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp241.htm"
+    }
   ]
 }
